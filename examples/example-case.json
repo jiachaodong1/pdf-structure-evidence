@@ -1,0 +1,13 @@
+{
+  "_example": true,
+  "_note": "示例输入，仅用于说明接口与字段；不是平台正式案例，也不含正式答案。",
+  "case_id": "example-001",
+  "task": "解析示例论文 PDF，返回标题、章节结构、表格与按阅读顺序的全文。",
+  "input_files": ["example-paper.pdf"],
+  "output_contract": {
+    "title": "论文标题",
+    "sections": "章节层级结构（含页码与 block_id）",
+    "tables": "表格 Markdown、页码与 bbox",
+    "full_text": "按阅读顺序拼接的全文"
+  }
+}

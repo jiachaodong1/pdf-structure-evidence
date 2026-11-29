@@ -151,20 +151,14 @@ def collect_citable_blocks(doc):
 
 
 def text_to_blocks(text, source="manuscript", page=1):
-    """纯文本稿件 → 伪块列表（段落为块，供同一套提取逻辑使用）。
-
-    block_id 采用与 PDF 解析一致的稳定格式 ``p{page}-b{n}``（n 为段落序号），
-    使正文引用、映射与证据都能回查到具体段落；空段落跳过但保留段落序号。
-    """
+    """纯文本稿件 → 伪块列表（段落为块，供同一套提取逻辑使用）。"""
     blocks = []
     for i, para in enumerate(re.split(r"\n\s*\n", text or "")):
         t = norm_ws(para)
         if not t:
             continue
-        ordinal = i + 1
-        blocks.append({"text": t, "page": page,
-                       "block_id": "p%d-b%d" % (page, ordinal),
-                       "source": source, "paragraph": ordinal,
+        blocks.append({"text": t, "page": page, "block_id": None,
+                       "source": source, "paragraph": i + 1,
                        "superscripts": []})
     return blocks
 

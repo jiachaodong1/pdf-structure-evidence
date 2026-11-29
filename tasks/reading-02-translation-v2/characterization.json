@@ -44,7 +44,7 @@
       "mode": "扫描页且环境无 Tesseract",
       "impact": "该页无法翻译，对应段标 未译",
       "detection": "coverage.low_text_pages 包含该页",
-      "handling": "translation=null + flags=[未译] + uncertainty 说明，不猜测文字"
+      "handling": "translation=\"\" + flags=[未译] + uncertainty 说明，不猜测文字"
     },
     {
       "mode": "切分或术语步骤异常",

@@ -47,7 +47,8 @@ python3 "$SKILL_DIR/scripts/run_case.py" --input /input --output /app/output --w
    `run_case.py` **都会写出 `/app/output/result.json` 并返回 0**，不向 Harbor 抛未捕获异常。
 2. 真实失败写入 `status=failed`；部分完成写入 `status=partial`，并把原因写进 `uncertainty`。
 3. `src/reproduce.py` 是等价复现入口（按惯例被调用时转交 `run_case.py`），同样始终返回 0。
-4. 结果字段缺失/契约字段无法自动得出时，保留 `pending_fields` 与 `/app/work/answers.template.json`，
+4. 未译段的 `translation` 用空字符串而不是 `null`；`title`/`language_direction` 缺失时写“未报告”或从材料推断。避免下游对 `null` 调用 `.strip()` 触发 RuntimeError。
+5. 结果字段缺失/契约字段无法自动得出时，保留 `pending_fields` 与 `/app/work/answers.template.json`，
    不写占位符、不编造内容。
 
 ## 输入与输出
@@ -157,7 +158,7 @@ python3 "$SKILL_DIR/scripts/segments.py" export --segments "$S" \
     {"segment_id": "s1", "translation": "……",
      "notes": "「X」按术语表译为「Y」；本段长句按语义拆成两句。",
      "flags": []},
-    {"segment_id": "s99", "translation": null,
+    {"segment_id": "s99", "translation": "",
      "notes": "扫描页无文字层，无法翻译。", "flags": ["未译"]}
   ],
   "glossary": [
@@ -167,6 +168,7 @@ python3 "$SKILL_DIR/scripts/segments.py" export --segments "$S" \
 }
 ```
 
+- 未译段（含无法翻译）的 `translation` 一律写空字符串 `""`，不要写 `null`；空字符串在 verify/contract 的未译统计中等价于 null，且不会触发下游 `.strip()` 崩溃。
 - `flags` 语义：`未译`（未产出译文）、`保留原文`（参考文献条目/专名，按规则不译）、
   `保留原式`（公式）、`待核`（译不准的部分，必须配 notes 说明依据与不确定点）；
 - **每完成一批就写盘** `answers.json`，不要到最后一次性写（预算保护）；
@@ -201,7 +203,7 @@ python3 "$SKILL_DIR/scripts/contract.py" validate \
 ### 第 5 步：保存与降级
 
 - 时间或请求预算不足时，先保留已经写盘的部分结果（每批写盘保证有 partial 交付）；
-- 无法判断/无法翻译：字段留 null、`flags: ["未译"]`、`status=partial`，`uncertainty` 写明原因；
+- 无法判断/无法翻译：`translation` 留空字符串 `""`、`flags: ["未译"]`、`status=partial`，`uncertainty` 写明原因；
 - 拒绝作答：`status=refused`，写明依据；
 - 不要为了“看起来完整”编造原文没有的内容。
 
@@ -255,7 +257,7 @@ python3 "$SKILL_DIR/scripts/contract.py" validate \
 2. 未译、待核、保留原文/原式都要在 flags 中标明，不许含混；
 3. 扫描页没有 OCR 时：整页段标 `未译`，`uncertainty` 注明 low_text_pages；不猜文字；
 4. 公式不还原 LaTeX，不翻译符号；表格空单元格保持为空；
-5. **baseline 不是译文**：`translation=null` + `flags:["未译"]` 表示尚未翻译；
+5. **baseline 不是译文**：`translation=""` + `flags:["未译"]` 表示尚未翻译；
    禁止把 baseline 说成已完成；
 6. 示例输出必须标注“示例”，不得冒充正式案例结果；
 7. `sources` 保留输入材料的 SHA-256、页数与 material_type。
@@ -343,7 +345,7 @@ python3 "$SKILL_DIR/scripts/run_case.py" --input /input --output /app/output --w
 }
 ```
 
-实际运行时，`run_case.py` 先给出 `status=partial` 的 baseline：`translation` 为 `null`
+实际运行时，`run_case.py` 先给出 `status=partial` 的 baseline：`translation` 为空字符串 `""`
 且 `flags` 含 `未译`；Agent 逐段补译并执行 merge/apply/verify 后才会变成 success。
 
 ## 自检清单

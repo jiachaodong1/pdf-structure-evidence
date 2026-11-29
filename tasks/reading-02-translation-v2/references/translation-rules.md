@@ -5,7 +5,7 @@
 ## 0. baseline 与完成度
 
 1. `run_case.py` 生成的 `translated_segments` 是**可编辑 baseline**，不是译文：
-   - 普通段：`translation=null` + `flags:["未译"]`；
+   - 普通段：`translation=""` + `flags:["未译"]`（未译用空字符串，不用 null）；
    - 公式段：`translation=source` + `flags:["保留原式"]`；
    - 参考文献段：`translation=source` + `flags:["保留原文"]`。
 2. `apply`/`validate` 会统计 translation 为空的段（`untranslated_segments`）；

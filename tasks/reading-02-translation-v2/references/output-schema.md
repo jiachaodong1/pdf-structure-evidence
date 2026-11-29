@@ -41,12 +41,12 @@
 | `bbox` | 位置（文本材料为合成 bbox，不代表真实版面） |
 | `continues_from` | 跨页/跨栏接续的前段段号（可选） |
 | `source` | 原文（保留原文片段，非 paraphrase） |
-| `translation` | 译文；null 表示未译（必须带 `flags: ["未译"]`） |
+| `translation` | 译文；空字符串 `""` 表示未译（必须带 `flags: ["未译"]`，不用 null） |
 | `notes` | 译法依据、术语出处、长句拆分说明、不确定点 |
 | `flags` | `未译` / `保留原文` / `保留原式` / `待核` / `短块` |
 
 **baseline 语义**：`run_case.py` 生成的草稿会把所有段列出。公式段与参考文献段按规则
-`translation=source` + `flags:["保留原文"]/["保留原式"]`；其余段 `translation=null` +
+`translation=source` + `flags:["保留原文"]/["保留原式"]`；其余段 `translation=""` +
 `flags:["未译"]`。这不是“已完成的译文”，只是可编辑脚手架；`validate` 会报告
 `untranslated_segments` 数量，`apply`/`verify` 在仍有空 translation 时保持 partial。
 
@@ -55,7 +55,7 @@
 | 键 | 说明 |
 |----|------|
 | `term` | 源语言术语（原文拼写） |
-| `translation` | 锁定译名；全篇唯一。baseline 中为 null，等待填写 |
+| `translation` | 锁定译名；全篇唯一。baseline 中为空字符串 `""`，等待填写 |
 | `count` | 原文出现次数（zh 引号术语可能为 null） |
 | `first_page` / `first_block_id` | 首次出现位置（证据） |
 | `confidence` | `high`（多词/缩写）/ `medium`（引号/英文术语）/ `low`（高频词/高频词组） |

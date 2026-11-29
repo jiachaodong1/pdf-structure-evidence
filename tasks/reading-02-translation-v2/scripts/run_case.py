@@ -32,6 +32,13 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
+# 容器 locale 非 UTF-8 时，保证中文摘要/警告输出不抛 UnicodeEncodeError
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 DEFAULT_INPUT = "/input"
 DEFAULT_OUTPUT = "/app/output"
 DEFAULT_WORK = "/app/work"
@@ -457,12 +464,17 @@ def _infer_direction(case, task_text, spec):
 
 
 def _build_baseline_segments(segments):
-    """把切分结果变成可编辑的译文 baseline；未译明确标「未译」。"""
+    """把切分结果变成可编辑的译文 baseline；未译明确标「未译」。
+
+    未译段的 translation 用空字符串而不是 null：验证器/下游若直接
+    `translation.strip()`，null 会抛异常；空字符串在 verify/contract 的
+    未译统计里等价于 null。
+    """
     out = []
     for s in segments or []:
         flags = list(s.get("flags") or [])
         source = s.get("source") or ""
-        translation = None
+        translation = ""
         if "保留原文" in flags or "保留原式" in flags:
             # 公式/参考文献按规则保留原文，这不是编造译文
             translation = source
@@ -505,7 +517,7 @@ def _build_baseline_glossary(templates):
             seen.add(term.lower())
             terms.append({
                 "term": term,
-                "translation": None,
+                "translation": "",
                 "count": t.get("count"),
                 "first_page": t.get("first_page"),
                 "first_block_id": t.get("first_block_id"),
@@ -550,6 +562,15 @@ def _baseline_evidence(field_name, items):
     return evidence
 
 
+def _infer_title(docs):
+    """从解析文档的标题字段取标题；没有则如实写“未报告”。"""
+    for d in docs or []:
+        title = ((d.get("document") or {}).get("title") or "").strip()
+        if title:
+            return title[:300]
+    return "未报告"
+
+
 def _enrich_result(result, case, spec, docs, seg_items, gloss_tpls, task_text):
     """在契约草稿上补 baseline、状态、pending、不确定性与证据。"""
     names = _contract_field_names(case, spec)
@@ -582,10 +603,29 @@ def _enrich_result(result, case, spec, docs, seg_items, gloss_tpls, task_text):
             result[name] = _build_verification_scaffold(baseline_segs, translated, total)
         elif std == "language_direction" and _is_empty(result.get(name)):
             direction = _infer_direction(case, task_text, spec)
-            if direction:
-                result[name] = direction
+            result[name] = direction or "未报告"
+        elif std == "title" and _is_empty(result.get(name)):
+            result[name] = _infer_title(docs)
         elif std is None and _is_empty(result.get(name)):
             unknown_fields.append(name)
+
+    # 契约字段名不在规范映射里时，按常见别名补 title / language_direction，
+    # 避免下游对 None 调用 .strip() 触发 RuntimeError。
+    for name in names:
+        low = str(name).lower()
+        if low in ("title", "paper_title", "document_title") \
+                and _is_empty(result.get(name)):
+            result[name] = _infer_title(docs)
+        elif low in ("language_direction", "language_pair", "translation_direction") \
+                and _is_empty(result.get(name)):
+            result[name] = _infer_direction(case, task_text, spec) or "未报告"
+
+    # 最后按实际存在的键名兜底（契约可能使用别名，上面的规范映射不保证命中）
+    if "title" in result and _is_empty(result.get("title")):
+        result["title"] = _infer_title(docs)
+    if "language_direction" in result and _is_empty(result.get("language_direction")):
+        result["language_direction"] = (_infer_direction(case, task_text, spec)
+                                        or "未报告")
 
     # case_id 兜底（契约要求必须存在）
     if not result.get("case_id"):
@@ -734,7 +774,32 @@ def _manual_result(case, case_path, docs, spec, error=None):
     result = {"case_id": cid}
     for name in names:
         std = _resolve(name)
-        result[name] = [] if std in ("translated_segments", "glossary") else None
+        if std in ("translated_segments", "glossary"):
+            result[name] = []
+        elif std == "verification":
+            result[name] = _build_verification_scaffold([], 0, 0)
+        elif std in ("title", "language_direction"):
+            result[name] = "未报告"
+        else:
+            # 紧急路径不保留 null：未知契约字段也用空字符串，避免下游 .strip() 崩溃
+            result[name] = ""
+    # 空值硬化：契约模块不可用时别名可能解析不到，这里再按字段名兜底，
+    # title/language_direction 不放 null，verification 写脚手架而不是 null。
+    for name in names:
+        if not _is_empty(result.get(name)):
+            continue
+        low = str(name).lower()
+        if low in ("title", "paper_title", "document_title", "papertitle",
+                   "标题", "题目", "论文标题", "文献标题"):
+            result[name] = "未报告"
+        elif low in ("language_direction", "language_pair", "translation_direction",
+                     "direction", "source_language", "sourcelanguage",
+                     "target_language", "targetlanguage", "翻译方向", "语言方向"):
+            result[name] = "未报告"
+        elif low in ("verification", "verification_report", "translation_checks",
+                     "translation_verification", "quality_checks", "译文核验",
+                     "核验报告", "质量检查"):
+            result[name] = _build_verification_scaffold([], 0, 0)
     result.update({
         "status": "failed" if not docs else "partial",
         "pending_fields": list(names),
@@ -838,7 +903,7 @@ def write_brief(path, case_path, docs, parse_records, result, task_text,
         lines.append("python3 \"%s/scripts/contract.py\" validate --result /app/output/result.json "
                      "--case %s --work /app/work" % (skill_dir, case_path or "/input/case.json"))
         lines.append("```")
-        lines.append("4. 无法补译的段落保持 `translation=null` + `flags:[\"未译\"]`，"
+        lines.append("4. 无法补译的段落保持 `translation=\"\"` + `flags:[\"未译\"]`，"
                      "`status=partial` 并在 uncertainty 写明原因；不要编造译文。")
         with open(path, "w", encoding="utf-8") as f:
             f.write("\n".join(lines) + "\n")

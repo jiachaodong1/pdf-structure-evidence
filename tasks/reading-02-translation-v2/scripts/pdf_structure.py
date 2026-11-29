@@ -30,13 +30,20 @@ import tempfile
 import unicodedata
 from pathlib import Path
 
+# PyMuPDF 为可选依赖：模块顶层绝不因缺包/装坏/二进制不兼容而崩溃。
+# 缺包时 fitz=None，运行时探测后走 pdftotext/mutool/pypdf 文本兜底或如实标 failed。
+fitz = None
+PYMUPDF_IMPORT_ERROR = None
 try:
     import pymupdf as fitz  # PyMuPDF >= 1.24 推荐写法
-except ImportError:  # 兼容旧版本
+except Exception as _exc_a:  # noqa: BLE001 - 任何导入异常都降级，不向上抛
     try:
-        import fitz
-    except ImportError:
+        import fitz  # 旧版 PyMuPDF 包名
+    except Exception as _exc_b:  # noqa: BLE001
         fitz = None
+        PYMUPDF_IMPORT_ERROR = "%s: %s" % (
+            type(_exc_b).__name__ if _exc_b is not None else type(_exc_a).__name__,
+            _exc_b if _exc_b is not None else _exc_a)
 
 SCHEMA_VERSION = "1.0"
 TOOL_VERSION = "1.1.0"

@@ -53,7 +53,7 @@
       "page": 1,
       "block_id": "p1-b3",
       "source": "Keywords: document parsing; benchmark; accuracy",
-      "translation": null,
+      "translation": "",
       "notes": "示例只译了前 3 段；其余段在真实运行中需要逐段补译。",
       "flags": [
         "未译"

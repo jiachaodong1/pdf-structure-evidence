@@ -697,6 +697,16 @@ def apply_patch(result, patch, case=None):
             result[key].update(value)
         else:
             result[key] = value
+    # 空值硬化：translated_segments/glossary 条目中 translation 为 None 时归一为空字符串，
+    # 避免下游对 null 调用 .strip()；只归一这一种情况，不动其他字段。
+    for key, value in list(result.items()):
+        if not isinstance(value, list):
+            continue
+        if resolve_field(key) not in ("translated_segments", "glossary"):
+            continue
+        for item in value:
+            if isinstance(item, dict) and item.get("translation") is None:
+                item["translation"] = ""
     # 自动证据：译文段/术语表的每条记录补 page + block_id + quote（quote=原文片段）
     for key, value in patch.items():
         if key.startswith("_") or not isinstance(value, list):

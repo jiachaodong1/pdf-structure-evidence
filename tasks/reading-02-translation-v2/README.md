@@ -98,7 +98,7 @@ python3 src/reproduce.py --input /input --output /app/output --work /app/work
 
 - `result.json` 始终包含 `case_id`、契约字段、`evidence`、`status`、`uncertainty`、`sources`、`change_log`
 - `status`：无材料 → `failed`；有材料但译文未完成 → `partial`；全部译完且核验通过 → `success`
-- 未译段：`translation=null` + `flags:["未译"]`；公式/参考文献 baseline 保留原文
+- 未译段：`translation=""` + `flags:["未译"]`；公式/参考文献 baseline 保留原文（未译用空字符串，不用 null）
 - 页码：PDF 为真实页；文本材料为伪页（约 3200 字符/页），以 `block_id` 为准
 
 ## 已知边界
@@ -108,3 +108,4 @@ python3 src/reproduce.py --input /input --output /app/output --work /app/work
 - 术语候选含噪声（作者名/高频词/高频词组），需要 Agent 确认与删除
 - 术语复数/词形变化可能触发“使用不足”提醒，需要人工判断
 - 详细的失败模式见 `references/limitations.md`，真实运行记录见 `references/local-test-run.md`
+- 空值约定：未译段 `translation` 写空字符串而非 `null`；`title`/`language_direction` 缺失时推断或写“未报告”，避免下游解析器对 `null` 调 `.strip()`。

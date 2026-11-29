@@ -334,7 +334,7 @@ def cmd_export(args):
             "page": s.get("page"),
             "block_id": s.get("block_id") or s.get("artifact_id"),
             "source": s.get("source"),
-            "translation": None,
+            "translation": "",
             "notes": "",
             "flags": [],
         })
@@ -378,7 +378,9 @@ def cmd_merge(args):
         item.pop("covered_blocks", None)
         upd = by_id.get(sid)
         if upd:
-            item["translation"] = upd.get("translation")
+            # 空值硬化：补丁显式写 null 时归一为空字符串，避免 null 穿透到结果
+            translation = upd.get("translation")
+            item["translation"] = "" if translation is None else translation
             if upd.get("notes") is not None:
                 item["notes"] = upd["notes"]
             flags = list(s.get("flags") or [])
@@ -389,7 +391,7 @@ def cmd_merge(args):
             if (item.get("translation") or "").strip():
                 translated += 1
         else:
-            item["translation"] = None
+            item["translation"] = ""
             flags = list(s.get("flags") or [])
             if "未译" not in flags:
                 flags.append("未译")

@@ -1,0 +1,6 @@
+[2024-01-01 10:00:00] run start config=config.json
+[2024-01-01 10:00:01] seed=42
+[2024-01-01 10:00:02] batch_size=32 lr=0.0001 warmup=4000 max_steps=100000
+[2024-01-01 10:00:03] GPUs=8 type=NVIDIA P100
+[2024-01-01 12:00:00] step=100000 loss=1.234
+[2024-01-01 12:00:01] WARNING: legacy override lr=0.0007 found in old config; primary config uses 0.0001

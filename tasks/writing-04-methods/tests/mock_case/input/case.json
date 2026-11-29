@@ -1,0 +1,26 @@
+{
+  "case_id": "mock-methods-001",
+  "language": "en",
+  "task": "把论文节选、训练配置、训练日志、数据说明与训练脚本整理成可执行的 Methods and Experimental Setup 章节；数字与参数必须与材料一致，冲突与缺口显式标注。",
+  "materials": [
+    "paper_methods_excerpt.md",
+    "config.json",
+    "train_log.txt",
+    "dataset_note.md",
+    "analyze.py"
+  ],
+  "output_contract": {
+    "methods_section": "Methods and Experimental Setup 章节正文（Markdown，英文，600-900 词）",
+    "experimental_setup": "实验设置摘要：硬件、软件、运行环境、随机种子、重复次数（训练/验证/测试分开）",
+    "steps": "有序实验步骤：每步写输入、操作、输出/判断条件",
+    "parameters": "参数表：名称、取值、单位、作用对象、来源",
+    "datasets": "数据集表：名称、版本、规模、预处理、划分、用途",
+    "controls": "基线与对照：对象、版本、是否同预算、评价指标与统计方式",
+    "reproducibility": "复现清单：代码版本、环境、命令、数据获取、种子、重复次数、硬件",
+    "limitations": "限制条件：具体失效场景与适用范围",
+    "evidence": "数字/参数/步骤的来源定位（material + locator + quote）",
+    "confirm_items": "材料冲突、缺口与需要作者确认的问题",
+    "status": "success / partial / undetermined / refused / failed",
+    "uncertainty": "不确定性与材料限制"
+  }
+}

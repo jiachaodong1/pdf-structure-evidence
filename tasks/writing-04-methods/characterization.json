@@ -1,0 +1,164 @@
+{
+  "skill": "methods-experiment-evidence",
+  "version": "1.0.0",
+  "challenge_id": "product-arena-05-64faa4a2",
+  "task": "方法与实验章节写作：从配置/日志/代码/数据说明/论文中抽取要素，生成可执行、可回查的 Methods & Experimental Setup",
+  "deviations_from_paper": [],
+  "notes": "本题是 Skill 任务，不存在复现论文数值的偏差指标；characterization 记录材料抽取、参数对账、证据与诚实性约定。",
+  "capabilities": {
+    "materials": [
+      "pdf",
+      "txt",
+      "md",
+      "tex",
+      "json",
+      "yaml",
+      "toml",
+      "ini",
+      "log",
+      "py",
+      "sh",
+      "r",
+      "csv",
+      "tsv",
+      "docx"
+    ],
+    "extractors": [
+      "config_flatten",
+      "log_key_value",
+      "code_argparse_assign_seed_command",
+      "paper_text_patterns",
+      "dataset_mentions",
+      "controls",
+      "section_steps"
+    ],
+    "checks": [
+      "number_reconciliation",
+      "parameter_sources",
+      "conflict_coverage",
+      "six_element_coverage",
+      "reproducibility_checklist",
+      "limitation_specificity",
+      "evidence_quote",
+      "placeholders"
+    ],
+    "outputs": [
+      "result.json",
+      "methods.md",
+      "review_notes.md",
+      "facts.json",
+      "case_brief.md",
+      "answers.template.json"
+    ]
+  },
+  "failure_modes": [
+    {
+      "mode": "扫描 PDF / 无文字层",
+      "impact": "该页无文本，参数与证据可能缺失",
+      "detection": "pdf_structure 的 low_text_pages；facts 数量异常少",
+      "handling": "保留可读材料；uncertainty 标注；无 OCR 不猜文字"
+    },
+    {
+      "mode": "参数同义词未入表",
+      "impact": "配置键与正文参数名无法对上，漏检或重复",
+      "detection": "facts.parameters 的 name 不在规范表；query --grep 人工核对",
+      "handling": "PARAM_SYNONYMS 可扩展；正文按 facts 名称写作；漏检写 uncertainty"
+    },
+    {
+      "mode": "叙述性数字被识别为参数",
+      "impact": "参数表噪声（如 checkpoints、frames）",
+      "detection": "参数表人工抽查；target/context 可疑",
+      "handling": "正文数字对账仍以材料为准；参数表可删噪声行，但不能删来源"
+    },
+    {
+      "mode": "跨实验变体被误判冲突",
+      "impact": "base/big、En-De/En-Fr、WSJ 等不同设置被报为配置冲突",
+      "detection": "conflicts[].values[].contexts；人工核对",
+      "handling": "冲突判定只比较配置/日志/代码与其它来源；dataset/model 上下文不同视为变体；仍有误报时在 uncertainty 说明"
+    },
+    {
+      "mode": "配置继承/环境变量覆盖",
+      "impact": "只看到当前文件值，实际运行值可能不同",
+      "detection": "日志与配置不一致；多配置文件并存",
+      "handling": "保留冲突双方；confirm_items 要求作者确认实际运行配置"
+    },
+    {
+      "mode": "PDF 表格错位/跨页",
+      "impact": "表格参数缺失或行列错位",
+      "detection": "table fill_ratio/confidence；人工核对 markdown",
+      "handling": "不以表格为唯一来源；缺口写 confirm_items"
+    },
+    {
+      "mode": "quote 跨 block/跨页",
+      "impact": "单条证据无法回查",
+      "detection": "validate evidence_unverified",
+      "handling": "拆成多条证据，或缩短到单 block 内的连续片段"
+    },
+    {
+      "mode": "材料只有结果没有方法",
+      "impact": "无法写出可执行步骤",
+      "detection": "facts.steps 少；gaps 含 steps/command/seed",
+      "handling": "status=partial，列出缺失清单，不补造方法细节"
+    },
+    {
+      "mode": "软件版本/重复次数/代码提交缺失",
+      "impact": "复现条件不完整",
+      "detection": "gaps: software_version / repeats / code_version",
+      "handling": "正文写 not reported，列入 confirm_items；不猜版本"
+    },
+    {
+      "mode": "契约字段名未知",
+      "impact": "自动填充无法映射，字段留空",
+      "detection": "_meta.contract_fields 与 pending_fields",
+      "handling": "字段名原样输出；模板给出说明；Agent 补答；不擅自改名"
+    }
+  ],
+  "check_boundaries": {
+    "number_reconciliation": "正文数字必须能在材料文本或 facts.value_num 中找到；按空白/千分位/科学计数法归一；章节号、引用号、年份、标识符按上下文跳过；不能证明语义正确，只证明“材料里有这个数”",
+    "parameter_sources": "每行至少一条 source，quote 必须能在材料中找到；不验证参数是否真的作用于该实验",
+    "conflict_detection": "只比较可归一数值；只看配置/日志/代码 vs 其它来源；dataset/model 上下文不同视为变体；同义参数名/单位换算可能漏检",
+    "coverage": "启发式权重（steps 15 / setup 15 / parameters 20 / datasets 15 / controls 10 / repro 15 / limitations 10）；分数是本地自查，不是官方评分",
+    "limitation_specificity": "要求长度 ≥30、含条件词与具体对象、不是纯套话；不能判断科学上是否成立",
+    "evidence_quote": "空白归一化后的子串匹配；PDF 额外检查 block_id 存在与 page 一致；不检查引用是否支持结论",
+    "placeholders": "检查 TODO/TBD/XXX/__FILL__/待补答；不检查语义空话"
+  },
+  "honesty_conventions": {
+    "no_fabrication": "不新增材料外事实、数值、版本、引用；方法章不写材料外结果",
+    "conflict": "冲突保留双方来源，正文与 confirm_items 显式写出，不静默选择",
+    "gaps": "材料未报告写 not reported，进入 confirm_items/uncertainty",
+    "status": "success/partial/undetermined/refused/failed 如实反映完成度",
+    "examples_labeled": "examples/ 与 local-test-run 的输出均标注示例/测试，不是正式案例结果",
+    "public_materials": "测试论文为公开 arXiv:1706.03762 节选；配置/日志/数据说明/脚本为合成材料"
+  },
+  "local_test": {
+    "text_mock": {
+      "materials": 5,
+      "facts": 76,
+      "parameter_rows": 25,
+      "datasets": 1,
+      "conflicts": 1,
+      "gaps": 4,
+      "coverage": 100,
+      "evidence_checked": 58,
+      "evidence_unverified": 0,
+      "validate_ok": true
+    },
+    "pdf_case": {
+      "pdf": "arXiv:1706.03762（12 页）",
+      "materials": 5,
+      "facts": 111,
+      "parameter_rows": 32,
+      "datasets": 3,
+      "conflicts": 1,
+      "gaps": 7,
+      "runtime_seconds_approx": 23
+    },
+    "negative_cases": {
+      "fabricated_number": "unknown_count=2",
+      "silent_conflict": "conflicts_uncovered=[learning_rate]",
+      "missing_elements": "coverage missing=[controls, limitations]",
+      "bad_quote": "evidence_unverified=1",
+      "placeholder": "placeholders hits=1"
+    }
+  }
+}

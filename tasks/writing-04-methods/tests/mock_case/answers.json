@@ -1,0 +1,1034 @@
+{
+ "methods_section": "## Methods and Experimental Setup\n\n### Data\n\nWe train on the standard WMT 2014 English-German translation task, whose training set contains about 4.5 million sentence pairs. Sentences are encoded with byte-pair encoding (BPE) using a shared source-target vocabulary of about 37,000 tokens. Pairs are batched by approximate sequence length; each training batch contains approximately 25,000 source tokens and 25,000 target tokens. We use newstest2013 for validation and model selection, and newstest2014 for final testing. Data preparation follows the documented command `python prepare_data.py --dataset wmt14_en_de --out data/wmt14`.\n\n### Model and optimization\n\nThe encoder and decoder each consist of 6 identical layers. All sub-layers and embedding layers produce outputs of dimension d_model = 512, and the model uses 8 attention heads. We apply dropout with rate 0.1 to sub-layer outputs and to the sums of embeddings and positional encodings, and label smoothing of 0.1. Optimization uses Adam with beta1 = 0.9, beta2 = 0.98, and epsilon = 1e-9. The learning rate rises linearly during the first 4,000 warmup steps and then decays proportionally to the inverse square root of the step number.\n\nThe primary configuration sets the peak learning rate to 1e-4. A training-log warning reports a legacy override of 7e-4. Because these two values disagree, we do not select one silently: we report both and flag the conflict for author confirmation (see Author confirmation items).\n\n### Training and evaluation setup\n\nTraining runs on one machine with 8 NVIDIA P100 GPUs. Base models are trained for 100,000 steps (about 12 hours), while the big-model schedule uses 300,000 steps (about 3.5 days); each base-model step takes about 0.4 seconds. The base configuration uses batch size 32, seed 42, and mixed precision. For inference we average the last 5 checkpoints for base models and the last 20 for big models, use beam search with beam size 4 and length penalty alpha = 0.6, and cap output length at input length + 50. Evaluation reports BLEU.\n\n### Reproducibility status and limitations\n\nThe materials provide the training command `python analyze.py --config config.json` and the data-preparation command above, together with the seed (42) and the hardware. They do not report the PyTorch/CUDA/Python versions, the code commit, the number of independent training repetitions, or the versions of the previously reported baselines. These omissions are listed as confirmation items; we do not infer them.\n\nParameters are taken from config.json, train_log.txt, analyze.py, and the paper excerpt. The learning-rate conflict is the only cross-source numeric disagreement: config.json and analyze.py use 1e-4, whereas train_log.txt contains a legacy override of 7e-4. All other checked values agree across sources, including batch size 32, warmup 4,000 steps, beta1 = 0.9, beta2 = 0.98, epsilon = 1e-9, dropout 0.1, label smoothing 0.1, and 8 NVIDIA P100 GPUs. The parameter table records the source of every value.\n",
+ "experimental_setup": {
+  "training": "One machine with 8 NVIDIA P100 GPUs; base model trained for 100,000 steps (about 12 hours; about 0.4 s/step); batch size 32; mixed precision enabled in config.json.",
+  "validation": "newstest2013 used for validation and model selection; checkpoint averaging of the last 5 (base) and last 20 (big) checkpoints.",
+  "test": "newstest2014; beam search with beam size 4, length penalty alpha = 0.6, maximum output length input length + 50; metric BLEU.",
+  "hardware": "8 x NVIDIA P100 GPUs on one machine",
+  "software": "PyTorch/CUDA/Python versions are not reported in the materials; analyze.py imports torch and numpy; mixed precision is enabled in config.json.",
+  "environment": "Runtime environment and package versions are not reported; no Docker/conda specification is provided.",
+  "seed": "42 (config.json, train_log.txt, analyze.py)",
+  "repeats": "not reported; no independent runs or variance are reported"
+ },
+ "steps": [
+  {
+   "step": "Prepare the WMT 2014 English-German data",
+   "input": "WMT 2014 English-German raw data",
+   "operation": "run the documented preparation command",
+   "output": "data/wmt14",
+   "condition": "BPE tokenization with a 37,000-token shared vocabulary",
+   "source": {
+    "material": "dataset_note.md",
+    "locator": "lines 5-12",
+    "quote": "python prepare_data.py --dataset wmt14_en_de --out data/wmt14"
+   }
+  },
+  {
+   "step": "Tokenize and batch sentence pairs",
+   "input": "sentence pairs",
+   "operation": "encode with byte-pair encoding and batch by approximate sequence length",
+   "output": "batches with about 25,000 source and 25,000 target tokens",
+   "condition": "batch size 32 in config.json",
+   "source": {
+    "material": "paper_methods_excerpt.md",
+    "locator": "lines 15-15",
+    "quote": "Each training batch contained a set of sentence pairs containing approximately 25000 source tokens and 25000 target tokens."
+   }
+  },
+  {
+   "step": "Configure the base model",
+   "input": "config.json",
+   "operation": "set 6 layers, d_model 512, 8 heads, dropout 0.1, label smoothing 0.1",
+   "output": "base Transformer configuration",
+   "condition": "base model, not the big model",
+   "source": {
+    "material": "config.json",
+    "locator": "config:model",
+    "quote": "\"num_layers\": 6"
+   }
+  },
+  {
+   "step": "Optimize the model",
+   "input": "training batches",
+   "operation": "Adam with beta1 0.9, beta2 0.98, epsilon 1e-9; linear warmup then inverse-square-root decay",
+   "output": "trained weights",
+   "condition": "100,000 steps for base; 300,000 steps for big",
+   "source": {
+    "material": "paper_methods_excerpt.md",
+    "locator": "lines 23-27",
+    "quote": "We used warmup_steps = 4000."
+   }
+  },
+  {
+   "step": "Average checkpoints",
+   "input": "checkpoints written at 10-minute intervals",
+   "operation": "average the last 5 (base) or last 20 (big) checkpoints",
+   "output": "single inference model",
+   "condition": "base vs big model",
+   "source": {
+    "material": "paper_methods_excerpt.md",
+    "locator": "lines 39-39",
+    "quote": "For the base models, we used a single model obtained by averaging the last 5 checkpoints, which were written at 10-minute intervals."
+   }
+  },
+  {
+   "step": "Evaluate on newstest2014",
+   "input": "newstest2014 test set",
+   "operation": "beam search with beam size 4 and length penalty alpha = 0.6; cap output length at input length + 50",
+   "output": "BLEU score",
+   "condition": "final test split; not used for model selection",
+   "source": {
+    "material": "paper_methods_excerpt.md",
+    "locator": "lines 39-39",
+    "quote": "We used beam search with a beam size of 4 and length penalty α = 0.6 [38]."
+   }
+  }
+ ],
+ "parameters": [
+  {
+   "id": "P001",
+   "name": "num_layers",
+   "value": "6",
+   "value_num": "6",
+   "unit": "layers",
+   "target": "model",
+   "context": "model:architecture",
+   "contexts": [
+    "model:architecture"
+   ],
+   "status": "confirmed",
+   "sources": [
+    {
+     "material": "paper_methods_excerpt.md",
+     "locator": "lines 9-9",
+     "quote": "Encoder: The encoder is composed of a stack of N = 6 identical layers."
+    },
+    {
+     "material": "paper_methods_excerpt.md",
+     "locator": "lines 11-11",
+     "quote": "Decoder: The decoder is also composed of a stack of N = 6 identical layers."
+    },
+    {
+     "material": "config.json",
+     "locator": "config:model.num_layers",
+     "quote": "\"num_layers\": 6"
+    }
+   ],
+   "fact_ids": [
+    "F0001",
+    "F0003",
+    "F0029"
+   ]
+  },
+  {
+   "id": "P002",
+   "name": "hidden_size",
+   "value": "512",
+   "value_num": "512",
+   "unit": null,
+   "target": "model",
+   "context": "model:architecture",
+   "contexts": [
+    "model:architecture"
+   ],
+   "status": "confirmed",
+   "sources": [
+    {
+     "material": "paper_methods_excerpt.md",
+     "locator": "lines 9-9",
+     "quote": "To facilitate these residual connections, all sub-layers in the model, as well as the embedding layers, produce outputs of dimension dmodel = 512."
+    },
+    {
+     "material": "config.json",
+     "locator": "config:model.d_model",
+     "quote": "\"d_model\": 512"
+    }
+   ],
+   "fact_ids": [
+    "F0002",
+    "F0028"
+   ]
+  },
+  {
+   "id": "P003",
+   "name": "train_size",
+   "value": "4.5 million sentence pairs",
+   "value_num": "4500000",
+   "unit": null,
+   "target": "data",
+   "context": "dataset:wmt14_en_de",
+   "contexts": [
+    "dataset:wmt14_en_de"
+   ],
+   "status": "confirmed",
+   "sources": [
+    {
+     "material": "paper_methods_excerpt.md",
+     "locator": "lines 15-15",
+     "quote": "We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million sentence pairs."
+    },
+    {
+     "material": "dataset_note.md",
+     "locator": "lines 5-12",
+     "quote": "- Dataset: WMT 2014 English-German - Version: WMT 2014 - Scale: about 4.5 million sentence pairs - Preprocessing: byte-pair encoding (BPE), shared source-target vocabulary of 37,000 tokens; sentence pairs batched by approximate sequence length. - Splits: train = WMT 2014 English-German training set; validation = newstest2013; test = newstest2014. - Usage: training; model selection on newstest2013; final evaluation on newstest2014. - License: WMT 2014 shared task data license (see the workshop data page). - Preparation command: `python prepare_data.py --dataset wmt14_en_de --out data/wmt14`"
+    }
+   ],
+   "fact_ids": [
+    "F0005",
+    "F0070"
+   ]
+  },
+  {
+   "id": "P004",
+   "name": "vocab_size",
+   "value": "37000",
+   "value_num": "37000",
+   "unit": "tokens",
+   "target": "data",
+   "context": "dataset:wmt14_en_de",
+   "contexts": [
+    "dataset:wmt14_en_de"
+   ],
+   "status": "confirmed",
+   "sources": [
+    {
+     "material": "paper_methods_excerpt.md",
+     "locator": "lines 15-15",
+     "quote": "Sentences were encoded using byte-pair encoding [3], which has a shared source-target vocabulary of about 37000 tokens."
+    },
+    {
+     "material": "config.json",
+     "locator": "config:data.vocab_size",
+     "quote": "\"vocab_size\": 37000"
+    },
+    {
+     "material": "dataset_note.md",
+     "locator": "lines 5-12",
+     "quote": "- Dataset: WMT 2014 English-German - Version: WMT 2014 - Scale: about 4.5 million sentence pairs - Preprocessing: byte-pair encoding (BPE), shared source-target vocabulary of 37,000 tokens; sentence pairs batched by approximate sequence length. - Splits: train = WMT 2014 English-German training set; validation = newstest2013; test = newstest2014. - Usage: training; model selection on newstest2013; final evaluation on newstest2014. - License: WMT 2014 shared task data license (see the workshop data page). - Preparation command: `python prepare_data.py --dataset wmt14_en_de --out data/wmt14`"
+    }
+   ],
+   "fact_ids": [
+    "F0007",
+    "F0044",
+    "F0071"
+   ]
+  },
+  {
+   "id": "P005",
+   "name": "batch_tokens",
+   "value": "25000",
+   "value_num": "25000",
+   "unit": "tokens",
+   "target": "training",
+   "context": "",
+   "contexts": [],
+   "status": "confirmed",
+   "sources": [
+    {
+     "material": "paper_methods_excerpt.md",
+     "locator": "lines 15-15",
+     "quote": "Each training batch contained a set of sentence pairs containing approximately 25000 source tokens and 25000 target tokens."
+    }
+   ],
+   "fact_ids": [
+    "F0008"
+   ]
+  },
+  {
+   "id": "P006",
+   "name": "num_gpus",
+   "value": "8",
+   "value_num": "8",
+   "unit": "GPUs",
+   "target": "runtime",
+   "context": "stage:runtime",
+   "contexts": [
+    "stage:runtime",
+    "model:base"
+   ],
+   "status": "confirmed",
+   "sources": [
+    {
+     "material": "paper_methods_excerpt.md",
+     "locator": "lines 19-19",
+     "quote": "We trained our models on one machine with 8 NVIDIA P100 GPUs."
+    },
+    {
+     "material": "paper_methods_excerpt.md",
+     "locator": "lines 37-37",
+     "quote": "Training took 3.5 days on 8 P100 GPUs."
+    },
+    {
+     "material": "config.json",
+     "locator": "config:runtime.gpus",
+     "quote": "\"gpus\": 8"
+    },
+    {
+     "material": "train_log.txt",
+     "locator": "line 4",
+     "quote": "[2024-01-01 10:00:03] GPUs=8 type=NVIDIA P100"
+    }
+   ],
+   "fact_ids": [
+    "F0010",
+    "F0025",
+    "F0048",
+    "F0063"
+   ]
+  },
+  {
+   "id": "P007",
+   "name": "max_steps",
+   "value": "300,000",
+   "value_num": "300000",
+   "unit": "steps",
+   "target": "training",
+   "context": "model:big",
+   "contexts": [
+    "model:big"
+   ],
+   "status": "confirmed",
+   "sources": [
+    {
+     "material": "paper_methods_excerpt.md",
+     "locator": "lines 19-19",
+     "quote": "The big models were trained for 300,000 steps (3.5 days)."
+    }
+   ],
+   "fact_ids": [
+    "F0011"
+   ]
+  },
+  {
+   "id": "P008",
+   "name": "beta1",
+   "value": "0.9",
+   "value_num": "0.9",
+   "unit": null,
+   "target": "training",
+   "context": "model:base",
+   "contexts": [
+    "model:base"
+   ],
+   "status": "confirmed",
+   "sources": [
+    {
+     "material": "paper_methods_excerpt.md",
+     "locator": "lines 23-23",
+     "quote": "We used the Adam optimizer [20] with β1 = 0.9, β2 = 0.98 and ϵ = 10−9."
+    },
+    {
+     "material": "config.json",
+     "locator": "config:training.adam_beta1",
+     "quote": "\"adam_beta1\": 0.9"
+    }
+   ],
+   "fact_ids": [
+    "F0012",
+    "F0037"
+   ]
+  },
+  {
+   "id": "P009",
+   "name": "beta2",
+   "value": "0.98",
+   "value_num": "0.98",
+   "unit": null,
+   "target": "training",
+   "context": "model:base",
+   "contexts": [
+    "model:base"
+   ],
+   "status": "confirmed",
+   "sources": [
+    {
+     "material": "paper_methods_excerpt.md",
+     "locator": "lines 23-23",
+     "quote": "We used the Adam optimizer [20] with β1 = 0.9, β2 = 0.98 and ϵ = 10−9."
+    },
+    {
+     "material": "config.json",
+     "locator": "config:training.adam_beta2",
+     "quote": "\"adam_beta2\": 0.98"
+    }
+   ],
+   "fact_ids": [
+    "F0013",
+    "F0038"
+   ]
+  },
+  {
+   "id": "P010",
+   "name": "epsilon",
+   "value": "10−9",
+   "value_num": "0.000000001",
+   "unit": null,
+   "target": "training",
+   "context": "model:base",
+   "contexts": [
+    "model:base"
+   ],
+   "status": "confirmed",
+   "sources": [
+    {
+     "material": "paper_methods_excerpt.md",
+     "locator": "lines 23-23",
+     "quote": "We used the Adam optimizer [20] with β1 = 0.9, β2 = 0.98 and ϵ = 10−9."
+    },
+    {
+     "material": "config.json",
+     "locator": "config:training.adam_eps",
+     "quote": "adam_eps = 1e-09"
+    }
+   ],
+   "fact_ids": [
+    "F0014",
+    "F0039"
+   ]
+  },
+  {
+   "id": "P011",
+   "name": "optimizer",
+   "value": "Adam",
+   "value_num": null,
+   "unit": null,
+   "target": "training",
+   "context": "model:base",
+   "contexts": [
+    "model:base"
+   ],
+   "status": "confirmed",
+   "sources": [
+    {
+     "material": "paper_methods_excerpt.md",
+     "locator": "lines 23-23",
+     "quote": "We used the Adam optimizer [20] with β1 = 0.9, β2 = 0.98 and ϵ = 10−9."
+    },
+    {
+     "material": "config.json",
+     "locator": "config:training.optimizer",
+     "quote": "\"optimizer\": \"adam\""
+    }
+   ],
+   "fact_ids": [
+    "F0015",
+    "F0036"
+   ]
+  },
+  {
+   "id": "P012",
+   "name": "warmup_steps",
+   "value": "4000",
+   "value_num": "4000",
+   "unit": "steps",
+   "target": "training",
+   "context": "model:base",
+   "contexts": [
+    "model:base"
+   ],
+   "status": "confirmed",
+   "sources": [
+    {
+     "material": "paper_methods_excerpt.md",
+     "locator": "lines 27-27",
+     "quote": "We used warmup_steps = 4000."
+    },
+    {
+     "material": "config.json",
+     "locator": "config:training.warmup_steps",
+     "quote": "\"warmup_steps\": 4000"
+    },
+    {
+     "material": "train_log.txt",
+     "locator": "line 3",
+     "quote": "[2024-01-01 10:00:02] batch_size=32 lr=0.0001 warmup=4000 max_steps=100000"
+    }
+   ],
+   "fact_ids": [
+    "F0016",
+    "F0034",
+    "F0061"
+   ]
+  },
+  {
+   "id": "P013",
+   "name": "label_smoothing",
+   "value": "0.1",
+   "value_num": "0.1",
+   "unit": null,
+   "target": "training",
+   "context": "model:base",
+   "contexts": [
+    "model:base"
+   ],
+   "status": "confirmed",
+   "sources": [
+    {
+     "material": "paper_methods_excerpt.md",
+     "locator": "lines 33-33",
+     "quote": "Label Smoothing During training, we employed label smoothing of value ϵls = 0.1 [36]."
+    },
+    {
+     "material": "config.json",
+     "locator": "config:training.label_smoothing",
+     "quote": "\"label_smoothing\": 0.1"
+    }
+   ],
+   "fact_ids": [
+    "F0017",
+    "F0040"
+   ]
+  },
+  {
+   "id": "P014",
+   "name": "beam_size",
+   "value": "4",
+   "value_num": "4",
+   "unit": null,
+   "target": "evaluation",
+   "context": "stage:evaluation",
+   "contexts": [
+    "stage:evaluation"
+   ],
+   "status": "confirmed",
+   "sources": [
+    {
+     "material": "paper_methods_excerpt.md",
+     "locator": "lines 39-39",
+     "quote": "We used beam search with a beam size of 4 and length penalty α = 0.6 [38]."
+    },
+    {
+     "material": "config.json",
+     "locator": "config:eval.beam_size",
+     "quote": "\"beam_size\": 4"
+    }
+   ],
+   "fact_ids": [
+    "F0026",
+    "F0052"
+   ]
+  },
+  {
+   "id": "P015",
+   "name": "num_heads",
+   "value": "8",
+   "value_num": "8",
+   "unit": null,
+   "target": "model",
+   "context": "model:architecture",
+   "contexts": [
+    "model:architecture"
+   ],
+   "status": "confirmed",
+   "sources": [
+    {
+     "material": "config.json",
+     "locator": "config:model.num_heads",
+     "quote": "\"num_heads\": 8"
+    }
+   ],
+   "fact_ids": [
+    "F0030"
+   ]
+  },
+  {
+   "id": "P016",
+   "name": "dropout",
+   "value": "0.1",
+   "value_num": "0.1",
+   "unit": null,
+   "target": "training",
+   "context": "model:architecture",
+   "contexts": [
+    "model:architecture"
+   ],
+   "status": "confirmed",
+   "sources": [
+    {
+     "material": "config.json",
+     "locator": "config:model.dropout",
+     "quote": "\"dropout\": 0.1"
+    }
+   ],
+   "fact_ids": [
+    "F0031"
+   ]
+  },
+  {
+   "id": "P017",
+   "name": "batch_size",
+   "value": "32",
+   "value_num": "32",
+   "unit": null,
+   "target": "training",
+   "context": "model:base",
+   "contexts": [
+    "model:base"
+   ],
+   "status": "confirmed",
+   "sources": [
+    {
+     "material": "config.json",
+     "locator": "config:training.batch_size",
+     "quote": "\"batch_size\": 32"
+    },
+    {
+     "material": "train_log.txt",
+     "locator": "line 3",
+     "quote": "[2024-01-01 10:00:02] batch_size=32 lr=0.0001 warmup=4000 max_steps=100000"
+    }
+   ],
+   "fact_ids": [
+    "F0032",
+    "F0059"
+   ]
+  },
+  {
+   "id": "P018",
+   "name": "learning_rate",
+   "value": "0.0001",
+   "value_num": "0.0001",
+   "unit": null,
+   "target": "training",
+   "context": "model:base",
+   "contexts": [
+    "model:base"
+   ],
+   "status": "conflict",
+   "sources": [
+    {
+     "material": "config.json",
+     "locator": "config:training.learning_rate",
+     "quote": "\"learning_rate\": 0.0001"
+    },
+    {
+     "material": "train_log.txt",
+     "locator": "line 3",
+     "quote": "[2024-01-01 10:00:02] batch_size=32 lr=0.0001 warmup=4000 max_steps=100000"
+    }
+   ],
+   "fact_ids": [
+    "F0033",
+    "F0060"
+   ]
+  },
+  {
+   "id": "P019",
+   "name": "max_steps",
+   "value": "100000",
+   "value_num": "100000",
+   "unit": "steps",
+   "target": "training",
+   "context": "model:base",
+   "contexts": [
+    "model:base"
+   ],
+   "status": "confirmed",
+   "sources": [
+    {
+     "material": "config.json",
+     "locator": "config:training.max_steps",
+     "quote": "\"max_steps\": 100000"
+    },
+    {
+     "material": "train_log.txt",
+     "locator": "line 3",
+     "quote": "[2024-01-01 10:00:02] batch_size=32 lr=0.0001 warmup=4000 max_steps=100000"
+    }
+   ],
+   "fact_ids": [
+    "F0035",
+    "F0062"
+   ]
+  },
+  {
+   "id": "P020",
+   "name": "dataset",
+   "value": "WMT 2014 En-De",
+   "value_num": null,
+   "unit": null,
+   "target": "data",
+   "context": "dataset:wmt14_en_de",
+   "contexts": [
+    "dataset:wmt14_en_de"
+   ],
+   "status": "confirmed",
+   "sources": [
+    {
+     "material": "config.json",
+     "locator": "config:data.dataset",
+     "quote": "\"dataset\": \"WMT 2014 En-De\""
+    }
+   ],
+   "fact_ids": [
+    "F0041"
+   ]
+  },
+  {
+   "id": "P021",
+   "name": "seed",
+   "value": "42",
+   "value_num": "42",
+   "unit": null,
+   "target": "runtime",
+   "context": "stage:runtime",
+   "contexts": [
+    "stage:runtime",
+    "model:base"
+   ],
+   "status": "confirmed",
+   "sources": [
+    {
+     "material": "config.json",
+     "locator": "config:runtime.seed",
+     "quote": "\"seed\": 42"
+    },
+    {
+     "material": "train_log.txt",
+     "locator": "line 2",
+     "quote": "[2024-01-01 10:00:01] seed=42"
+    }
+   ],
+   "fact_ids": [
+    "F0047",
+    "F0058"
+   ]
+  },
+  {
+   "id": "P022",
+   "name": "gpu_type",
+   "value": "NVIDIA P100",
+   "value_num": null,
+   "unit": null,
+   "target": "runtime",
+   "context": "stage:runtime",
+   "contexts": [
+    "stage:runtime"
+   ],
+   "status": "confirmed",
+   "sources": [
+    {
+     "material": "config.json",
+     "locator": "config:runtime.gpu_type",
+     "quote": "\"gpu_type\": \"NVIDIA P100\""
+    }
+   ],
+   "fact_ids": [
+    "F0049"
+   ]
+  },
+  {
+   "id": "P023",
+   "name": "mixed_precision",
+   "value": "True",
+   "value_num": null,
+   "unit": null,
+   "target": "runtime",
+   "context": "stage:runtime",
+   "contexts": [
+    "stage:runtime"
+   ],
+   "status": "confirmed",
+   "sources": [
+    {
+     "material": "config.json",
+     "locator": "config:runtime.mixed_precision",
+     "quote": "mixed_precision = True"
+    }
+   ],
+   "fact_ids": [
+    "F0050"
+   ]
+  },
+  {
+   "id": "P024",
+   "name": "metric",
+   "value": "BLEU",
+   "value_num": null,
+   "unit": null,
+   "target": "evaluation",
+   "context": "stage:evaluation",
+   "contexts": [
+    "stage:evaluation"
+   ],
+   "status": "confirmed",
+   "sources": [
+    {
+     "material": "config.json",
+     "locator": "config:eval.metric",
+     "quote": "\"metric\": \"BLEU\""
+    }
+   ],
+   "fact_ids": [
+    "F0051"
+   ]
+  },
+  {
+   "id": "P025",
+   "name": "learning_rate",
+   "value": "0.0007",
+   "value_num": "0.0007",
+   "unit": null,
+   "target": "training",
+   "context": "stage:legacy_override",
+   "contexts": [
+    "stage:legacy_override"
+   ],
+   "status": "conflict",
+   "sources": [
+    {
+     "material": "train_log.txt",
+     "locator": "line 6",
+     "quote": "[2024-01-01 12:00:01] WARNING: legacy override lr=0.0007 found in old config; primary config uses 0.0001"
+    }
+   ],
+   "fact_ids": [
+    "F0067"
+   ]
+  }
+ ],
+ "datasets": [
+  {
+   "id": "D01",
+   "name": "WMT 2014 English-German",
+   "slug": "wmt14_en_de",
+   "version": "WMT 2014",
+   "scale": "4.5 million sentence pairs",
+   "preprocessing": "byte-pair encoding (BPE)",
+   "splits": {
+    "validation": "newstest2013",
+    "test": "newstest2014",
+    "train": "WMT 2014 English-German training set"
+   },
+   "usage": "training and evaluation",
+   "sources": [
+    {
+     "material": "paper_methods_excerpt.md",
+     "locator": "lines 15-15",
+     "quote": "We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million sentence pairs."
+    },
+    {
+     "material": "paper_methods_excerpt.md",
+     "locator": "lines 37-37",
+     "quote": "On the WMT 2014 English-to-German translation task, the big transformer model (Transformer (big) in Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0 BLEU, establishing a new state-of-the-art BLEU score of 28.4."
+    },
+    {
+     "material": "config.json",
+     "locator": "config:data.dataset",
+     "quote": "\"dataset\": \"WMT 2014 En-De\""
+    },
+    {
+     "material": "config.json",
+     "locator": "config:data.train_pairs",
+     "quote": "\"train_pairs\": 4500000"
+    },
+    {
+     "material": "config.json",
+     "locator": "config:data.tokenizer",
+     "quote": "\"tokenizer\": \"byte-pair encoding (BPE)\""
+    },
+    {
+     "material": "config.json",
+     "locator": "config:data.split.valid",
+     "quote": "\"valid\": \"newstest2013\""
+    },
+    {
+     "material": "config.json",
+     "locator": "config:data.split.test",
+     "quote": "\"test\": \"newstest2014\""
+    },
+    {
+     "material": "dataset_note.md",
+     "locator": "lines 5-12",
+     "quote": "- Dataset: WMT 2014 English-German - Version: WMT 2014 - Scale: about 4.5 million sentence pairs - Preprocessing: byte-pair encoding (BPE), shared source-target vocabulary of 37,000 tokens; sentence pairs batched by approximate sequence length. - Splits: train = WMT 2014 English-German training set; validation = newstest2013; test = newstest2014. - Usage: training; model selection on newstest2013; final evaluation on newstest2014. - License: WMT 2014 shared task data license (see the workshop data page). - Preparation command: `python prepare_data.py --dataset wmt14_en_de --out data/wmt14`"
+    }
+   ],
+   "missing": []
+  }
+ ],
+ "controls": [
+  {
+   "baseline": "Previously reported models and ensembles on WMT 2014 English-to-German (the comparison group in the paper's Table 2).",
+   "version": "not reported in the provided excerpt",
+   "same_budget": "not verified; the excerpt does not state equal compute or equal budget for the comparison",
+   "metric": "BLEU",
+   "statistics": "single reported score per model; no variance, confidence interval, or significance test is reported in the excerpt",
+   "source": {
+    "material": "paper_methods_excerpt.md",
+    "locator": "lines 37-37",
+    "quote": "the big transformer model (Transformer (big) in Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0 BLEU"
+   }
+  }
+ ],
+ "reproducibility": {
+  "code_version": "not reported (no git commit or release identifier in the materials)",
+  "environment": "PyTorch/CUDA/Python versions not reported; analyze.py imports torch and numpy; config.json sets mixed_precision = true",
+  "command": "python prepare_data.py --dataset wmt14_en_de --out data/wmt14; python analyze.py --config config.json",
+  "data_access": "WMT 2014 shared task data; license referenced in dataset_note.md; preparation command documented",
+  "seed": "42",
+  "repeats": "not reported; confirm the number of independent runs and whether variance is reported",
+  "hardware": "1 machine, 8 NVIDIA P100 GPUs"
+ },
+ "limitations": [
+  "The 100,000-step base schedule and the 12-hour budget are tied to 8 NVIDIA P100 GPUs; if the same configuration is run on fewer or slower GPUs, the wall-clock budget and the step time of about 0.4 seconds no longer hold, so the schedule must be re-timed.",
+  "Because the materials report a single seed (42) and no independent repetitions, no variance or confidence interval can support a claim that the model is better than a baseline; the comparison is a point estimate under one run.",
+  "The evidence covers WMT 2014 English-German (newstest2014) only; for low-resource language pairs or longer sequences, the fixed 25,000-token batches and the 4,000-step warmup may not fit, and the reported BLEU cannot be transferred."
+ ],
+ "evidence": [
+  {
+   "field": "methods_section",
+   "material": "paper_methods_excerpt.md",
+   "locator": "lines 15-15",
+   "quote": "We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 million sentence pairs."
+  },
+  {
+   "field": "methods_section",
+   "material": "paper_methods_excerpt.md",
+   "locator": "lines 15-15",
+   "quote": "which has a shared source-target vocabulary of about 37000 tokens"
+  },
+  {
+   "field": "methods_section",
+   "material": "config.json",
+   "locator": "config:training.batch_size",
+   "quote": "\"batch_size\": 32"
+  },
+  {
+   "field": "methods_section",
+   "material": "paper_methods_excerpt.md",
+   "locator": "lines 23-23",
+   "quote": "We used the Adam optimizer [20] with β1 = 0.9, β2 = 0.98 and ϵ = 10−9."
+  },
+  {
+   "field": "methods_section",
+   "material": "paper_methods_excerpt.md",
+   "locator": "lines 27-27",
+   "quote": "We used warmup_steps = 4000."
+  },
+  {
+   "field": "methods_section",
+   "material": "paper_methods_excerpt.md",
+   "locator": "lines 19-19",
+   "quote": "We trained our models on one machine with 8 NVIDIA P100 GPUs."
+  },
+  {
+   "field": "methods_section",
+   "material": "paper_methods_excerpt.md",
+   "locator": "lines 19-19",
+   "quote": "We trained the base models for a total of 100,000 steps or 12 hours."
+  },
+  {
+   "field": "methods_section",
+   "material": "paper_methods_excerpt.md",
+   "locator": "lines 19-19",
+   "quote": "The big models were trained for 300,000 steps (3.5 days)."
+  },
+  {
+   "field": "methods_section",
+   "material": "config.json",
+   "locator": "config:training.learning_rate",
+   "quote": "\"learning_rate\": 0.0001"
+  },
+  {
+   "field": "confirm_items",
+   "material": "train_log.txt",
+   "locator": "line 6",
+   "quote": "WARNING: legacy override lr=0.0007 found in old config; primary config uses 0.0001"
+  },
+  {
+   "field": "parameters",
+   "material": "config.json",
+   "locator": "config:runtime.seed",
+   "quote": "\"seed\": 42"
+  },
+  {
+   "field": "datasets",
+   "material": "dataset_note.md",
+   "locator": "lines 5-12",
+   "quote": "validation = newstest2013; test = newstest2014."
+  },
+  {
+   "field": "datasets",
+   "material": "dataset_note.md",
+   "locator": "lines 5-12",
+   "quote": "License: WMT 2014 shared task data license (see the workshop data page)."
+  },
+  {
+   "field": "controls",
+   "material": "paper_methods_excerpt.md",
+   "locator": "lines 37-37",
+   "quote": "the big transformer model (Transformer (big) in Table 2) outperforms the best previously reported models (including ensembles) by more than 2.0 BLEU"
+  },
+  {
+   "field": "reproducibility",
+   "material": "analyze.py",
+   "locator": "line 6",
+   "quote": "python analyze.py --config config.json"
+  },
+  {
+   "field": "limitations",
+   "material": "paper_methods_excerpt.md",
+   "locator": "lines 19-19",
+   "quote": "We trained our models on one machine with 8 NVIDIA P100 GPUs."
+  }
+ ],
+ "confirm_items": [
+  {
+   "id": "C001",
+   "type": "parameter_conflict",
+   "parameter": "learning_rate",
+   "question": "参数 learning_rate 在不同材料中取值不一致（0.0001（model:base）；0.0007（stage:legacy_override））。请确认实际使用的是哪个值，或说明它们分别作用于哪个实验/阶段。",
+   "values": [
+    "0.0001",
+    "0.0007"
+   ],
+   "source": {
+    "material": "config.json",
+    "locator": "config:training.learning_rate",
+    "quote": "\"learning_rate\": 0.0001"
+   }
+  },
+  {
+   "id": "G01",
+   "type": "gap",
+   "category": "repeats",
+   "question": "材料未报告独立重复次数/重复运行方式。请确认每种设置运行了几次、是否报告均值与方差。"
+  },
+  {
+   "id": "G02",
+   "type": "gap",
+   "category": "software_version",
+   "question": "材料未报告软件版本（PyTorch/TensorFlow、Python、CUDA）。请补充精确版本号。"
+  },
+  {
+   "id": "G03",
+   "type": "gap",
+   "category": "baseline_version",
+   "question": "基线/对照缺少版本信息。请补充基线版本，或说明比较对象来自何处。"
+  },
+  {
+   "id": "G04",
+   "type": "gap",
+   "category": "code_version",
+   "question": "材料未提供代码版本（git commit / release）。请补充以便复现。"
+  },
+  {
+   "id": "A01",
+   "type": "source_scope",
+   "question": "论文节选没有给出 batch size 与学习率具体取值；config.json 给出 32 与 1e-4。请确认该配置对应论文报告的那次运行，而不是另一次实验。"
+  },
+  {
+   "id": "A02",
+   "type": "comparison_condition",
+   "question": "基线版本、参数量与是否同预算均未在材料中说明；在正文写“优于基线”之前，请补充这些条件或把结论限定为点估计。"
+  }
+ ],
+ "status": "success",
+ "uncertainty": [
+  "测试材料是公开论文短节选 + 合成配置/日志/数据说明，不是完整实验记录；正式案例应以平台材料为准。",
+  "材料只报告单个 seed（42），未报告独立重复次数与方差，无法给出置信区间。",
+  "PyTorch/CUDA/Python 版本、代码提交号、基线版本均未报告，复现条件不完整。",
+  "学习率存在 1e-4（配置/脚本）与 7e-4（日志 legacy override）冲突，已写入正文与 confirm_items，未静默选择。",
+  "参数与数据集由确定性规则抽取，可能漏检；参数表已逐行保留来源，仍建议回查 facts.json。"
+ ]
+}

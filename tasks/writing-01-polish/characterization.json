@@ -1,0 +1,68 @@
+{
+  "skill": "academic-polish-evidence",
+  "version": "1.0.0",
+  "deviations_from_paper": [],
+  "notes": "本题是 Skill 任务，不存在“复现论文数值”的偏差指标；characterization 记录润色管线的已知失败模式、检查边界与诚实性约定。",
+  "failure_modes": [
+    {
+      "mode": "扫描 PDF / 无文本层",
+      "impact": "段落模型缺少该页文本，位置与证据回查受限",
+      "detection": "pdf_structure 的 low_text_pages；doc.json 段落数异常少",
+      "handling": "保留可提取文本，uncertainty 标注；无 OCR 不猜文字"
+    },
+    {
+      "mode": "句子切分不完美（公式/缩写/跨行）",
+      "impact": "句子 id 边界与人工理解不一致，单句回查可能失配",
+      "detection": "query.py --para 人工核对；validate 报 original 与该句原文不一致",
+      "handling": "位置以段落为准；句子级记录用段落+原句片段双重定位"
+    },
+    {
+      "mode": "受保护 token 正则漏报（化学式、特殊符号数字）",
+      "impact": "守恒检查漏检部分数字/引用，可能漏过未记录的改动",
+      "detection": "人工抽查 checks.py 报告外的高风险 token",
+      "handling": "依赖 Agent 逐句复核（style-rules.md）；不声称守恒检查完备"
+    },
+    {
+      "mode": "同义改写绕开 diffstat",
+      "impact": "接近整段重写但相似度不低，最小编辑原则被绕过",
+      "detection": "changes 记录条数与文本差异不匹配",
+      "handling": "changes 必须覆盖实际改动；不能逐条记录的改动回退"
+    },
+    {
+      "mode": "术语表覆盖不全",
+      "impact": "术语表外的同义混用不被 terminology 检查捕获",
+      "detection": "人工通读；同义候选未进表",
+      "handling": "Agent 建表时扫描全文同义候选；术语一致性只对表内术语生效（SKILL.md 已声明）"
+    },
+    {
+      "mode": "docx 格式信息丢失",
+      "impact": "无法还原加粗/斜体/脚注等格式",
+      "detection": "摄取结果只有段落文本",
+      "handling": "润色稿输出纯文本/Markdown；格式还原不在本 Skill 范围"
+    },
+    {
+      "mode": "术语约束与领域惯例冲突",
+      "impact": "术语表选择困难，可能影响 judge 对术语一致性的判断",
+      "detection": "case.json 术语与实际写法不一致",
+      "handling": "遵循 case 约束，冲突写 uncertainty + confirm_items"
+    },
+    {
+      "mode": "限定词强度被 Agent 有意改写",
+      "impact": "可能被 judge 判为“偷偷加强或削弱结论”",
+      "detection": "checks.py conservation 报告 hedge 类 token 变化",
+      "handling": "必须补 changes 记录并写明依据；无依据撤销改动"
+    }
+  ],
+  "check_boundaries": {
+    "conservation": "token 级确定性核对：能发现数字/引用/限定词被删改，不能判定语义等价性",
+    "terminology": "只对术语表覆盖的术语生效",
+    "diffstat": "difflib 相似度 <0.7 警告疑似整段重写；阈值按经验设定，不声称最优",
+    "position": "original 归一化后必须在对应段落/句子原文中作为子串出现"
+  },
+  "honesty_conventions": {
+    "no_fabrication": "不新增材料外事实/数据/引用；不删除原文结论与限定条件",
+    "status": "success/partial/undetermined/refused/failed 如实反映完成度",
+    "confirm_items": "需要人工确认的改动单独列出，不混入已定稿内容",
+    "examples_labeled": "examples/ 与 SKILL.md 中的输出均标注“示例”，不是正式案例结果"
+  }
+}

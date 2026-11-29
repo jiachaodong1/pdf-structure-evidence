@@ -1,0 +1,26 @@
+{
+  "case_id": "mock-polish-001",
+  "task": "对提供的英文学术段落与中文学术摘要进行语言润色：修正语法/搭配/时态/冠词/冗余与口语化问题，保持学术语气；输出润色后完整文本与逐条修改记录。",
+  "genre": "journal_article",
+  "audience": "peer_reviewers",
+  "input_files": [
+    "sample_en.md",
+    "sample_zh.md",
+    "arxiv_2301.11270.txt",
+    "arxiv_2301.11270.docx",
+    "sample_en.pdf"
+  ],
+  "terminology": [
+    {"term": "scRNA-seq", "standard_form": "single-cell RNA sequencing (scRNA-seq)"},
+    {"term": "PD-1 inhibitor", "standard_form": "PD-1 inhibitor"}
+  ],
+  "output_contract": {
+    "revised_text": "润色后的完整文本（保持原文语言与结构，逐句最小编辑；多文档以 ## 文件名 分隔）",
+    "changes": "逐条修改记录：position/original/revised/type/reason/severity",
+    "terminology_table": "术语表：term/standard_form/variants/first_occurrence",
+    "evidence": "关键修改的证据定位",
+    "confirm_items": "需要人工确认的条目",
+    "input_stats": "输入统计（可自动填充）",
+    "sources": "输入来源（可自动填充）"
+  }
+}

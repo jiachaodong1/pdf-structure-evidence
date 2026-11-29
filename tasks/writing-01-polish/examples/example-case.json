@@ -1,0 +1,19 @@
+{
+  "_note": "示例数据（example），不是正式案例结果。用于演示 Skill 的输入接口。",
+  "case_id": "example-001",
+  "task": "对提供的英文学术段落进行语言润色，输出润色后完整文本与逐条修改记录；保持数字、引用与限定词不变。",
+  "genre": "journal_article",
+  "audience": "peer_reviewers",
+  "input_files": ["abstract.md"],
+  "terminology": [
+    {"term": "scRNA-seq", "standard_form": "single-cell RNA sequencing (scRNA-seq)"}
+  ],
+  "output_contract": {
+    "revised_text": "润色后的完整文本",
+    "changes": "逐条修改记录：position/original/revised/type/reason/severity",
+    "terminology_table": "术语表",
+    "evidence": "关键修改的证据定位",
+    "input_stats": "输入统计（自动填充）",
+    "sources": "输入来源（自动填充）"
+  }
+}

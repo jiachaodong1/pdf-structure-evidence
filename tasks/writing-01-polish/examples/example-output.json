@@ -1,0 +1,78 @@
+{
+  "_note": "示例数据（example），不是正式案例结果。与 examples/example-case.json 配套，演示 result.json 结构。",
+  "case_id": "example-001",
+  "revised_text": "## abstract.md\n\nThe results show that single-cell RNA sequencing (scRNA-seq) data may improve diagnostic accuracy; 23.5% of cells were clustered incorrectly (Fig. 2).",
+  "changes": [
+    {
+      "id": "c1",
+      "position": {"paragraph": 1, "sentence": 1},
+      "original": "The results shows that scRNA seq data may improve diagnosis accuracy.",
+      "revised": "The results show that single-cell RNA sequencing (scRNA-seq) data may improve diagnostic accuracy;",
+      "type": "agreement",
+      "reason": "主语 results 为复数，谓语应为 show",
+      "severity": "error"
+    },
+    {
+      "id": "c2",
+      "position": {"paragraph": 1, "sentence": 1},
+      "original": "scRNA seq",
+      "revised": "single-cell RNA sequencing (scRNA-seq)",
+      "type": "abbreviation",
+      "reason": "缩写首次出现写全称（缩写），此后全篇只用 scRNA-seq",
+      "severity": "style"
+    },
+    {
+      "id": "c3",
+      "position": {"paragraph": 1, "sentence": 1},
+      "original": "diagnosis accuracy",
+      "revised": "diagnostic accuracy",
+      "type": "word_choice",
+      "reason": "accuracy 的定语应为形容词 diagnostic（诊断准确性）",
+      "severity": "style"
+    },
+    {
+      "id": "c4",
+      "position": {"paragraph": 1, "sentence": 1},
+      "original": "accuracy. 23.5%",
+      "revised": "accuracy; 23.5%",
+      "type": "punctuation",
+      "reason": "两个并列分句关系紧密，逗号连接会粘连，改分号",
+      "severity": "style"
+    }
+  ],
+  "terminology_table": [
+    {
+      "term": "scRNA-seq",
+      "standard_form": "single-cell RNA sequencing (scRNA-seq)",
+      "variants": ["scRNA seq", "single cell RNA-seq"],
+      "first_occurrence": {"paragraph": 1}
+    }
+  ],
+  "evidence": [
+    {
+      "field": "changes",
+      "change_id": "c1",
+      "paragraph": 1,
+      "sentence": 1,
+      "quote": "The results shows that scRNA seq data may improve diagnosis accuracy."
+    }
+  ],
+  "confirm_items": [],
+  "input_stats": {
+    "documents": 1,
+    "paragraphs": 1,
+    "sentences": 2,
+    "words": 16,
+    "language": {"abstract.md": "en"}
+  },
+  "sources": [
+    {"path": "/input/abstract.md", "sha256": "示例-sha256", "kind": "md", "chars": 106}
+  ],
+  "status": "success",
+  "pending_fields": [],
+  "uncertainty": [],
+  "change_log": [
+    {"action": "ingest", "tool": "document", "at": "示例时间戳"},
+    {"action": "apply_patch", "keys": ["changes", "evidence", "revised_text", "terminology_table"], "at": "示例时间戳"}
+  ]
+}

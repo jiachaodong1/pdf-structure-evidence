@@ -1,0 +1,62 @@
+{
+  "skill": "pdf-nanopub-evidence",
+  "version": "1.1.0",
+  "deviations_from_paper": [],
+  "notes": "本题是 Skill 任务，不存在“复现论文数值”的偏差指标；characterization 记录断言管线与解析器的已知失败模式与边界，测试材料为公开论文 arXiv:2608.17550。",
+  "failure_modes": [
+    {
+      "mode": "回指主语不在 quote 原文中",
+      "impact": "C5 主体落地检查警告，主体与证据对应关系存疑",
+      "detection": "finalize/validate 报告 C5 警告",
+      "handling": "换用 quote 中出现的措辞；代词主语自动跳过"
+    },
+    {
+      "mode": "断言过宽（复合句未拆）",
+      "impact": "一条断言含多条主张，下游无法独立判断真假",
+      "detection": "C1：连接词 ≥ 2 或长度 > 600",
+      "handling": "按连接词拆成多条原子断言，各自绑定证据"
+    },
+    {
+      "mode": "quote 编造或跨块拼合",
+      "impact": "证据无法回查，断言失去支撑",
+      "detection": "C4：quote 连续子串/归一化子串均未命中对应 block/artifact",
+      "handling": "fail；改用 inffered_from 并给出逐段 quote"
+    },
+    {
+      "mode": "近重复断言",
+      "impact": "断言集冗余，统计口径重复计数",
+      "detection": "C11：归一化相似度 ≥ 0.9 或包含关系",
+      "handling": "保留首条，移除后续并在 uncertainty 的 source=quality_report 汇总条目中留痕；重复不计入失败检查"
+    },
+    {
+      "mode": "质量缺口未汇总",
+      "impact": "判定依据分散在各 np checks，下游难以复核整体覆盖",
+      "detection": "uncertainty 中 source=quality_report 条目（accepted/warnings/errors/duplicates_removed/gaps/quotes_checked/quotes_verified）",
+      "handling": "finalize 把确定性质量汇总折叠进 uncertainty（不另开顶层字段）；gaps 写明无法自动弥补的缺口"
+    },
+    {
+      "mode": "扫描页且环境无 Tesseract",
+      "impact": "该页无正文块，断言只能来自其他页",
+      "detection": "coverage.low_text_pages",
+      "handling": "uncertainty 如实标注，不猜文字"
+    },
+    {
+      "mode": "首页跨栏/摘要跨栏导致阅读顺序局部串栏",
+      "impact": "候选句子顺序不连续（实测 arXiv:2608.17550 首页）",
+      "detection": "人工抽查 parse.md 首页",
+      "handling": "断言定位按 block_id 仍可回查；不依赖顺序拼接"
+    },
+    {
+      "mode": "契约字段名变体（outputContract/required_outputs 等）",
+      "impact": "字段错名导致 judge 判缺失",
+      "detection": "contract.py 递归查找 + 别名映射",
+      "handling": "别名覆盖 nanopub 常见命名；仍按 case.json 原字段名输出"
+    },
+    {
+      "mode": "预算不足（64 请求 / 900 秒）",
+      "impact": "断言补答不完整",
+      "detection": "剩余请求/时间预算",
+      "handling": "run_case 已提前落盘草稿；优先保主结果，status=partial"
+    }
+  ]
+}

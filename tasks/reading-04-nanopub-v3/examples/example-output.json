@@ -1,0 +1,56 @@
+{
+  "_note": "示例输出（example only）：展示 result.json 的字段形态，内容为虚构示例，不是任何正式案例结果。",
+  "case_id": "example-nanopub-001",
+  "nanopublications": [
+    {
+      "id": "np-1",
+      "assertion": {
+        "text": "示例断言：该方法在示例基准上达到 0.92 的准确率。",
+        "triple": {"subject": "示例方法", "predicate": "achieves",
+                   "object": "0.92 accuracy on 示例基准"},
+        "scope": "as reported in 示例论文 v1",
+        "modality": "reported"
+      },
+      "provenance": {
+        "publication": {"title": "示例论文标题", "authors": ["示例作者"],
+                        "year": 2026, "arxiv_id": "2608.17550", "version": "v1"},
+        "location": {"page": 3, "block_id": "p3-b2"},
+        "method": "agent 断言抽取 + nanopub 规则（示例）"
+      },
+      "pubinfo": {"creator": "pdf-nanopub-evidence skill（示例）",
+                  "created": "2026-01-01T00:00:00+00:00"},
+      "evidence": [
+        {"type": "direct_quote", "page": 3, "block_id": "p3-b2",
+         "quote": "示例原文：our method achieves an accuracy of 0.92"}
+      ],
+      "checks": [{"check": "C1_granularity", "status": "pass", "detail": "示例"}],
+      "confidence": {"level": "high", "basis": "示例"}
+    }
+  ],
+  "assertions": [
+    {"np_id": "np-1", "text": "示例断言：该方法在示例基准上达到 0.92 的准确率。",
+     "triple": {"subject": "示例方法", "predicate": "achieves",
+                "object": "0.92 accuracy on 示例基准"},
+     "scope": "as reported in 示例论文 v1", "modality": "reported"}
+  ],
+  "evidence": [
+    {"np_id": "np-1", "type": "direct_quote", "page": 3, "block_id": "p3-b2",
+     "quote": "示例原文：our method achieves an accuracy of 0.92"}
+  ],
+  "provenance": [{"source_file": {"path": "/input/paper.pdf", "sha256": "示例哈希"},
+                  "method": "pdf_structure 确定性解析 + Agent 断言抽取（示例）"}],
+  "pubinfo": {"creator": "pdf-nanopub-evidence skill", "created": "2026-01-01T00:00:00+00:00",
+              "license": "CC0（仅断言文本）"},
+  "publication": {"title": "示例论文标题", "authors": ["示例作者"], "year": 2026,
+                  "authors_source": "document", "year_source": "arxiv_id"},
+  "status": "success",
+  "uncertainty": [
+    {"source": "quality_report",
+     "note": "示例质量汇总：接受 1 条断言；quote 校验 1/1 通过；去重移除 0 条；检查警告 0 / 失败 0；缺口 0。",
+     "quality": {"accepted": 1, "warnings": 0, "errors": 0,
+                 "duplicates_removed": 0, "gaps": 0,
+                 "quotes_checked": 1, "quotes_verified": 1}}
+  ],
+  "sources": [{"path": "/input/paper.pdf", "sha256": "示例哈希", "pages": 16}],
+  "change_log": [{"action": "parse", "tool": "pdf_structure", "at": "示例时间"}]
+}

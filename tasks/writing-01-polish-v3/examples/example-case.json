@@ -1,0 +1,16 @@
+{
+ "_note": "示例输入（example），不是正式案例结果。与 abstract.md 配套。",
+ "case_id": "example-001",
+ "input_files": [
+  "abstract.md"
+ ],
+ "output_contract": {
+  "revised_text": "润色后的完整文本",
+  "changes": "逐条修改记录：position/original/revised/type/reason/severity",
+  "terminology_table": "术语表",
+  "preservation_audit": "守恒审计：数字/引用/图表/限定强度",
+  "section_map": "分节语气统计",
+  "evidence": "关键修改的证据定位",
+  "confirm_items": "需要人工确认的条目"
+ }
+}

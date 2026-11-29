@@ -1,0 +1,50 @@
+{
+  "skill": "pdf-structure-evidence",
+  "version": "1.0.0",
+  "deviations_from_paper": [],
+  "notes": "本题是 Skill 任务，不存在“复现论文数值”的偏差指标；characterization 记录解析器的已知失败模式与边界。",
+  "failure_modes": [
+    {
+      "mode": "扫描页且环境无 Tesseract",
+      "impact": "该页文本为空，只能给出图片位置",
+      "detection": "coverage.low_text_pages 包含该页",
+      "handling": "在 uncertainty 中如实标注，不猜测文字"
+    },
+    {
+      "mode": "无框线复杂表格",
+      "impact": "可能漏检或行列错位",
+      "detection": "tables 为空或 fill_ratio/confidence 偏低",
+      "handling": "表格文本仍保留在正文块中；引用时降低确定性表述"
+    },
+    {
+      "mode": "跨页续表",
+      "impact": "表格被分成多个对象，未物理合并",
+      "detection": "相邻页出现同一 Table 编号或 continued 题注",
+      "handling": "按页分别引用，不拼造缺失单元格"
+    },
+    {
+      "mode": "公式上下标/分式",
+      "impact": "提取文本可能丢失排版结构",
+      "detection": "formulas 文本与页面视觉不一致",
+      "handling": "只引用编号与原文文本，不声称完成 LaTeX 还原"
+    },
+    {
+      "mode": "作者-年份制参考文献",
+      "impact": "条目拆分可能不完整",
+      "detection": "reference_count 明显少于预期",
+      "handling": "按 block/page 引用原文，不编造条目"
+    },
+    {
+      "mode": "特殊版式的页眉页脚",
+      "impact": "可能误删正文或漏删页眉",
+      "detection": "margins 中出现正文段落，或正文出现期刊名",
+      "handling": "margins 保留原始块，复核后可人工调整"
+    },
+    {
+      "mode": "超大 PDF / 超时",
+      "impact": "900 秒预算内无法解析全部页面",
+      "detection": "运行时耗时接近上限",
+      "handling": "用 --max-pages 限制并在 uncertainty 说明仅解析部分页"
+    }
+  ]
+}

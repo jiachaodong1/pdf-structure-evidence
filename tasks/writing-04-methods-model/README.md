@@ -69,6 +69,7 @@ skill/
 │   ├── output-schema.md         # result.json / answers.json 字段
 │   ├── limitations.md           # 边界与失败模式
 │   ├── design-notes.md          # v1 → v2 → v4 设计差异
+│   ├── external-review-and-fixes.md # 外部静态评审与加固记录
 │   └── local-test-run.md        # 本地测试记录
 ├── examples/                    # 最小输入、示例 answers、示例输出（标注示例）
 └── tests/                       # mock 案例、模拟模型 answers、本地自测
@@ -90,6 +91,10 @@ python3 tests/run_local_test.py --pdf /path/to/public/arxiv.pdf
 
 覆盖：run_case pending 语义字段、模拟模型 answers 的 apply/checks/validate/export
 全绿、7 类负例（含占位符、缺要素与结果值）、确定性、中文端到端、契约别名、公开 PDF 摄取与证据回查。
+
+另有 `tests/smoke.py` 一键跑语法检查、全量自测与示例输出字段自检。提交前的独立
+静态评审与据此完成的加固（多上下文一致性、证据包密度、数字豁免、LICENSE）
+记录在 `references/external-review-and-fixes.md`。
 
 ## 设计要点
 

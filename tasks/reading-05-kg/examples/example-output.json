@@ -1,0 +1,46 @@
+{
+  "_comment": "示意输出：/app/output/result.json 节选（示例数据，已标注为示例，不是正式案例结果）",
+  "case_id": "example-kg-001",
+  "knowledge_graph": {
+    "nodes": [
+      {"id": "n1", "name": "CADP-Model", "type": "model",
+       "source_id": "primary", "paragraph_id": "p-1",
+       "quote": "CADP-Model", "confidence": "high", "note": ""}
+    ],
+    "edges": [
+      {"id": "e1", "source": "n1", "target": "n2", "relation": "evaluates",
+       "direction": "n1->n2", "condition": "",
+       "source_id": "primary", "paragraph_id": "p-1",
+       "quote": "evaluate CADP-Bench with CADP-Model on three tasks",
+       "evidence_kind": "direct", "confidence": "high", "note": ""}
+    ],
+    "alignment": {"merged": [], "not_merged": [], "conflicts": []},
+    "queries": []
+  },
+  "nodes": [
+    {"id": "n1", "name": "CADP-Model", "type": "model",
+     "source_id": "primary", "paragraph_id": "p-1",
+     "quote": "CADP-Model", "confidence": "high"}
+  ],
+  "edges": [
+    {"id": "e1", "source": "n1", "target": "n2", "relation": "evaluates",
+     "direction": "n1->n2", "condition": "",
+     "source_id": "primary", "paragraph_id": "p-1",
+     "quote": "evaluate CADP-Bench with CADP-Model on three tasks",
+     "evidence_kind": "direct", "confidence": "high"}
+  ],
+  "evidence": [
+    {"field": "nodes/n1", "source_id": "primary", "paragraph_id": "p-1",
+     "quote": "CADP-Model"},
+    {"field": "edges/e1", "source_id": "primary", "paragraph_id": "p-1",
+     "quote": "evaluate CADP-Bench with CADP-Model on three tasks"}
+  ],
+  "status": "partial",
+  "pending_fields": ["knowledge_graph"],
+  "uncertainty": [{"note": "示例：queries 尚未执行"}],
+  "sources": [
+    {"source_id": "primary", "file": "primary-material.json",
+     "sha256": "示例占位（示例数据）", "kind": "jats-json", "paragraphs": 1}
+  ],
+  "change_log": [{"step": "apply", "changes": ["示例占位"]}]
+}

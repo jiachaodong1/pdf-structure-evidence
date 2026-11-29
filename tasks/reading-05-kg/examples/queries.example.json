@@ -1,0 +1,14 @@
+{
+  "_comment": "查询模板（示例）：写入 work/queries.json 后运行 graph_query.py --run-queries；node/edge id 需替换为实际图谱中的 id",
+  "queries": [
+    {"id": "q1", "query": "MethodName 使用了哪些数据集/材料？",
+     "nodes": ["n1", "n3"], "edges": ["e1"],
+     "answer": "示例答案（依据子图填写）", "unresolved": []},
+    {"id": "q2", "query": "哪些方法之间报告了 outperforms 关系？",
+     "nodes": ["n2", "n4"], "edges": ["e3"],
+     "answer": "示例答案（依据子图填写）", "unresolved": []},
+    {"id": "q3", "query": "两篇论文对同一概念存在哪些冲突或不一致？",
+     "nodes": ["n5", "n6"], "edges": [],
+     "answer": "示例答案（依据子图填写）", "unresolved": ["示例：未发现直接冲突边时如实记录"]}
+  ]
+}

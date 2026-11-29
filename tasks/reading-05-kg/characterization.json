@@ -1,0 +1,68 @@
+{
+  "skill": "literature-knowledge-graph",
+  "version": "1.0.0",
+  "deviations_from_paper": [],
+  "notes": "本题是 Skill 任务，不存在“复现论文数值”的偏差指标；characterization 记录图谱工作流的已知失败模式、检测方式与处置，与 scripts 的实现保持一致。",
+  "failure_modes": [
+    {
+      "mode": "材料 JSON 结构与启发式不匹配（段落嵌套在非标准键下）",
+      "impact": "段落抽取为空或漏段，实体抽取失去依据",
+      "detection": "corpus_brief.md 告警“未发现段落记录”；stats.paragraphs 与材料实际段数不符",
+      "handling": "Agent 人工核对材料结构；无法解析时 status=partial 并在 uncertainty 说明"
+    },
+    {
+      "mode": "同一内容多份文件格式（同 SHA-256）被当作两篇论文",
+      "impact": "可能误建“跨篇证据”",
+      "detection": "build_corpus 对比各材料 SHA-256 后告警",
+      "handling": "对齐只认唯一标识符/显式声明；同哈希不构成跨篇证据"
+    },
+    {
+      "mode": "Agent 凭常识补全实体或凭记忆写 quote",
+      "impact": "节点不可回查，validate 报 error（段落不存在或 quote 不匹配）",
+      "detection": "validate 的 quote 归一化回查；--grep-paragraphs 重新定位",
+      "handling": "补逐字 quote 或删除条目；禁止补全原文没有的实体"
+    },
+    {
+      "mode": "同名不同对象（不同论文/不同条件/不同实例）被错误合并",
+      "impact": "图谱把不同样品/模型/数据集混成一个节点",
+      "detection": "validate 检查 canon 相同节点是否有 alignment 记录；not_merged 必须有 reason",
+      "handling": "默认不合并；合并必须有正向身份证据；无法确定时记 not_merged"
+    },
+    {
+      "mode": "把共现/综述转述/推测写成直接证据",
+      "impact": "关系方向与强度失真",
+      "detection": "evidence_kind 枚举校验；direct 要求段落本身陈述",
+      "handling": "转述标 reported、引用上下文标 citation_context、推测标 inference 且 confidence 不为 high"
+    },
+    {
+      "mode": "跨论文合成条件/样本/数值结论",
+      "impact": "把两篇不同条件的结果拼成一条边",
+      "detection": "schema 要求 condition 只能来自边自身 source_id 的原文",
+      "handling": "每条边独立来源；跨论文不一致写入 alignment.conflicts"
+    },
+    {
+      "mode": "材料无 PDF 页码却声称页码",
+      "impact": "位置不可复核（题面明确禁止）",
+      "detection": "schema 只接受 source_id + paragraph_id；PDF 材料的 block id 在简报中标注为解析器自建",
+      "handling": "引用材料自带段落 ID；不把自建编号称为原 PDF 页"
+    },
+    {
+      "mode": "查询少于 3 个或查询无结果却编造子图",
+      "impact": "题目“给出至少 3 个实际执行的查询”不满足",
+      "detection": "validate 警告查询数 < 3 时 status 不能 success；--run-queries 按命中集合生成子图",
+      "handling": "补查询；无结果如实写 unresolved"
+    },
+    {
+      "mode": "预算不足（64 请求 / 900 秒）",
+      "impact": "图谱未完成或未校验",
+      "detection": "Agent 自检剩余时间与请求数",
+      "handling": "降级顺序：nodes/edges 落地(partial) → 查询 → 对齐 → 导出；每步写盘"
+    },
+    {
+      "mode": "PDF 材料且环境缺 PyMuPDF 或扫描页无 OCR",
+      "impact": "PDF 路径无法建语料；扫描页无文字",
+      "detection": "pdf_structure 明确报错；coverage.low_text_pages",
+      "handling": "如实报错/标记低文本页，不伪造文字；JATS 材料路径不受影响"
+    }
+  ]
+}

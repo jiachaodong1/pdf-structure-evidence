@@ -22,7 +22,7 @@ description: 参考文献与引用管理 Skill。从 PDF/纯文本稿件/BibTeX/
 ## 必须执行（否则结果会停在 partial）
 
 1. 先运行 `run_case.py`，不要跳过确定性分析（PDF 解析 + 引用分析都在其中）。
-2. 读 `/app/work/case_brief.md`。若 `pending_fields` 非空，**必须逐字段回答，不能留 null**；补答模板已生成在 `/app/work/answers.template.json`。
+2. 读 `/app/work/case_brief.md`。若 `/app/work/pending_fields.json` 中 `pending_fields` 非空，**必须逐字段回答，不能留 null**；补答模板已生成在 `/app/work/answers.template.json`。
 3. 用 `query.py --citations` 查看引用分析报告；`evidence.quote` 必须从对应 block 的原文复制（`validate` 会校验）。
 4. `apply` 后必须运行 `validate`；`status=success` 才算完成。
 5. 确实无法回答时，保持 `status=partial` 或 `undetermined`，并在 `uncertainty` 写明原因；不要编造条目或引用。
@@ -88,7 +88,7 @@ python3 "$SKILL_DIR/scripts/run_case.py" \
 4. 生成 `result.json` 草稿、可编辑稿件、文献表与报告
 5. 写出 `case_brief.md`、`answers.template.json` 与 `parse_index.json`
 
-### 第 2 步：补答契约字段（只有 pending_fields 非空时）
+### 第 2 步：补答契约字段（只有 `/app/work/pending_fields.json` 非空时）
 
 读 `/app/work/case_brief.md` 与 `/app/work/answers.template.json`，按需检索：
 
@@ -117,7 +117,7 @@ python3 "$SKILL_DIR/scripts/query.py" --parse "$P" --block p3-b5
 ```bash
 python3 "$SKILL_DIR/scripts/contract.py" apply \
   --result /app/output/result.json --patch /app/work/answers.json \
-  --case /input/case.json
+  --case /input/case.json --work /app/work
 
 python3 "$SKILL_DIR/scripts/contract.py" validate \
   --result /app/output/result.json --case /input/case.json --work /app/work
@@ -152,7 +152,7 @@ python3 "$SKILL_DIR/scripts/contract.py" validate \
 
 - 契约键可以是 `output_contract` / `outputContract` / `output_schema` 等，脚本递归查找
 - 契约字段名不做改名；`contract.py` 把常见别名映射到解析器标准字段（如 `formatted_references`、`citation_issues`、`citation_map`、`in_text_citations`、`dedup_report`、`style_used`、`manuscript`、`references`、`title` 等）
-- 结构字段自动填；题目问题字段（如 `verification_notes`、`deduplication_decision`）留空并列入 `pending_fields`，生成补答模板
+- 结构字段自动填；题目问题字段（如 `verification_notes`、`deduplication_decision`）留空并记录到 `/app/work/pending_fields.json`（不写入 `result.json`），生成补答模板
 - `citation_issues` / `in_text_citations` / `citation_map` / `dedup_report` 为空是合法结果（没有问题/没有引用），不会误判为待补答
 
 ## 证据与诚实性规则
@@ -171,7 +171,7 @@ python3 "$SKILL_DIR/scripts/contract.py" validate \
 - 著者-出版年条目拆分要求"年份括号后接标题"；纯作者-年份文献表（无括号年份）可能拆分不完整
 - 编号制文献表要求印刷编号可见（`[n]` 或 `n.` 行首）；无编号的连续文献表只能整体切分
 - 不联网：DOI 真实性、标题/作者与数据库的核对不在本 Skill 范围内（"来源核验"只做格式与内部一致性）
-- 超长 PDF（>200 页）用 `--max-pages` 限制；纯稿件输入（无 PDF）块级证据以文件为单位（block_id 为空）
+- 超长 PDF（>200 页）用 `--max-pages` 限制；纯稿件输入（无 PDF）按段落生成稳定块 ID `p1-b{n}`（n 为段落序号），引用与证据均回查到段落
 - 样式格式化只覆盖题面要求的三种样式与常见文献类型（期刊/会议/预印本/书/学位论文/网页）
 
 ## 最小示例（示例，不是正式案例结果）
@@ -210,12 +210,12 @@ python3 "$SKILL_DIR/scripts/run_case.py" --input /input --output /app/output --w
   ],
   "citation_issues": [
     {"id": "iss-01", "type": "missing_reference", "severity": "error",
-     "page": 1, "block_id": null,
+     "page": 1, "block_id": "p1-b3",
      "quote": "A nonexistent reference [5] illustrates the missing-reference failure mode.",
      "detail": "正文引用 [5]，但文献表只有 3 条，找不到对应条目",
      "suggestion": "补入对应文献并重排编号，或修正正文编号。"}
   ],
-  "evidence": [{"field": "citation_issues", "page": 1, "block_id": null,
+  "evidence": [{"field": "citation_issues", "page": 1, "block_id": "p1-b3",
                 "quote": "A nonexistent reference [5] illustrates the missing-reference failure mode."}],
   "status": "success",
   "uncertainty": []
@@ -226,8 +226,8 @@ python3 "$SKILL_DIR/scripts/run_case.py" --input /input --output /app/output --w
 
 - [ ] `result.json` 能被 `json.load` 解析，`case_id` 与 `case.json` 一致
 - [ ] `output_contract` 字段全部存在且非空（或已写明无法判断）
-- [ ] `evidence` 的 `block_id` 能在 `parse.json` 中找到，quote 可回查
-- [ ] `status` 与 `pending_fields` 一致；无 `__FILL__`/`TODO` 占位符
+- [ ] `evidence` 的 `block_id` 能在 `parse.json` 中找到（纯文本稿件为段落 ID `p1-b{n}`），quote 可回查
+- [ ] `status` 与 `/app/work/pending_fields.json` 一致；`result.json` 不含 `pending_fields`（契约声明时除外）；无 `__FILL__`/`TODO` 占位符
 - [ ] 样式与 task.md/case.json 声明一致；字母序文献表没有重编号提案
 - [ ] `uncertainty` 包含解析警告、低文本页、上标推断与启发式字段说明
 - [ ] 没有把示例或预置答案写成正式案例结果

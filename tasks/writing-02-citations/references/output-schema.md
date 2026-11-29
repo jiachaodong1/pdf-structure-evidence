@@ -18,6 +18,11 @@
 | `uncertainty` | list | 解析警告、低文本页、启发式字段、材料缺口 |
 | `change_log` | list | 每次解析/合并/补答动作 |
 
+说明：
+
+- `pending_fields` 与 `_meta` 属于内部状态，分别写入 `/app/work/pending_fields.json` 与 `/app/work/run_meta.json`，不写入最终 `result.json`（`pending_fields` 仅当 `output_contract` 显式声明时保留）。
+- 纯文本稿件的 `block_id` 为 `p1-b{n}`（n 为段落序号），PDF 块为 `p{page}-b{order}`；引用、映射与证据沿用同一 block_id 回查原文。
+
 ## citation report（parse.json 的 `citations` 字段 / work/citations/*.citations.json）
 
 | 字段 | 说明 |

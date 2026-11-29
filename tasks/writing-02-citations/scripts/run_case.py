@@ -292,8 +292,9 @@ def write_brief(path, case_path, case, docs, parse_paths, result, task_text):
         lines.append("已生成补答模板：`/app/work/answers.template.json`（字段已列出）。"
                      "把每个 pending 字段填好（不要留 null），再运行：")
         lines.append("```bash")
-        lines.append("python scripts/contract.py apply --result %s --patch answers.json --case %s"
-                     % ("<输出 result.json>", case_path))
+        lines.append("python scripts/contract.py apply --result %s --patch answers.json "
+                     "--case %s --work %s"
+                     % ("<输出 result.json>", case_path, Path(path).parent))
         lines.append("```")
     lines.append("")
     lines.append("## 解析质量")
@@ -325,7 +326,8 @@ def write_brief(path, case_path, case, docs, parse_paths, result, task_text):
     lines.append("```bash")
     lines.append("python3 \"%s/scripts/contract.py\" apply "
                  "--result /app/output/result.json --patch /app/work/answers.json "
-                 "--case %s" % (skill_dir, case_path or "/input/case.json"))
+                 "--case %s --work /app/work" % (skill_dir,
+                                                 case_path or "/input/case.json"))
     lines.append("python3 \"%s/scripts/contract.py\" validate "
                  "--result /app/output/result.json --case %s --work /app/work"
                  % (skill_dir, case_path or "/input/case.json"))
@@ -555,15 +557,30 @@ def main():
         result["change_log"] = log
 
     output_result = output_dir / "result.json"
-    contract_mod.save_json(output_result, result)
+    pending_state = result.get("pending_fields") or []
 
     template_path = work_dir / "answers.template.json"
-    if result.get("pending_fields"):
+    if pending_state:
         template = contract_mod.build_answer_template(case or {}, result)
         contract_mod.save_json(template_path, template)
 
     brief_path = work_dir / "case_brief.md"
     write_brief(brief_path, case_path, case, docs, parse_paths, result, task_text)
+
+    # 内部状态留在 work：最终 result.json 不输出 pending_fields
+    contract_mod.save_json(work_dir / "pending_fields.json", {
+        "case_id": result.get("case_id"),
+        "status": result.get("status"),
+        "pending_fields": pending_state,
+    })
+    contract_names = ([f["name"] for f in contract_mod.contract_fields(spec)]
+                      if spec else [])
+    if "pending_fields" not in contract_names:
+        result.pop("pending_fields", None)
+    run_meta = result.pop("_meta", None)
+    if run_meta is not None:
+        contract_mod.save_json(work_dir / "run_meta.json", run_meta)
+    contract_mod.save_json(output_result, result)
 
     index = {
         "case_file": str(case_path) if case_path else None,
@@ -581,11 +598,11 @@ def main():
         "ok": bool(docs) and not parse_errors,
         "case_id": result.get("case_id"),
         "status": result.get("status"),
-        "pending_fields": result.get("pending_fields"),
+        "pending_fields": pending_state,
         "documents": len(docs),
         "result": str(output_result),
         "brief": str(brief_path),
-        "answers_template": str(template_path) if result.get("pending_fields") else None,
+        "answers_template": str(template_path) if pending_state else None,
         "citation_files": citation_files,
         "coverage": [{
             "path": d.get("source", {}).get("path"),

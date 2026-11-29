@@ -724,6 +724,19 @@ def contract_key_names(case):
     return [f["name"] for f in contract_fields(spec)]
 
 
+def strip_internal_fields(result, case=None):
+    """最终 result.json 不输出内部状态字段 pending_fields。
+
+    契约明确声明 pending_fields 时保留；否则剥离并返回其值，供 CLI 打印或
+    run_case 写入 work/pending_fields.json（内部状态留在 work）。
+    """
+    pending = result.get("pending_fields")
+    declared = set(contract_key_names(case)) if case else set()
+    if "pending_fields" not in declared:
+        result.pop("pending_fields", None)
+    return pending or []
+
+
 def apply_patch(result, patch, case=None):
     """把 Agent 的答案补丁合并到结果；返回更新后的结果。"""
     for key, value in patch.items():
@@ -940,6 +953,8 @@ def main():
     p.add_argument("--result", required=True)
     p.add_argument("--patch", required=True)
     p.add_argument("--case", default=None)
+    p.add_argument("--work", default=None,
+                   help="可选：把更新后的 pending_fields 写回该 work 目录")
 
     p = sub.add_parser("answer-template", help="为 pending_fields 生成补答模板")
     p.add_argument("--case", required=True)
@@ -960,10 +975,12 @@ def main():
         spec, cpath, _ = find_contract(case)
         docs = collect_docs(args.work)
         result = build_result(case, args.case, docs, spec, cpath)
+        pending = strip_internal_fields(result, case)
+        result.pop("_meta", None)  # 内部运行元数据不写入最终 result.json
         save_json(args.output, result)
         print(json.dumps({"ok": True, "output": args.output,
                           "status": result.get("status"),
-                          "pending_fields": result.get("pending_fields"),
+                          "pending_fields": pending,
                           "fields": list(result.keys())},
                          ensure_ascii=False, indent=1))
         return 0
@@ -972,9 +989,17 @@ def main():
         patch = load_json(args.patch)
         case = load_json(args.case) if args.case else None
         result = apply_patch(result, patch, case)
+        pending = strip_internal_fields(result, case)
+        result.pop("_meta", None)  # 内部运行元数据不写入最终 result.json
         save_json(args.result, result)
+        if args.work:
+            save_json(Path(args.work) / "pending_fields.json", {
+                "case_id": result.get("case_id"),
+                "status": result.get("status"),
+                "pending_fields": pending,
+            })
         print(json.dumps({"ok": True, "status": result.get("status"),
-                          "pending_fields": result.get("pending_fields")},
+                          "pending_fields": pending},
                          ensure_ascii=False, indent=1))
         return 0
     if args.cmd == "answer-template":

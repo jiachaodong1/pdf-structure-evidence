@@ -16,11 +16,12 @@ python3 "$SKILL_DIR/scripts/run_case.py" \
   --input /input --output /app/output --work /app/work
 ```
 
-然后读 `/app/work/case_brief.md`；若有 `pending_fields`，按 `answers.template.json` 补答并：
+然后读 `/app/work/case_brief.md`；若 `/app/work/pending_fields.json` 中有待补答字段，按 `answers.template.json` 补答并：
 
 ```bash
 python3 "$SKILL_DIR/scripts/contract.py" apply \
-  --result /app/output/result.json --patch /app/work/answers.json --case /input/case.json
+  --result /app/output/result.json --patch /app/work/answers.json \
+  --case /input/case.json --work /app/work
 python3 "$SKILL_DIR/scripts/contract.py" validate \
   --result /app/output/result.json --case /input/case.json --work /app/work
 ```

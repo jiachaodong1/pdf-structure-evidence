@@ -1,0 +1,19 @@
+{
+ "case_id": "example-001",
+ "task": "把示例稿件与文献库整理为 GB/T 7714-2015，并检查一致性问题。",
+ "citation_style": "GB/T 7714-2015",
+ "manuscript_text": "Citation Management Example\n\nRecent surveys [1, 2] cover the main challenges. Zhang and Li extended the framework [3].\n\nA missing reference [5] illustrates the failure mode. The protocol follows Chen et al. [4].\n\nConclusion. Automated checks help, but human review remains necessary.\n",
+ "bibliography_bibtex": "@article{smith2020,\n  author = {Smith, John and Doe, Jane},\n  title = {A Study of Citation Networks},\n  journal = {Journal of Citation Science},\n  year = {2020},\n  volume = {12},\n  number = {3},\n  pages = {100--110},\n  doi = {10.1000/xyz123}\n}\n@article{smith2020cnki,\n  author = {Smith, J. and Doe, J.},\n  title = {A Study of Citation Networks},\n  journal = {J. Citation Sci.},\n  year = {2020},\n  volume = {12},\n  number = {3},\n  pages = {100-110},\n  doi = {10.1000/xyz123}\n}\n@article{zhang2021,\n  author = {Zhang, Wei and Li, Na},\n  title = {Extending Citation Management to Chinese Journals},\n  journal = {Chinese Journal of Information Science},\n  year = {2021},\n  volume = {45},\n  number = {2},\n  pages = {88--95}\n}\n@inproceedings{chen2022,\n  author = {Chen, Yu and Wang, Lei and Liu, Qiang},\n  title = {A Protocol for Citation Consistency Checking},\n  booktitle = {Proceedings of the ACM Symposium on Document Engineering},\n  year = {2022},\n  pages = {55--60},\n  doi = {10.1145/example.2022}\n}\n@article{wang2018,\n  author = {Wang, Lei and Zhao, Min},\n  title = {Citation Consistency in Digital Libraries},\n  journal = {Journal of Documentation},\n  year = {2018},\n  volume = {74},\n  number = {1},\n  pages = {1--20}\n}\n",
+ "output_contract": {
+  "formatted_references": "按 GB/T 7714-2015 格式化的文献表",
+  "citation_issues": "正文引用与文献表的一致性问题清单",
+  "citation_map": "正文引用到文献条目的映射",
+  "in_text_citations": "正文引用标记",
+  "dedup_report": "文献去重报告",
+  "style_used": "实际使用的样式",
+  "manuscript": "可编辑稿件",
+  "verification_notes": "离线核验说明",
+  "deduplication_decision": "去重决策",
+  "evidence": "证据列表"
+ }
+}

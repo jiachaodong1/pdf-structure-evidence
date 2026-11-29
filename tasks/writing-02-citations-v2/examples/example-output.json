@@ -1,0 +1,443 @@
+{
+ "_note": "示例输出（仅为接口与字段示意，不是正式案例结果）；实际运行会生成完整 evidence 与中间产物。",
+ "case_id": "example-001",
+ "style_used": "GB/T 7714-2015 顺序编码制",
+ "formatted_references": [
+  {
+   "index": 1,
+   "formatted": "SMITH J, DOE J. A Study of Citation Networks[J]. *Journal of Citation Science*, 2020, 12(3): 100–110, DOI: 10.1000/xyz123.",
+   "formatted_plain": "SMITH J, DOE J. A Study of Citation Networks[J]. Journal of Citation Science, 2020, 12(3): 100–110, DOI: 10.1000/xyz123.",
+   "style": "gbt7714",
+   "doi": "10.1000/xyz123",
+   "doi_declared": "10.1000/xyz123",
+   "type": "journal",
+   "authors": [
+    "Smith, John",
+    "Doe, Jane"
+   ],
+   "year": "2020",
+   "year_suffix": null,
+   "title": "A Study of Citation Networks",
+   "journal": "Journal of Citation Science",
+   "volume": "12",
+   "issue": "3",
+   "pages": "100–110",
+   "page": null,
+   "block_id": null,
+   "source": "bibtex",
+   "source_file": null,
+   "printed_number": null,
+   "source_number": 1,
+   "number_aliases": [],
+   "bibkey": "smith2020",
+   "status": "merged",
+   "merged_from": [
+    2
+   ],
+   "merge_reasons": [
+    "doi_equal"
+   ],
+   "raw": "@article{smith2020,\n  author = {Smith, John and Doe, Jane},\n  title = {A Study of Citation Networks},\n  journal = {Journal of Citation Science},\n  year = {2020},\n  volume = {12},\n  number = {3},\n  pages = {100--110},\n  doi = {10.1000/xyz123}\n}",
+   "confidence": {}
+  },
+  {
+   "index": 2,
+   "formatted": "ZHANG W, LI N. Extending Citation Management to Chinese Journals[J]. *Chinese Journal of Information Science*, 2021, 45(2): 88–95.",
+   "formatted_plain": "ZHANG W, LI N. Extending Citation Management to Chinese Journals[J]. Chinese Journal of Information Science, 2021, 45(2): 88–95.",
+   "style": "gbt7714",
+   "doi": "",
+   "doi_declared": "",
+   "type": "journal",
+   "authors": [
+    "Zhang, Wei",
+    "Li, Na"
+   ],
+   "year": "2021",
+   "year_suffix": null,
+   "title": "Extending Citation Management to Chinese Journals",
+   "journal": "Chinese Journal of Information Science",
+   "volume": "45",
+   "issue": "2",
+   "pages": "88–95",
+   "page": null,
+   "block_id": null,
+   "source": "bibtex",
+   "source_file": null,
+   "printed_number": null,
+   "source_number": 2,
+   "number_aliases": [],
+   "bibkey": "zhang2021",
+   "status": "ok",
+   "merged_from": [],
+   "merge_reasons": [],
+   "raw": "@article{zhang2021,\n  author = {Zhang, Wei and Li, Na},\n  title = {Extending Citation Management to Chinese Journals},\n  journal = {Chinese Journal of Information Science},\n  year = {2021},\n  volume = {45},\n  number = {2},\n  pages = {88--95}\n}",
+   "confidence": {}
+  },
+  {
+   "index": 3,
+   "formatted": "CHEN Y, WANG L, LIU Q. A Protocol for Citation Consistency Checking[C]. *Proceedings of the ACM Symposium on Document Engineering*, 2022, DOI: 10.1145/example.2022.",
+   "formatted_plain": "CHEN Y, WANG L, LIU Q. A Protocol for Citation Consistency Checking[C]. Proceedings of the ACM Symposium on Document Engineering, 2022, DOI: 10.1145/example.2022.",
+   "style": "gbt7714",
+   "doi": "10.1145/example.2022",
+   "doi_declared": "10.1145/example.2022",
+   "type": "conference",
+   "authors": [
+    "Chen, Yu",
+    "Wang, Lei",
+    "Liu, Qiang"
+   ],
+   "year": "2022",
+   "year_suffix": null,
+   "title": "A Protocol for Citation Consistency Checking",
+   "journal": "Proceedings of the ACM Symposium on Document Engineering",
+   "volume": null,
+   "issue": null,
+   "pages": "55–60",
+   "page": null,
+   "block_id": null,
+   "source": "bibtex",
+   "source_file": null,
+   "printed_number": null,
+   "source_number": 3,
+   "number_aliases": [],
+   "bibkey": "chen2022",
+   "status": "ok",
+   "merged_from": [],
+   "merge_reasons": [],
+   "raw": "@inproceedings{chen2022,\n  author = {Chen, Yu and Wang, Lei and Liu, Qiang},\n  title = {A Protocol for Citation Consistency Checking},\n  booktitle = {Proceedings of the ACM Symposium on Document Engineering},\n  year = {2022},\n  pages = {55--60},\n  doi = {10.1145/example.2022}\n}",
+   "confidence": {}
+  },
+  {
+   "index": 4,
+   "formatted": "WANG L, ZHAO M. Citation Consistency in Digital Libraries[J]. *Journal of Documentation*, 2018, 74(1): 1–20.",
+   "formatted_plain": "WANG L, ZHAO M. Citation Consistency in Digital Libraries[J]. Journal of Documentation, 2018, 74(1): 1–20.",
+   "style": "gbt7714",
+   "doi": "",
+   "doi_declared": "",
+   "type": "journal",
+   "authors": [
+    "Wang, Lei",
+    "Zhao, Min"
+   ],
+   "year": "2018",
+   "year_suffix": null,
+   "title": "Citation Consistency in Digital Libraries",
+   "journal": "Journal of Documentation",
+   "volume": "74",
+   "issue": "1",
+   "pages": "1–20",
+   "page": null,
+   "block_id": null,
+   "source": "bibtex",
+   "source_file": null,
+   "printed_number": null,
+   "source_number": 4,
+   "number_aliases": [],
+   "bibkey": "wang2018",
+   "status": "ok",
+   "merged_from": [],
+   "merge_reasons": [],
+   "raw": "@article{wang2018,\n  author = {Wang, Lei and Zhao, Min},\n  title = {Citation Consistency in Digital Libraries},\n  journal = {Journal of Documentation},\n  year = {2018},\n  volume = {74},\n  number = {1},\n  pages = {1--20}\n}",
+   "confidence": {}
+  }
+ ],
+ "citation_issues": [
+  {
+   "id": "iss-01",
+   "type": "missing_reference",
+   "severity": "error",
+   "page": 1,
+   "block_id": "ms-p1-b3",
+   "source_file": "pdf",
+   "entry_index": null,
+   "quote": "A missing reference [5] illustrates the failure mode.",
+   "detail": "正文引用 [5]，但文献表中找不到对应条目（共 4 条）",
+   "suggestion": "补入对应文献并重排编号，或修正正文编号。",
+   "marker": "[5]"
+  },
+  {
+   "id": "iss-02",
+   "type": "citation_at_paragraph_end",
+   "severity": "info",
+   "page": 1,
+   "block_id": "ms-p1-b2",
+   "source_file": "pdf",
+   "entry_index": null,
+   "quote": "Zhang and Li extended the framework [3].",
+   "detail": "2 处引用位于段落末尾（或图表注附近），可能整段共用同一来源",
+   "suggestion": "逐句核对：只有真正需要来源支撑的句子才保留引用，避免整段末尾挂一堆引用。",
+   "marker": "[3]"
+  },
+  {
+   "id": "iss-03",
+   "type": "numbering_after_dedup",
+   "severity": "info",
+   "page": 1,
+   "block_id": "ms-p1-b2",
+   "source_file": "pdf",
+   "entry_index": null,
+   "quote": "Recent surveys [1, 2] cover the main challenges.",
+   "detail": "文献库去重合并 1 组（5 → 4 条），但正文引用编号无需变化",
+   "suggestion": "删除重复条目即可；正文与保留条目的编号保持一致。",
+   "marker": null
+  },
+  {
+   "id": "iss-04",
+   "type": "duplicate_reference",
+   "severity": "warning",
+   "page": null,
+   "block_id": null,
+   "source_file": null,
+   "entry_index": 1,
+   "quote": "@article{smith2020,\n  author = {Smith, John and Doe, Jane},\n  title = {A Study of Citation Networks},\n  journal = {Journal of Citation Science},\n  year = {2020},\n  volume = {12},\n  number = {3},\n  pag",
+   "detail": "条目 [1] 与 输入条目 2：doi_equal（置信 1.00）",
+   "suggestion": "同一文献出现多条记录，已按判据归并：doi_equal。确认合并依据后删除重复条目，并同步正文引用编号。",
+   "marker": "[1]/[2]"
+  },
+  {
+   "id": "iss-05",
+   "type": "incomplete_entry",
+   "severity": "warning",
+   "page": null,
+   "block_id": null,
+   "source_file": null,
+   "entry_index": 1,
+   "quote": "@article{smith2020,\n  author = {Smith, John and Doe, Jane},\n  title = {A Study of Citation Networks},\n  journal = {Journal of Citation Science},\n  year = {2020},\n  volume = {12},\n  number = {3},\n  pag",
+   "detail": "条目字段不完整：DOI缺 2 条[2, 4]",
+   "suggestion": "按目标样式补齐字段；无法从材料确认的字段不要编造，在 uncertainty/data_gaps 标注。",
+   "marker": null
+  }
+ ],
+ "citation_map": [
+  {
+   "marker": "[1, 2]",
+   "kind": "numeric",
+   "page": 1,
+   "block_id": "ms-p1-b2",
+   "source": "pdf",
+   "sentence": "Recent surveys [1, 2] cover the main challenges.",
+   "maps_to": [
+    {
+     "entry_index": 1,
+     "source_number": 1,
+     "authors": [
+      "Smith, John",
+      "Doe, Jane"
+     ],
+     "year": "2020",
+     "title": "A Study of Citation Networks"
+    },
+    {
+     "entry_index": 2,
+     "source_number": 2,
+     "authors": [
+      "Zhang, Wei",
+      "Li, Na"
+     ],
+     "year": "2021",
+     "title": "Extending Citation Management to Chinese Journals"
+    }
+   ],
+   "status": "ok",
+   "matched_by": "number",
+   "confidence": 0.9
+  },
+  {
+   "marker": "[3]",
+   "kind": "numeric",
+   "page": 1,
+   "block_id": "ms-p1-b2",
+   "source": "pdf",
+   "sentence": "Zhang and Li extended the framework [3].",
+   "maps_to": [
+    {
+     "entry_index": 3,
+     "source_number": 3,
+     "authors": [
+      "Chen, Yu",
+      "Wang, Lei",
+      "Liu, Qiang"
+     ],
+     "year": "2022",
+     "title": "A Protocol for Citation Consistency Checking"
+    }
+   ],
+   "status": "ok",
+   "matched_by": "number",
+   "confidence": 0.9
+  },
+  {
+   "marker": "[5]",
+   "kind": "numeric",
+   "page": 1,
+   "block_id": "ms-p1-b3",
+   "source": "pdf",
+   "sentence": "A missing reference [5] illustrates the failure mode.",
+   "maps_to": [
+    {
+     "entry_index": null,
+     "source_number": 5,
+     "note": "文献表无此条目"
+    }
+   ],
+   "status": "missing",
+   "matched_by": "number",
+   "confidence": 0.9
+  }
+ ],
+ "in_text_citations": [
+  {
+   "kind": "numeric",
+   "marker": "[1, 2]",
+   "numbers": [
+    1,
+    2
+   ],
+   "page": 1,
+   "block_id": "ms-p1-b2",
+   "source": "pdf",
+   "position": 15,
+   "block_order": 1,
+   "at_paragraph_end": false,
+   "sentence": "Recent surveys [1, 2] cover the main challenges.",
+   "confidence": 0.9
+  },
+  {
+   "kind": "numeric",
+   "marker": "[3]",
+   "numbers": [
+    3
+   ],
+   "page": 1,
+   "block_id": "ms-p1-b2",
+   "source": "pdf",
+   "position": 85,
+   "block_order": 1,
+   "at_paragraph_end": true,
+   "sentence": "Zhang and Li extended the framework [3].",
+   "confidence": 0.9
+  },
+  {
+   "kind": "numeric",
+   "marker": "[5]",
+   "numbers": [
+    5
+   ],
+   "page": 1,
+   "block_id": "ms-p1-b3",
+   "source": "pdf",
+   "position": 20,
+   "block_order": 2,
+   "at_paragraph_end": false,
+   "sentence": "A missing reference [5] illustrates the failure mode.",
+   "confidence": 0.9
+  }
+ ],
+ "dedup_report": {
+  "input_count": 5,
+  "output_count": 4,
+  "merge_groups": [
+   {
+    "keep_input": 1,
+    "merged_inputs": [
+     2
+    ],
+    "reason": "doi_equal",
+    "reasons": [
+     {
+      "merged_input": 2,
+      "reason": "doi_equal",
+      "confidence": 1.0,
+      "merged_raw": "@article{smith2020cnki,\n  author = {Smith, J. and Doe, J.},\n  title = {A Study of Citation Networks},\n  journal = {J. Citation Sci.},\n  year = {2020},\n  volume = {12},\n  number = {3},\n  pages = {100-1",
+      "merged_doi": "10.1000/xyz123",
+      "merged_source_file": null
+     }
+    ],
+    "confidence": 1.0,
+    "evidence": {
+     "keep_raw": "@article{smith2020,\n  author = {Smith, John and Doe, Jane},\n  title = {A Study of Citation Networks},\n  journal = {Journal of Citation Science},\n  year = {2020},\n  volume = {12},\n  number = {3},\n  pag",
+     "keep_doi": "10.1000/xyz123",
+     "keep_source_file": null,
+     "merged_raws": [
+      "@article{smith2020cnki,\n  author = {Smith, J. and Doe, J.},\n  title = {A Study of Citation Networks},\n  journal = {J. Citation Sci.},\n  year = {2020},\n  volume = {12},\n  number = {3},\n  pages = {100-1"
+     ]
+    },
+    "keep_index": 1,
+    "merged_labels": [
+     "输入条目 2"
+    ]
+   }
+  ],
+  "review_candidates": [],
+  "rules": [
+   "doi_equal：DOI 归一化后相同（置信 1.0）",
+   "title_equal：标题归一化后相同且长度≥12（置信 0.95）",
+   "author_year_volume_pages：第一作者姓+年份+卷+页相同（置信 0.9，用于中英文题名不同的同一文献）",
+   "author_year_title_similar：第一作者姓+年份相同且标题词元 Jaccard≥0.8（置信 0.7）"
+  ],
+  "note": "判据可解释可复核；Jaccard 0.6–0.8 的疑似重复只列入 review_candidates，不自动合并，避免误合并同名作者的不同文献。"
+ },
+ "verification_notes": "离线核验（未联网）：文献表共 4 条；可提取 DOI 2 条（格式有效 2 条），无 DOI 2 条。去重合并 1 组（判据：doi_equal），合并后 4 条。DOI 真实性与数据库元数据未联网核验；正文论断与所引文献主题的语义匹配需人工复核。",
+ "deduplication_decision": "自动合并 1 组重复文献：保留条目 [1]（输入条目 1），与 输入条目 2 属于同一文献（输入条目 2：doi_equal，合并置信 1.00）；被合并记录不再单独列出。",
+ "manuscript": {
+  "path": "/app/output/manuscript.md",
+  "format": "markdown",
+  "style": "GB/T 7714-2015 顺序编码制",
+  "kind": "annotated",
+  "annotated": true,
+  "converted": false,
+  "renumbered": false,
+  "chars": 582,
+  "variants": {
+   "annotated": "/app/output/manuscript_annotated.md",
+   "main": "/app/output/manuscript.md"
+  },
+  "note": "主交付为 annotated 版本；annotated 版本含逐条引用核对注释，converted 版本按目标样式转换正文标记，renumbered 版本已更新编号。"
+ },
+ "evidence": [
+  {
+   "field": "formatted_references",
+   "page": null,
+   "block_id": null,
+   "source_file": null,
+   "quote": "@article{smith2020,\n  author = {Smith, John and Doe, Jane},\n  title = {A Study of Citation Networks},\n  journal = {Journal of Citation Science},\n  year = {2020}"
+  },
+  {
+   "field": "formatted_references",
+   "page": null,
+   "block_id": null,
+   "source_file": null,
+   "quote": "@article{zhang2021,\n  author = {Zhang, Wei and Li, Na},\n  title = {Extending Citation Management to Chinese Journals},\n  journal = {Chinese Journal of Informati"
+  },
+  {
+   "field": "formatted_references",
+   "page": null,
+   "block_id": null,
+   "source_file": null,
+   "quote": "@inproceedings{chen2022,\n  author = {Chen, Yu and Wang, Lei and Liu, Qiang},\n  title = {A Protocol for Citation Consistency Checking},\n  booktitle = {Proceeding"
+  },
+  {
+   "field": "formatted_references",
+   "page": null,
+   "block_id": null,
+   "source_file": null,
+   "quote": "@article{wang2018,\n  author = {Wang, Lei and Zhao, Min},\n  title = {Citation Consistency in Digital Libraries},\n  journal = {Journal of Documentation},\n  year ="
+  },
+  {
+   "field": "citation_issues",
+   "page": 1,
+   "block_id": "ms-p1-b3",
+   "source_file": "pdf",
+   "quote": "A missing reference [5] illustrates the failure mode."
+  },
+  {
+   "field": "citation_issues",
+   "page": 1,
+   "block_id": "ms-p1-b2",
+   "source_file": "pdf",
+   "quote": "Zhang and Li extended the framework [3]."
+  }
+ ],
+ "status": "success",
+ "pending_fields": []
+}

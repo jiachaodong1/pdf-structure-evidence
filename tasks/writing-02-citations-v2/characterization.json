@@ -1,0 +1,141 @@
+{
+  "skill": "citation-reference-manager",
+  "version": "2.0.0",
+  "deviations_from_paper": [],
+  "notes": "本题是 Skill 任务，不存在“复现论文数值”的偏差指标。characterization 记录 v2 的自动填充策略、支持范围、已知失败模式与边界；本地测试记录见 references/local-validation.md，不代表官方评分。",
+  "design_goal": "把 v1 依赖 Agent 补答的契约字段改为确定性自动填充；只把材料中确实无法推导的字段留 pending，并用证据链保证可回查。",
+  "auto_fill_fields": [
+    "formatted_references",
+    "citation_issues",
+    "citation_map",
+    "in_text_citations",
+    "dedup_report",
+    "style_used",
+    "manuscript",
+    "verification_notes",
+    "deduplication_decision",
+    "renumbering_proposal",
+    "sources",
+    "uncertainty",
+    "change_log",
+    "data_gaps",
+    "manual_review_items",
+    "citation_summary"
+  ],
+  "pending_policy": "只有 output_contract 中与材料无关、无法由解析结果推导的字段才进入 pending_fields（例如材料中不存在的 reviewer_comments）。引用管理字段正常情况全部自动填充；结构性空列表不是 pending。",
+  "supported_inputs": {
+    "manuscript": [".pdf", ".txt", ".md", ".docx", "case.json 内联 manuscript_text"],
+    "library": [".bib", ".ris", ".enw", ".nbib", ".csv/.tsv", ".xml (EndNote XML)", "RefWorks/CNKI 标签式导出", "纯文本参考文献表", "PDF 参考文献区", "稿件 References 段", "case.json 内联 references/bibliography_bibtex"],
+    "styles": ["APA 7th", "GB/T 7714-2015 顺序编码制", "IEEE"]
+  },
+  "evidence_model": {
+    "pdf_and_text_manuscript": "page + block_id + quote（block 原文子串）",
+    "library_entries": "source_file + raw（BibTeX/RIS/EndNote/PubMed/文本条目原文）",
+    "validation": "quote 依次在 block 原文、文献表原文、source_file 全文（归一化空白/标点）中回查",
+    "sources": "输入文件路径 + SHA-256 + 页数"
+  },
+  "failure_modes": [
+    {
+      "mode": "不联网，DOI 真实性与数据库元数据未核验",
+      "impact": "编造 DOI 或元数据错配无法检出",
+      "detection": "verification.offline_only=true",
+      "handling": "verification_notes/uncertainty 明确写明；只做 DOI 字符串格式、字段完整性与内部一致性检查"
+    },
+    {
+      "mode": "标题/期刊切分错误（标题含期刊词、无卷期页的会议条目）",
+      "impact": "formatted 条目标题与期刊字段互换/混入",
+      "detection": "entry.confidence.title/journal 偏低或 formatted 明显异常",
+      "handling": "卷期页锚点优先 + 期刊提示词兜底；异常条目在 uncertainty 提示人工核对"
+    },
+    {
+      "mode": "作者姓名启发式解析（Given Family / Surname, Initials / 机构作者）",
+      "impact": "姓名拆分或缩写不一致",
+      "detection": "entry.confidence.authors 偏低；机构作者含 Authors/Group/Consortium",
+      "handling": "保留机构全名；APA 同姓同年用名首字母消歧；不猜测缺失姓名"
+    },
+    {
+      "mode": "纯作者-年份文献表（年份无括号）",
+      "impact": "条目拆分不完整或粘连",
+      "detection": "entry_count 明显少于预期，或条目含多个年份",
+      "handling": "按 block/page 引用原文，不编造条目；data_gaps 标注缺口"
+    },
+    {
+      "mode": "数字制稿件编号基于未去重文献库",
+      "impact": "去重后正文编号与文献表错位",
+      "detection": "dedup_report.merge_groups 非空且存在重编号提案",
+      "handling": "numbering_after_dedup 提示；renumbering_proposal + manuscript_renumbered.md；印刷编号别名映射到保留条目"
+    },
+    {
+      "mode": "PDF 印刷编号因去重合并出现缺口",
+      "impact": "文献表编号不连续",
+      "detection": "duplicate_reference + number_aliases",
+      "handling": "保留印刷编号体系，被合并编号映射到保留条目；不整体挪位（避免大范围改动正文）"
+    },
+    {
+      "mode": "上标数字引用依赖 PDF 排版位",
+      "impact": "缩小字号实现的上标可能漏检；单位幂次可能误报",
+      "detection": "in_text_citations 中 kind=superscript（置信 0.5）",
+      "handling": "superscript_uncertain 提示人工复核"
+    },
+    {
+      "mode": "样式转换时部分标记无法解析",
+      "impact": "转换后的正文仍保留原标记",
+      "detection": "conversion.stats.skipped > 0",
+      "handling": "保留原文并计数；data_gaps/uncertainty 说明；不猜测对应文献"
+    },
+    {
+      "mode": "同名作者同年文献",
+      "impact": "正文引用与文献表无法唯一定位",
+      "detection": "year_suffix_ambiguity / year_suffix_required",
+      "handling": "同作者同年加 a/b 后缀；同姓不同作者用名首字母；APA 文献表顺序分配后缀"
+    },
+    {
+      "mode": "扫描件且无 OCR",
+      "impact": "页面文本为空，引用与文献表均无法提取",
+      "detection": "coverage.low_text_pages",
+      "handling": "如实标记 low_text_pages 与 uncertainty，不猜文字"
+    },
+    {
+      "mode": "超大 PDF / 超时",
+      "impact": "900 秒预算内无法解析全部页面",
+      "detection": "运行时耗时接近上限",
+      "handling": "run_case.py --max-pages 限制并在 data_gaps 说明"
+    },
+    {
+      "mode": "契约字段名非标准",
+      "impact": "字段落空或 pending",
+      "detection": "contract.resolve_field 未命中别名",
+      "handling": "关键词模糊映射；仍无法推导才 pending 并生成 answers.template.json"
+    }
+  ],
+  "local_tests": {
+    "public_pdf": {
+      "source": "arXiv:2608.17550（公开论文，未随 Skill 分发）",
+      "pages": 16,
+      "parsed_references": 38,
+      "dedup_entries": 37,
+      "in_text_citations": 25,
+      "issues": 7,
+      "evidence": 105,
+      "validate": "ok, 0 error, 0 warning, evidence_unverified=0",
+      "runtime_seconds_approx": 13.6
+    },
+    "synthetic_cases": [
+      "APA 作者-年 + BibTeX（重复/缺 DOI/缺引用）",
+      "GB/T 作者-年 + RIS（去重 + 样式转换）",
+      "IEEE 数字制 + BibTeX（乱序/缺失/未引用 + 重编号）",
+      "稿件 References 段回退",
+      ".docx 稿件 + EndNote(.enw)",
+      "case.json 内联稿件 + 内联 BibTeX",
+      "CSV/TSV 文献库",
+      "RefWorks/CNKI 标签式文献库",
+      "中文契约字段名",
+      "契约只写在 task.md（JSON 代码块）",
+      "空输入（如实 failed）",
+      "非标准契约字段名（别名/模糊映射）",
+      "uncertainty/sources/change_log/data_gaps/manual_review_items 契约字段",
+      "材料中不存在的字段（pending 路径）",
+      "稿件 + 无关来源 PDF（防污染）"
+    ]
+  }
+}

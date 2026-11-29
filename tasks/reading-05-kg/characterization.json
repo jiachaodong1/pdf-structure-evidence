@@ -1,6 +1,6 @@
 {
   "skill": "literature-knowledge-graph",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "deviations_from_paper": [],
   "notes": "本题是 Skill 任务，不存在“复现论文数值”的偏差指标；characterization 记录图谱工作流的已知失败模式、检测方式与处置，与 scripts 的实现保持一致。",
   "failure_modes": [
@@ -63,6 +63,42 @@
       "impact": "PDF 路径无法建语料；扫描页无文字",
       "detection": "pdf_structure 明确报错；coverage.low_text_pages",
       "handling": "如实报错/标记低文本页，不伪造文字；JATS 材料路径不受影响"
+    },
+    {
+      "mode": "入口未预期异常（文件缺失/权限/解析异常等）",
+      "impact": "旧版可能抛 traceback、不落 result.json、退出码非 0",
+      "detection": "run_case.main 顶层 try/except 兜底；异常时写 failed 骨架并以 0 退出",
+      "handling": "partial/failed 结果落盘，uncertainty 记录异常；不伪造图谱"
+    },
+    {
+      "mode": "result.json / answers.json / queries.json 损坏或非 JSON",
+      "impact": "旧版 apply/validate/run-queries 直接 JSONDecodeError 退出",
+      "detection": "graph_contract / graph_query 加载处 try/except，输出 JSON 错误报告而非 traceback",
+      "handling": "降级为空图谱或报错退出 0；提示 Agent 检查补丁文件"
+    },
+    {
+      "mode": "manifest 的 authors 为 dict 列表或非字符串元素",
+      "impact": "旧版 write_brief 的 join 抛 TypeError，入口崩溃",
+      "detection": "_coerce_authors 归一为字符串列表（dict 取 name）",
+      "handling": "无法取值的元素转 str；空作者留 None"
+    },
+    {
+      "mode": "alignment.merged 只写 basis 不带出处",
+      "impact": "合并依据不可回查，违背“合并要有证据”",
+      "detection": "validate 检查 merged 的 source_id/paragraph_id/quote；缺失告警，存在则回查 quote",
+      "handling": "补合并出处或改为 not_merged"
+    },
+    {
+      "mode": "实体/关系类型覆盖不足（schema 11 类实体 / 10 类关系）",
+      "impact": "结果完整性扣分；但也不应为凑类写入语料没有的实体",
+      "detection": "validate 统计已用类型并告警未覆盖的枚举类型（仅提示，不报错）",
+      "handling": "按语料实际出现抽取；未覆盖类型在 uncertainty 说明材料未涉及"
+    },
+    {
+      "mode": "文件名同时含 primary/secondary 与 material 被误判为汇总索引",
+      "impact": "无 manifest 时正文材料被吞，语料为空",
+      "detection": "discover_material_files 分类优先级：manifest → primary → secondary → index",
+      "handling": "primary/secondary 命名优先于通用 material 索引模式"
     }
   ]
 }

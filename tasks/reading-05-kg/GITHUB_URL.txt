@@ -1,2 +1,3 @@
 https://github.com/jiachaodong1/pdf-structure-evidence/tree/main/tasks/reading-05-kg
 SKILL.md
+本题作品：阅读15｜文献知识图谱构建（literature-knowledge-graph），包内入口为 SKILL.md

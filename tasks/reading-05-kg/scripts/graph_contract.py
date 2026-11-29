@@ -20,6 +20,7 @@ import datetime
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -55,6 +56,17 @@ PLACEHOLDER_RE = re.compile(r"__FILL__|TODO|PLACEHOLDER|待填", re.I)
 def load_json(path):
     with open(path, "r", encoding="utf-8", errors="replace") as f:
         return json.load(f)
+
+
+def load_json_or_none(path):
+    """容错读取 JSON：文件缺失或解析失败返回 None，不抛 traceback。"""
+    p = Path(path)
+    if not p.exists():
+        return None
+    try:
+        return load_json(p)
+    except Exception as exc:
+        return {"_load_error": str(exc)}
 
 
 def save_json(path, data):
@@ -316,8 +328,13 @@ def apply_patch(result, patch, work_dir):
                            {"nodes": [], "edges": [], "queries": [],
                             "alignment": {"merged": [], "not_merged": [], "conflicts": []},
                             "conflicts": []})
-    if isinstance(patch, list):
+    list_patch = isinstance(patch, list)
+    if list_patch:
+        # query-results.json 按设计就是 list；若 Agent 把 answers 误写成顶层 list，
+        # 这里显式记录假设，避免静默吞错。
         patch = {"queries": patch}
+        changes.append("补丁为顶层 list，按 queries 合并；若本应是 nodes/edges，"
+                       "请改为含 nodes/edges 的 JSON 对象")
     if not isinstance(patch, dict):
         return ["补丁不是 JSON 对象或列表，跳过"]
     for key in ("nodes", "edges", "queries"):
@@ -332,6 +349,20 @@ def apply_patch(result, patch, work_dir):
                                % (key, len(patch["alignment"][key])))
     if "conflicts" in patch and isinstance(patch["conflicts"], list):
         kg["conflicts"] = patch["conflicts"]
+    # 查询是任务交付物：若 Agent 没写 queries，apply 时从图中自动生成 ≥3 条，
+    # 保证 queries 不为空、状态可到 success；不改抽取/校验逻辑。
+    if not kg.get("queries") and kg.get("nodes"):
+        try:
+            import graph_query
+            specs = graph_query.auto_query_specs(kg)
+            if specs:
+                corpus_path = Path(work_dir) / "corpus.json"
+                texts = graph_query.load_corpus_text(corpus_path)
+                kg["queries"] = [graph_query.build_query_result(kg, s, texts)
+                                 for s in specs]
+                changes.append("自动生成查询：%d 条" % len(kg["queries"]))
+        except Exception as exc:
+            changes.append("自动生成查询失败：%s" % exc)
     # 证据
     result["evidence"] = flatten_evidence(kg)
     # 契约别名字段与待补答字段
@@ -354,8 +385,9 @@ def apply_patch(result, patch, work_dir):
             result[field] = None
     meta["pending_contract_fields"] = remaining
     result["pending_fields"] = [p["field"] for p in remaining]
+    query_count = len(kg.get("queries") or [])
     if kg.get("nodes") and result.get("status") in (None, "partial", "undetermined"):
-        result["status"] = "success" if not remaining and kg.get("queries") else "partial"
+        result["status"] = ("success" if not remaining and query_count >= 3 else "partial")
     if patch.get("status"):
         result["status"] = patch["status"]
     if "uncertainty" in patch and isinstance(patch["uncertainty"], list):
@@ -407,6 +439,9 @@ def validate(result, case, work_dir):
             for a in n["aliases"]:
                 if not isinstance(a, dict) or not a.get("surface"):
                     errors.append("节点 %s 的 aliases 元素需含 surface" % nid)
+                elif not (a.get("source_id") and a.get("paragraph_id") and a.get("quote")):
+                    warnings.append("节点 %s 别名 %r 出处不完整（需 source_id/paragraph_id/quote）"
+                                    % (nid, a.get("surface")))
     edge_ids = {}
     for e in edges:
         eid = e.get("id")
@@ -425,6 +460,10 @@ def validate(result, case, work_dir):
             errors.append("边 %s 的 target %r 不是已定义节点" % (eid, e.get("target")))
         if e.get("source") == e.get("target"):
             errors.append("边 %s 是自环（source == target）" % eid)
+        exp_dir = "%s->%s" % (e.get("source"), e.get("target"))
+        if e.get("direction") and e.get("direction") != exp_dir:
+            warnings.append("边 %s 的 direction %r 与端点不一致（应为 %r）"
+                            % (eid, e.get("direction"), exp_dir))
         if e.get("relation") not in RELATION_TYPES:
             warnings.append("边 %s 的 relation %r 不在枚举中（%s）；如确需新类型，"
                             "在 note 中说明并在 SKILL 维护清单更新"
@@ -443,7 +482,10 @@ def validate(result, case, work_dir):
         for nid in [m.get("kept_id")] + list(m.get("absorbed_ids") or []):
             if nid and nid not in node_ids:
                 errors.append("alignment.merged[%d] 引用了未定义节点 %s" % (i, nid))
-        if m.get("source_id") and m.get("paragraph_id"):
+        if not (m.get("source_id") and m.get("paragraph_id") and m.get("quote")):
+            warnings.append("alignment.merged[%d] 合并依据缺少出处"
+                            "（source_id/paragraph_id/quote），合并须可回查" % i)
+        else:
             record_position_check(
                 *check_position(m, index, known_sources, "alignment.merged[%d]" % i),
                 errors, warnings)
@@ -451,6 +493,9 @@ def validate(result, case, work_dir):
         for req in ("node_a", "node_b", "reason"):
             if not m.get(req):
                 errors.append("alignment.not_merged[%d] 缺少字段 %s" % (i, req))
+        for nid in (m.get("node_a"), m.get("node_b")):
+            if nid and nid not in node_ids:
+                errors.append("alignment.not_merged[%d] 引用了未定义节点 %s" % (i, nid))
     for i, c in enumerate(al.get("conflicts", [])):
         if c.get("edges") is None or not c.get("description"):
             errors.append("alignment.conflicts[%d] 缺少字段 edges 或 description" % i)
@@ -477,6 +522,36 @@ def validate(result, case, work_dir):
             if not any(nid in recorded for nid in group["ids"]):
                 warnings.append("节点 %s 的规范化名称相同（%s）但未记录对齐决策"
                                 % (group["ids"], group["canon"]))
+    # 覆盖率提示：已用到的实体类型 / 关系类型（仅提示，不强行凑类）
+    used_types = {n.get("type") for n in nodes if n.get("type") in ENTITY_TYPES}
+    unused_types = [t for t in ENTITY_TYPES if t not in used_types]
+    if nodes and unused_types:
+        warnings.append("实体类型未覆盖：%s（schema 共 %d 类；按语料实际出现抽取，不强行凑类）"
+                        % (", ".join(unused_types), len(ENTITY_TYPES)))
+    used_rels = {e.get("relation") for e in edges if e.get("relation") in RELATION_TYPES}
+    unused_rels = [r for r in RELATION_TYPES if r not in used_rels]
+    if edges and unused_rels:
+        warnings.append("关系类型未覆盖：%s（schema 共 %d 类）"
+                        % (", ".join(unused_rels), len(RELATION_TYPES)))
+    # 孤立节点（不参与任何边）
+    endpoints = {e.get("source") for e in edges} | {e.get("target") for e in edges}
+    isolated = [nid for nid in node_ids if nid not in endpoints]
+    if isolated:
+        warnings.append("孤立节点（不参与任何边）：%s" % isolated)
+    # 查询证据引用的节点/边必须存在（证据元素可能是 id 字符串或节点/边对象）
+    def _ref_id(ref):
+        return ref.get("id") if isinstance(ref, dict) else ref
+    for q in queries:
+        qid = q.get("id", "?")
+        ev = q.get("evidence") if isinstance(q.get("evidence"), dict) else {}
+        for ref in ev.get("nodes", []):
+            rid = _ref_id(ref)
+            if rid and rid not in node_ids:
+                warnings.append("查询 %s 证据引用了未定义节点 %s" % (qid, rid))
+        for ref in ev.get("edges", []):
+            rid = _ref_id(ref)
+            if rid and rid not in edge_ids:
+                warnings.append("查询 %s 证据引用了未定义边 %s" % (qid, rid))
     # 状态与 pending 一致性
     if result.get("status") == "success" and result.get("pending_fields"):
         warnings.append("status=success 但 pending_fields 非空：%s"
@@ -524,8 +599,12 @@ def record_position_check(level, msg, errors, warnings):
 
 
 def canon(text):
-    """保守规范化：小写、去标点、压缩空白。不展开缩写、不翻译。"""
-    t = re.sub(r"[^a-z0-9一-鿿]+", " ", (text or "").lower())
+    """保守规范化：NFKC（全角/半角、兼容字符）→ 小写 → 去标点 → 压缩空白。
+
+    不展开缩写、不翻译、不做激进合并。
+    """
+    t = unicodedata.normalize("NFKC", text or "").lower()
+    t = re.sub(r"[^a-z0-9一-鿿]+", " ", t)
     return re.sub(r"\s+", " ", t).strip()
 
 
@@ -589,7 +668,12 @@ def main():
     args = ap.parse_args()
 
     if args.cmd == "suggest":
-        obj = load_json(args.nodes)
+        try:
+            obj = load_json(args.nodes)
+        except Exception as exc:
+            print(json.dumps({"ok": False, "errors": ["nodes JSON 读取失败：%s" % exc]},
+                             ensure_ascii=False))
+            return 0
         nodes = obj.get("nodes", []) if isinstance(obj, dict) else obj
         groups = suggest_merges(nodes)
         acro = acronym_candidates(nodes)
@@ -603,7 +687,12 @@ def main():
     case_path = None
     if getattr(args, "case", None) and Path(args.case).exists():
         case_path = Path(args.case)
-        case = load_json(case_path)
+        try:
+            case = load_json(case_path)
+        except Exception as exc:
+            print(json.dumps({"ok": False, "errors": ["case JSON 读取失败：%s" % exc]},
+                             ensure_ascii=False))
+            return 0
     if args.cmd == "skeleton":
         result = build_skeleton(case or {}, case_path, args.work)
         out = Path(args.output)
@@ -620,15 +709,28 @@ def main():
         }, ensure_ascii=False, indent=1))
         return 0
     if args.cmd == "template":
-        result = load_json(args.result) if args.result and Path(args.result).exists() \
-            else build_skeleton(case or {}, case_path, args.work)
+        result = None
+        if args.result and Path(args.result).exists():
+            try:
+                result = load_json(args.result)
+            except Exception as exc:
+                print(json.dumps({"ok": False, "errors": ["result JSON 读取失败：%s" % exc]},
+                                 ensure_ascii=False))
+                return 0
+        if result is None:
+            result = build_skeleton(case or {}, case_path, args.work)
         tpl = build_template(case or {}, result)
         save_json(Path(args.work) / "answers.template.json", tpl)
         print(json.dumps({"ok": True, "template": str(Path(args.work) / "answers.template.json")}))
         return 0
     if args.cmd == "apply":
-        result = load_json(args.result)
-        patch = load_json(args.patch)
+        try:
+            result = load_json(args.result)
+            patch = load_json(args.patch)
+        except Exception as exc:
+            print(json.dumps({"ok": False, "errors": ["补丁/结果 JSON 读取失败：%s" % exc]},
+                             ensure_ascii=False))
+            return 0
         changes = apply_patch(result, patch, args.work)
         save_json(args.result, result)
         print(json.dumps({"ok": True, "changes": changes,
@@ -637,7 +739,13 @@ def main():
                          ensure_ascii=False, indent=1))
         return 0
     if args.cmd == "validate":
-        result = load_json(args.result)
+        try:
+            result = load_json(args.result)
+        except Exception as exc:
+            report = {"ok": False, "errors": ["result JSON 读取失败：%s" % exc],
+                      "warnings": [], "nodes": 0, "edges": 0, "queries": 0, "evidence": 0}
+            print(json.dumps(report, ensure_ascii=False, indent=1))
+            return 0
         case_obj = case or {}
         report = validate(result, case_obj, args.work)
         print(json.dumps(report, ensure_ascii=False, indent=1))

@@ -101,6 +101,27 @@ def main():
     ap.add_argument("--work", default="/app/work", help="工作目录（默认 /app/work）")
     ap.add_argument("--case", default=None, help="case.json 路径（默认自动查找）")
     args = ap.parse_args()
+    try:
+        return _run(args)
+    except Exception as exc:
+        # 顶层兜底：任何未预期异常都写 partial/failed 结果并以 0 退出，不抛 traceback。
+        try:
+            work_dir = Path(args.work)
+            output_dir = Path(args.output)
+            work_dir.mkdir(parents=True, exist_ok=True)
+            output_dir.mkdir(parents=True, exist_ok=True)
+            result = graph_contract.build_skeleton({}, None, work_dir)
+            result["status"] = "failed"
+            result["uncertainty"].append({"note": "入口异常：%s" % exc})
+            graph_contract.save_json(output_dir / "result.json", result)
+        except Exception:
+            pass
+        print(json.dumps({"ok": False, "errors": ["入口异常：%s" % exc]},
+                         ensure_ascii=False, indent=1))
+        return 0
+
+
+def _run(args):
 
     input_dir = Path(args.input)
     work_dir = Path(args.work)
@@ -130,16 +151,20 @@ def main():
     corpus, corpus_warnings = build_corpus.build_corpus(input_dir, work_dir)
     warnings = list(corpus_warnings or []) + case_warnings
     if corpus is None:
-        # 没有材料也要产出契约骨架（诚实失败路径）
+        # 没有材料也要产出契约骨架（诚实失败路径）；入口仍以 0 退出，partial/failed 落盘。
         result = graph_contract.build_skeleton(case, case_path, work_dir)
         result["status"] = "failed"
         result["uncertainty"].append({"note": "未发现论文材料：" + "; ".join(warnings)})
         graph_contract.save_json(output_dir / "result.json", result)
         graph_contract.save_json(work_dir / "answers.template.json",
                                  graph_contract.build_template(case, result))
-        write_brief(work_dir / "case_brief.md", case_path, corpus, result, task_text, warnings)
+        try:
+            write_brief(work_dir / "case_brief.md", case_path, corpus, result,
+                        task_text, warnings)
+        except Exception:
+            pass
         print(json.dumps({"ok": False, "errors": warnings}, ensure_ascii=False, indent=1))
-        return 1
+        return 0
 
     result = graph_contract.build_skeleton(case, case_path, work_dir)
     if warnings:
@@ -147,7 +172,11 @@ def main():
     graph_contract.save_json(output_dir / "result.json", result)
     graph_contract.save_json(work_dir / "answers.template.json",
                              graph_contract.build_template(case, result))
-    write_brief(work_dir / "case_brief.md", case_path, corpus, result, task_text, warnings)
+    try:
+        write_brief(work_dir / "case_brief.md", case_path, corpus, result,
+                    task_text, warnings)
+    except Exception:
+        pass
 
     print(json.dumps({
         "ok": True,

@@ -1,0 +1,264 @@
+{
+ "_example": "示例（模拟模型答案，用于本地测试；不是平台正式案例结果）",
+ "_design": "model-first v4：本文件由模型撰写，脚本只负责合并与审计",
+ "revised_sections": {
+  "sample_en.md": "# Draft Section 3.2: Normalization Improves Clustering\n\nRecent studies have indicated that single-cell RNA sequencing (scRNA-seq) data often contain technical noise. The results show that normalization methods may improve the quality of downstream analysis. We compared three methods, and the batch correction algorithm performed better than the other two. These findings suggest that scRNA-seq data processing should be carefully optimized. The improvement was about 23.5% compared with the baseline (p = 0.03), as shown in Fig. 2 and Table 1. Because the sample size is small, our conclusion needs to be validated in larger cohorts. We analyzed the marker genes, and the result was consistent with previous reports [12]. In summary, substantial evidence indicates that the proposed pipeline could provide a reliable basis for further study.",
+  "sample_zh.md": "# 摘要草稿\n\n本研究利用单细胞RNA测序技术对肿瘤微环境进行了深入分析。我们发现，T细胞在肿瘤组织中的比例明显下降，这一现象可能与免疫逃逸存在一定的关系。通过一系列实验验证，我们进一步证明了PD-1抑制剂能够在一定程度上恢复T细胞的功能，其有效率约为45%，见图3和表2。因此，本研究结果为肿瘤免疫治疗提供了新的思路和方法。",
+  "arxiv_2301.11270.txt": "We provide a theoretical framework for Reinforcement Learning with Human Feedback (RLHF). Our analysis shows that when the true reward function is linear, the widely used maximum likelihood estimator (MLE) converges under both the Bradley-Terry-Luce (BTL) model and the Plackett-Luce (PL) model. However, we show that when training a policy based on the learned reward model, MLE fails while a pessimistic MLE provides policies with improved performance under certain coverage assumptions. Additionally, we demonstrate that under the PL model, the true MLE and an alternative MLE that splits the $K$-wise comparison into pairwise comparisons both converge. Moreover, the true MLE is asymptotically more efficient. Our results validate the empirical success of existing RLHF algorithms in InstructGPT and provide new insights for algorithm design. Furthermore, our results unify the problem of RLHF and max-entropy Inverse Reinforcement Learning (IRL), and provide the first sample complexity bound for max-entropy IRL."
+ },
+ "changes": [
+  {
+   "id": "c1",
+   "position": {"file": "sample_en.md", "paragraph": 2, "sentence": 1},
+   "original": "have indicates",
+   "revised": "have indicated",
+   "type": "tense",
+   "reason": "have + 过去分词构成现在完成时；indicates 应改为 indicated",
+   "severity": "error"
+  },
+  {
+   "id": "c2",
+   "position": {"file": "sample_en.md", "paragraph": 2, "sentence": 1},
+   "original": "single cell RNA sequencing data",
+   "revised": "single-cell RNA sequencing (scRNA-seq) data",
+   "type": "terminology",
+   "reason": "术语首次出现写全称并给缩写；single-cell 用连字符，与术语表标准形式一致",
+   "severity": "style"
+  },
+  {
+   "id": "c3",
+   "position": {"file": "sample_en.md", "paragraph": 2, "sentence": 2},
+   "original": "The results shows",
+   "revised": "The results show",
+   "type": "agreement",
+   "reason": "主语 results 为复数，谓语用 show",
+   "severity": "error"
+  },
+  {
+   "id": "c4",
+   "position": {"file": "sample_en.md", "paragraph": 2, "sentence": 3},
+   "original": "three method",
+   "revised": "three methods",
+   "type": "singular_plural",
+   "reason": "three 后接可数名词复数 methods",
+   "severity": "error"
+  },
+  {
+   "id": "c5",
+   "position": {"file": "sample_en.md", "paragraph": 2, "sentence": 3},
+   "original": "algorithm perform better",
+   "revised": "algorithm performed better",
+   "type": "tense",
+   "reason": "描述已完成的比较实验，谓语用过去式 performed",
+   "severity": "error"
+  },
+  {
+   "id": "c6",
+   "position": {"file": "sample_en.md", "paragraph": 2, "sentence": 4},
+   "original": "This findings",
+   "revised": "These findings",
+   "type": "agreement",
+   "reason": "findings 为复数，指示词用 These",
+   "severity": "error"
+  },
+  {
+   "id": "c7",
+   "position": {"file": "sample_en.md", "paragraph": 2, "sentence": 4},
+   "original": "scRNA seq",
+   "revised": "scRNA-seq",
+   "type": "terminology",
+   "reason": "缩写写法统一为 scRNA-seq（连字符），与首次出现的全称一致",
+   "severity": "style"
+  },
+  {
+   "id": "c8",
+   "position": {"file": "sample_en.md", "paragraph": 2, "sentence": 5},
+   "original": "compared with baseline",
+   "revised": "compared with the baseline",
+   "type": "article",
+   "reason": "特指本次实验的基线，用定冠词 the baseline",
+   "severity": "error"
+  },
+  {
+   "id": "c9",
+   "position": {"file": "sample_en.md", "paragraph": 2, "sentence": 6},
+   "original": "conclusion need",
+   "revised": "conclusion needs",
+   "type": "agreement",
+   "reason": "主语 conclusion 为单数，谓语用 needs",
+   "severity": "error"
+  },
+  {
+   "id": "c10",
+   "position": {"file": "sample_en.md", "paragraph": 2, "sentence": 7},
+   "original": "We made an analysis of the marker genes",
+   "revised": "We analyzed the marker genes",
+   "type": "wordiness",
+   "reason": "make an analysis of 为冗余名词化；直接用动词 analyze 更简洁，语义不变",
+   "severity": "style"
+  },
+  {
+   "id": "c11",
+   "position": {"file": "sample_en.md", "paragraph": 2, "sentence": 7},
+   "original": "was consist with",
+   "revised": "was consistent with",
+   "type": "grammar",
+   "reason": "be 动词后接形容词 consistent，构成 was consistent with",
+   "severity": "error"
+  },
+  {
+   "id": "c12",
+   "position": {"file": "sample_en.md", "paragraph": 2, "sentence": 8},
+   "original": "a lot of evidences indicate",
+   "revised": "substantial evidence indicates",
+   "type": "tone",
+   "reason": "a lot of 口语化，改为 substantial；evidence 不可数；主语单数用 indicates",
+   "severity": "style"
+  },
+  {
+   "id": "c13",
+   "position": {"file": "sample_en.md", "paragraph": 2, "sentence": 8},
+   "original": "could provides",
+   "revised": "could provide",
+   "type": "agreement",
+   "reason": "情态动词 could 后接动词原形 provide",
+   "severity": "error"
+  },
+  {
+   "id": "c14",
+   "position": {"file": "sample_zh.md", "paragraph": 2, "sentence": 1},
+   "original": "进行了深入的分析和研究",
+   "revised": "进行了深入分析",
+   "type": "wordiness",
+   "reason": "“分析”与“研究”语义重复，且“进行…的分析”为冗余名词化；改为“进行深入分析”，语义不变",
+   "severity": "style"
+  },
+  {
+   "id": "c15",
+   "position": {"file": "sample_zh.md", "paragraph": 2, "sentence": 2},
+   "original": "明显下降了",
+   "revised": "明显下降",
+   "type": "grammar",
+   "reason": "客观报告比例变化用一般陈述“下降”，避免完成体“了”带来的口语感",
+   "severity": "style"
+  },
+  {
+   "id": "c16",
+   "position": {"file": "sample_zh.md", "paragraph": 2, "sentence": 2},
+   "original": "这个现象可能和",
+   "revised": "这一现象可能与",
+   "type": "tone",
+   "reason": "学术语域用“这一现象”；“与”替代口语化的“和”；“可能”原样保留，限定强度不变",
+   "severity": "style"
+  },
+  {
+   "id": "c17",
+   "position": {"file": "sample_zh.md", "paragraph": 2, "sentence": 3},
+   "original": "通过一系列的实验验证",
+   "revised": "通过一系列实验验证",
+   "type": "redundancy",
+   "reason": "“一系列的”中“的”冗余，删去后语义不变",
+   "severity": "style"
+  },
+  {
+   "id": "c18",
+   "position": {"file": "sample_zh.md", "paragraph": 2, "sentence": 3},
+   "original": "其有效率大约在45%左右",
+   "revised": "其有效率约为45%",
+   "type": "redundancy",
+   "reason": "“大约在…左右”语义重复；改为“约为”，数值 45% 与近似限定均保留",
+   "severity": "style"
+  },
+  {
+   "id": "c19",
+   "position": {"file": "sample_zh.md", "paragraph": 2, "sentence": 4},
+   "original": "因此，我们的研究结果",
+   "revised": "因此，本研究结果",
+   "type": "tone",
+   "reason": "学术摘要用“本研究”替代“我们的研究”，避免第一人称口语化",
+   "severity": "style"
+  }
+ ],
+ "terminology_table": [
+  {
+   "term": "scRNA-seq",
+   "standard_form": "single-cell RNA sequencing (scRNA-seq)",
+   "variants": ["scRNA seq", "single cell RNA sequencing"],
+   "first_occurrence": {"file": "sample_en.md", "paragraph": 2, "sentence": 1, "quote": "single cell RNA sequencing"},
+   "occurrences": 2,
+   "source": "case_constraint"
+  },
+  {
+   "term": "PD-1 inhibitor",
+   "standard_form": "PD-1 inhibitor",
+   "variants": [],
+   "first_occurrence": null,
+   "occurrences": 0,
+   "source": "case_constraint",
+   "note": "材料中未出现该英文形式；中文“PD-1抑制剂”保留，未做替换"
+  },
+  {
+   "term": "RLHF",
+   "standard_form": "Reinforcement Learning with Human Feedback (RLHF)",
+   "variants": [],
+   "first_occurrence": {"file": "arxiv_2301.11270.txt", "paragraph": 1, "sentence": 1, "quote": "Reinforcement Learning with Human Feedback (RLHF)"},
+   "occurrences": 5,
+   "source": "detected_definition"
+  },
+  {
+   "term": "BTL",
+   "standard_form": "Bradley-Terry-Luce (BTL)",
+   "variants": [],
+   "first_occurrence": {"file": "arxiv_2301.11270.txt", "paragraph": 1, "sentence": 2, "quote": "Bradley-Terry-Luce (BTL)"},
+   "occurrences": 3,
+   "source": "detected_definition"
+  },
+  {
+   "term": "PL",
+   "standard_form": "Plackett-Luce (PL)",
+   "variants": [],
+   "first_occurrence": {"file": "arxiv_2301.11270.txt", "paragraph": 1, "sentence": 2, "quote": "Plackett-Luce (PL)"},
+   "occurrences": 4,
+   "source": "detected_definition"
+  },
+  {
+   "term": "IRL",
+   "standard_form": "Inverse Reinforcement Learning (IRL)",
+   "variants": [],
+   "first_occurrence": {"file": "arxiv_2301.11270.txt", "paragraph": 1, "sentence": 7, "quote": "Inverse Reinforcement Learning (IRL)"},
+   "occurrences": 3,
+   "source": "detected_definition"
+  }
+ ],
+ "confirm_items": [
+  {
+   "file": "sample_en.md",
+   "paragraph": 1,
+   "quote": "Draft Section 3.2: Normalization Improves Clustering",
+   "candidate": "claim_strength",
+   "reason": "标题为强主张（Improves），正文只报告 may improve 与 23.5%；按限定强度守恒未改标题，建议作者确认标题强度"
+  },
+  {
+   "file": "sample_zh.md",
+   "paragraph": 2,
+   "quote": "进一步证明了",
+   "candidate": "claim_strength",
+   "reason": "“证明了”为强断言；按守恒规则保留原文，建议作者确认证据强度是否支持“证明”"
+  },
+  {
+   "file": "sample_en.md",
+   "paragraph": 2,
+   "quote": "Recent studies have indicated",
+   "candidate": "citation_needed",
+   "reason": "“Recent studies”未给具体引用；润色不新增文献，建议作者补充引用"
+  }
+ ],
+ "style_notes": [
+  "按期刊论文语域做逐句最小编辑；只改语法、搭配、冗余、术语与语气，不改研究内容。",
+  "数字（23.5%、p = 0.03、45%）、引用 [12]、图表指向（Fig. 2、Table 1、图3、表2）与限定强度（may、suggest、could、可能、证明）全部保留。",
+  "段落结构与原文一致；未涉及表格/公式/参考文献块。",
+  "arXiv 摘要语言已合规，未做修改。",
+  "标题与“进一步证明了”等强主张保留，列入 confirm_items 供作者确认。"
+ ],
+ "change_summary": "共 19 条修改：英文 13 条（时态/主谓一致/单复数/冠词/术语/冗余/语气），中文 6 条（冗余/语气/学术语域）；数字、引用、图表与限定强度未变。"
+}

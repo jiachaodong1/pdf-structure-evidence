@@ -1,0 +1,136 @@
+{
+ "skill": "academic-polish-model",
+ "version": "4.0.0",
+ "design": "model-first",
+ "task_type": "academic_language_polishing",
+ "languages": ["en", "zh"],
+ "input_formats": ["txt", "md", "markdown", "tex", "rst", "docx", "pdf"],
+ "semantic_fields": [
+  "revised_text",
+  "changes",
+  "terminology_table",
+  "confirm_items",
+  "style_notes",
+  "change_summary",
+  "translated_text",
+  "bilingual_alignment"
+ ],
+ "deterministic_fields": [
+  "sources",
+  "input_stats",
+  "section_map",
+  "preservation_audit",
+  "evidence",
+  "quality_checks",
+  "status",
+  "pending_fields",
+  "uncertainty"
+ ],
+ "failure_modes_addressed": [
+  {
+   "failure": "整段重写后限定词消失（suggest→show）",
+   "control": "strength_report 全文三层计数 + 逐条 changes 跨层检查 + preservation_audit.strength；跨层即使有记录也判错",
+   "test": "8.1 / 8.6"
+  },
+  {
+   "failure": "顺手改掉数字、单位、引用编号、图表指向",
+   "control": "conservation_report + preservation_audit（number/unit/citation/fig_ref 为 strict class，有记录也不接受）",
+   "test": "8.1 / 8.9"
+  },
+  {
+   "failure": "整段重写但没有修改记录",
+   "control": "record_report 检测“文本有改动但 changes 为空”；diffstat 提示相似度 <0.7",
+   "test": "8.2"
+  },
+  {
+   "failure": "修改记录无法回查原文",
+   "control": "position_report 核对 paragraph/sentence 与 original；validate 报硬错误",
+   "test": "8.3"
+  },
+  {
+   "failure": "编造 evidence.quote",
+   "control": "evidence 由 apply 从 changes.original 自动派生；evidence_report 回查原文；validate 报错",
+   "test": "8.4"
+  },
+  {
+   "failure": "术语写法漂移（scRNA seq / scRNA-seq）",
+   "control": "terminology_report 核对 standard_form 与变体残留；evidence pack 给术语候选",
+   "test": "8.5"
+  },
+  {
+   "failure": "改文后保留旧审计或删除审计",
+   "control": "audit_report 按当前文本现场重算；删除字段也重算",
+   "test": "8.7 / 8.10"
+  },
+  {
+   "failure": "模型自报 preservation_audit=pass",
+   "control": "apply 忽略模型自报的审计/分节/证据/状态，现场重算",
+   "test": "3"
+  },
+  {
+   "failure": "模型不写正文，空字段冒充 success",
+   "control": "validate 对空 revised_text 报硬错误；run_case 输出 partial 与 semantic_fields_pending",
+   "test": "1 / 8.11"
+  },
+  {
+   "failure": "段落被重排/合并，表格公式被改写",
+   "control": "structure_report 核对段落数与非正文块逐字保留",
+   "test": "2 / 4"
+  },
+  {
+   "failure": "规则替换/模板批量生成伪润色文本",
+   "control": "无 baseline.py；run_case 不生成 revised_text；模板 _forbidden 明确禁止",
+   "test": "9"
+  },
+  {
+   "failure": "PDF/表格/公式/引用混杂导致内容丢失",
+   "control": "受保护 token 清单 + 非正文块逐字校验 + uncertainty 标注低文本页",
+   "test": "1 / 5"
+  }
+ ],
+ "checks": [
+  "conservation",
+  "terminology",
+  "strength",
+  "audit",
+  "diffstat",
+  "structure",
+  "position",
+  "record",
+  "evidence"
+ ],
+ "protected_classes": [
+  "number",
+  "unit",
+  "citation",
+  "fig_ref",
+  "formula",
+  "hedge",
+  "causal",
+  "negation",
+  "conditional",
+  "quantifier"
+ ],
+ "strength_tiers": ["weak", "moderate", "strong"],
+ "boundaries": [
+  "守恒/强度检查是 token 级确定性核对，不证明语义等价",
+  "分节识别是标题启发式；无标题/标题拆行可能归入 front_matter/unspecified",
+  "术语一致性只对 terminology_table 覆盖的术语生效",
+  "审计漏检化学式、上标、补充材料编号、复合单位内部",
+  "docx 只提取段落文本；PDF 需要 PyMuPDF",
+  "润色质量取决于执行模型的语义判断；脚本不保底生成正文"
+ ],
+ "papers_observed": [
+  "arXiv:1706.03762",
+  "arXiv:2005.11401",
+  "arXiv:2201.11903",
+  "arXiv:2212.13138",
+  "arXiv:2306.05685"
+ ],
+ "test_command": "python3 tests/run_local_test.py",
+ "notes": [
+  "本文件不包含平台分数或基准结论",
+  "示例与测试材料均为合成文本或公开 arXiv 摘要",
+  "示例文件标注“示例”，不是正式案例结果"
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "_example": "示例（模拟模型答案），不是正式案例结果",
+ "revised_text": "## example.md\n\n# Abstract\n\nThe results show that an effect may improve the outcome. 23.5% of cells were clustered incorrectly (Fig. 2).",
+ "changes": [
+  {"id": "c1", "position": {"file": "example.md", "paragraph": 2, "sentence": 1},
+   "original": "The results shows", "revised": "The results show",
+   "type": "agreement", "reason": "主语 results 为复数，谓语用 show", "severity": "error"},
+  {"id": "c2", "position": {"file": "example.md", "paragraph": 2, "sentence": 1},
+   "original": "a effect", "revised": "an effect",
+   "type": "article", "reason": "effect 以元音音素开头，用 an", "severity": "error"},
+  {"id": "c3", "position": {"file": "example.md", "paragraph": 2, "sentence": 2},
+   "original": "cells was", "revised": "cells were",
+   "type": "agreement", "reason": "主语 cells 为复数，be 动词用 were", "severity": "error"},
+  {"id": "c4", "position": {"file": "example.md", "paragraph": 2, "sentence": 2},
+   "original": "Fig.2", "revised": "Fig. 2",
+   "type": "format", "reason": "图表指向编号前补空格，编号未变", "severity": "style"}
+ ],
+ "terminology_table": [],
+ "confirm_items": [],
+ "style_notes": ["逐句最小编辑；数字 23.5% 与限定词 may 未变。"],
+ "change_summary": "4 条：主谓一致、冠词、be 动词、图表格式。"
+}

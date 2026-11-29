@@ -1,0 +1,3 @@
+# Draft: Data quality and runtime
+
+In the aspect of data quality, more and more studies pay attention to batch effects. It is worth being pointed out that the model has the ability to handle missing values. We don't know whether the effect is real, and it's likely that the results are stable. The amount of studies is large, but much evidence support the claim. This criteria is not clear, and these phenomenon need further study. The result is depend on the sample size. In despite of these limitations, the method can be able to reduce runtime by 23.5% (Fig. 2). The reason is because the baseline was not tuned.

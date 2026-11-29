@@ -1,0 +1,229 @@
+{
+ "_example": "示例（由 examples/example-model-answers.json 经 apply 生成的结构节选），不是正式案例结果",
+ "case_id": "example-001",
+ "status": "success",
+ "pending_fields": [],
+ "revised_text": "## example.md\n\n# Abstract\n\nThe results show that an effect may improve the outcome. 23.5% of cells were clustered incorrectly (Fig. 2).",
+ "changes": [
+  {
+   "id": "c1",
+   "position": {
+    "file": "example.md",
+    "paragraph": 2,
+    "sentence": 1
+   },
+   "original": "The results shows",
+   "revised": "The results show",
+   "type": "agreement",
+   "reason": "主语 results 为复数，谓语用 show",
+   "severity": "error"
+  },
+  {
+   "id": "c2",
+   "position": {
+    "file": "example.md",
+    "paragraph": 2,
+    "sentence": 1
+   },
+   "original": "a effect",
+   "revised": "an effect",
+   "type": "article",
+   "reason": "effect 以元音音素开头，用 an",
+   "severity": "error"
+  },
+  {
+   "id": "c3",
+   "position": {
+    "file": "example.md",
+    "paragraph": 2,
+    "sentence": 2
+   },
+   "original": "cells was",
+   "revised": "cells were",
+   "type": "agreement",
+   "reason": "主语 cells 为复数，be 动词用 were",
+   "severity": "error"
+  },
+  {
+   "id": "c4",
+   "position": {
+    "file": "example.md",
+    "paragraph": 2,
+    "sentence": 2
+   },
+   "original": "Fig.2",
+   "revised": "Fig. 2",
+   "type": "format",
+   "reason": "图表指向编号前补空格，编号未变",
+   "severity": "style"
+  }
+ ],
+ "preservation_audit": {
+  "status": "pass",
+  "protected_total": 4,
+  "classes": {
+   "number": {
+    "status": "pass",
+    "original_count": 1,
+    "revised_count": 1
+   },
+   "unit": {
+    "status": "pass",
+    "original_count": 0,
+    "revised_count": 0
+   },
+   "citation": {
+    "status": "pass",
+    "original_count": 0,
+    "revised_count": 0
+   },
+   "fig_ref": {
+    "status": "pass",
+    "original_count": 1,
+    "revised_count": 1
+   },
+   "formula": {
+    "status": "pass",
+    "original_count": 0,
+    "revised_count": 0
+   },
+   "hedge": {
+    "status": "pass",
+    "original_count": 2,
+    "revised_count": 2
+   },
+   "causal": {
+    "status": "pass",
+    "original_count": 0,
+    "revised_count": 0
+   },
+   "negation": {
+    "status": "pass",
+    "original_count": 0,
+    "revised_count": 0
+   },
+   "conditional": {
+    "status": "pass",
+    "original_count": 0,
+    "revised_count": 0
+   },
+   "quantifier": {
+    "status": "pass",
+    "original_count": 0,
+    "revised_count": 0
+   }
+  },
+  "strength": {
+   "weak": {
+    "original": 1,
+    "revised": 1,
+    "status": "preserved"
+   },
+   "moderate": {
+    "original": 0,
+    "revised": 0,
+    "status": "preserved"
+   },
+   "strong": {
+    "original": 1,
+    "revised": 1,
+    "status": "preserved"
+   },
+   "status": "preserved",
+   "note": "限定词只允许同层级内改写法；跨层级升降级（如 may→prove）一律视为改坏，即使有修改记录也不接受"
+  },
+  "unrecorded_changes": [],
+  "prohibited_changes": []
+ },
+ "section_map": [
+  {
+   "file": "example.md",
+   "section": "abstract",
+   "paragraph_start": 2,
+   "paragraph_end": 2,
+   "paragraphs": 1,
+   "words": 19,
+   "sentences": 4,
+   "hedge_density_per_1k": {
+    "weak": 52.6,
+    "moderate": 0.0,
+    "strong": 52.6
+   },
+   "numbers_per_1k": 105.3,
+   "first_person_per_1k": 0.0,
+   "passive_per_1k": 52.6,
+   "long_sentences": 0,
+   "strength_original": {
+    "weak": 1,
+    "moderate": 0,
+    "strong": 1
+   },
+   "strength_revised": {
+    "weak": 1,
+    "moderate": 0,
+    "strong": 1
+   },
+   "strength_preserved": true,
+   "style_hint": "摘要：信息密度优先；背景→方法→定量结果→结论，不新增材料外主张。"
+  }
+ ],
+ "evidence": [
+  {
+   "field": "changes",
+   "change_id": "c1",
+   "file": "example.md",
+   "paragraph": 2,
+   "sentence": 1,
+   "quote": "The results shows"
+  },
+  {
+   "field": "changes",
+   "change_id": "c2",
+   "file": "example.md",
+   "paragraph": 2,
+   "sentence": 1,
+   "quote": "a effect"
+  },
+  {
+   "field": "changes",
+   "change_id": "c3",
+   "file": "example.md",
+   "paragraph": 2,
+   "sentence": 2,
+   "quote": "cells was"
+  },
+  {
+   "field": "changes",
+   "change_id": "c4",
+   "file": "example.md",
+   "paragraph": 2,
+   "sentence": 2,
+   "quote": "Fig.2"
+  }
+ ],
+ "quality_checks": {
+  "conservation_ok": true,
+  "terminology_ok": true,
+  "strength_ok": true,
+  "audit_ok": true,
+  "diffstat_ok": true,
+  "structure_ok": true,
+  "position_ok": true,
+  "record_ok": true,
+  "evidence_ok": true,
+  "ok": true
+ },
+ "change_summary": "4 条：主谓一致、冠词、be 动词、图表格式。",
+ "confirm_items": [],
+ "style_notes": [
+  "逐句最小编辑；数字 23.5% 与限定词 may 未变。"
+ ],
+ "uncertainty": [
+  {
+   "note": "以下契约字段需要执行模型写入 answers.json 后 apply 补答：['revised_text']"
+  },
+  {
+   "note": "model-first：revised_text 与 changes 由执行模型真实撰写；脚本不生成润色正文，也不把规则替换冒充模型改写。"
+  }
+ ]
+}

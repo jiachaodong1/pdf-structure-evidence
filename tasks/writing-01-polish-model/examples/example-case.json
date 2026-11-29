@@ -1,0 +1,13 @@
+{
+ "case_id": "example-001",
+ "task": "对示例摘要做逐句学术润色，保留数字、图表指向与限定强度。",
+ "genre": "journal_article",
+ "input_files": ["example.md"],
+ "output_contract": {
+  "revised_text": "润色后的完整文本",
+  "changes": "逐条修改记录",
+  "preservation_audit": "守恒审计",
+  "section_map": "分节统计",
+  "evidence": "证据定位"
+ }
+}

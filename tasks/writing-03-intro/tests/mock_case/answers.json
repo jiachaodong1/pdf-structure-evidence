@@ -1,0 +1,423 @@
+{
+ "_note": "本地 mock 补答，仅用于测试 run_case/apply/compose/validate；不是平台正式案例答案，也不代表官方评分。",
+ "introduction": "Academic papers remain the primary carrier of scientific knowledge, yet most of that knowledge is still locked in PDFs designed for human reading rather than machine use. As document-parsing systems move from isolated text extraction toward full-page understanding, they must recover not only prose but also tables, formulas, charts, and pseudocode, which we collectively call Structured Academic Elements (SAEs). Recent parsing pipelines such as olmOCR have substantially improved page-level text recovery [@pozmanski2025], while layout-aware pretraining such as LayoutLMv3 supplies stronger visual-textual representations for document AI [@huang2022]. These systems reduce engineering cost, but their output remains a linearized surrogate: flattened tables, aligned equations, and chart internals lose the symbolic structure that downstream editing, execution, and verification require [@zhang2024].\n\nThe dominant machine-actionable surrogate is Markdown. It is lightweight and convenient for language models, but it has three structural limitations: merged tables and aligned equations collapse into flat text, charts become raster crops without data or rendering logic, and the parsed page cannot be recompiled and compared with its source [@zhang2024]. Existing benchmarks inherit this representational ceiling. TabLeX annotates table structure and content [@desai2021], OmniDocBench evaluates diverse PDF parsing [@ouyang2025], READoc targets realistic structured extraction [@li2025-3], and ChartMimic tests chart-to-code generation [@yang2025]; each measures an important slice of the problem, but none asks whether a complete page can be reconstructed, compiled back, and verified against the original.\n\nElement-level code generation offers a partial answer. UniMERNet recognizes mathematical expressions [@wang2024], LATTE refines LaTeX for tables and formulas [@jiang2025], TikZero synthesizes graphics programs [@belouadi2025], and OneChart extracts chart structure [@chen2024]. These methods produce executable or compilable artifacts for isolated regions, yet they evaluate each region without page context. The resulting \"semantic orphans\" lack cross-references, narrative grounding, and the coupling among multiple SAE types that a real academic page exhibits. Surveys of multimodal document understanding map this landscape [@ding2025; @zhang2024], but they do not provide a page-level reconstruction protocol.\n\nWe therefore propose Compilable Academic Document Parsing (CADP), a paradigm that reconstructs a full page as contextual LaTeX plus executable Python. The generated code is re-injected into the original document environment, compiled, rendered, and visually compared with the source page, so that fidelity is verified rather than asserted. To support this setting, we introduce CADP-Bench, an expert-verified benchmark of 1,630 full academic pages, each coupling main text with at least two SAE types, and we evaluate it with a re-injection compilation protocol that combines code and visual metrics.\n\nOur contributions are threefold. First, we formalize CADP, a representation that treats a page as compilable programs rather than flat text. Second, we release CADP-Bench and its re-injection compilation protocol, which make full-page reconstruction measurable. Third, we provide an empirical study of state-of-the-art multimodal models and an exploratory multi-agent baseline, showing that high-fidelity executable reconstruction remains difficult: even the strongest model reaches 56.52 VRF-S on pseudocode, while other frontier models fall to 13.04 and 17.39. We argue that these results locate the bottleneck in representation and verification, not only in perception.\n",
+ "related_work": "We organize prior work by the representation it produces and by the scope at which it is evaluated, rather than by publication year. This exposes a consistent trade-off: methods that scale to full pages usually output flat surrogates, whereas methods that produce compilable code usually operate on isolated elements.\n\n**Flat Markdown and layout-aware parsing pipelines.** LayoutLMv3 learns unified text and image representations for document AI, but its objective is layout-aware pretraining rather than a compilable page representation [@huang2022]. olmOCR is a strong end-to-end parsing system that recovers page content for downstream use, yet its primary output remains linearized text or a Markdown-like surrogate [@pozmanski2025]. On the dimension of output representation, these pipelines are efficient and general, but they cannot preserve merged-table topology, aligned-equation structure, or chart rendering logic; on the dimension of verifiability, their output cannot be recompiled and compared with the source page. CADP keeps the full-page scope of these systems but changes the output target to contextual LaTeX plus executable Python.\n\n**Structured code generation for isolated elements.** UniMERNet targets real-world mathematical expression recognition and outputs markup for formulas [@wang2024]; LATTE improves LaTeX recognition for tables and formulas through iterative refinement [@jiang2025]; TikZero synthesizes graphics programs from text-guided inputs [@belouadi2025]; and OneChart extracts chart structure with an auxiliary token [@chen2024]. On element coverage, these methods produce more faithful artifacts than flat text, and their outputs are often compilable. Their limitation is scope: they evaluate isolated regions without page context, so cross-references, reading order, and the interaction among multiple SAE types are outside their objective. In contrast, CADP requires the whole page, including at least two SAE types, to be reconstructed and re-injected together.\n\n**Benchmarks and evaluation.** TabLeX provides structure and content annotations for scientific tables [@desai2021], OmniDocBench benchmarks diverse PDF document parsing with comprehensive annotations [@ouyang2025], READoc is a unified benchmark for realistic document structured extraction [@li2025-3], and ChartMimic evaluates chart-to-code generation [@yang2025]. On task scope, these benchmarks cover tables, charts, or full documents, but they either inherit flat-text targets or isolate individual elements. None combines full-page context, multiple SAE types, and a re-injection compilation check. CADP-Bench is designed around exactly that combination: 1,630 expert-verified pages, each with coupled text and SAEs, evaluated by whether the reconstructed page compiles and matches the source.\n\n**Surveys.** Recent surveys map multimodal document understanding and document-parsing techniques [@ding2025; @zhang2024]. They are useful for locating method families and open challenges, but they describe the field rather than define a verifiable reconstruction protocol. Our work complements them by turning the representation question into an executable benchmark.\n\nOverall, prior work leaves a gap between page-scale coverage and executable fidelity. CADP addresses this gap by making the page itself a program: structure is preserved in LaTeX, chart data and rendering logic are preserved in Python, and the result is verified by re-injection. This positioning also delimits our claims: CADP-Bench covers the academic pages and SAE types in its source corpus, and visual metrics depend on an MLLM-as-a-judge protocol, so conclusions about arbitrary genres or non-English pages require further evidence.\n",
+ "research_gap": "Existing parsing systems and benchmarks each cover part of the problem, but none closes the loop between page-scale coverage and executable fidelity. Flat pipelines preserve page coverage but lose structural and chart semantics [@pozmanski2025]; element-level code generators preserve compilable artifacts but drop page context and cross-element coupling [@wang2024; @jiang2025]; and current benchmarks evaluate flat text or isolated regions without recompiling the reconstructed page [@ouyang2025; @li2025-3]. The unresolved gap is therefore a full-page representation that is simultaneously structured, executable, and verifiable. CADP fills this gap by reconstructing the page as contextual LaTeX plus executable Python and by verifying the reconstruction through re-injection compilation on CADP-Bench.",
+ "gap_derivation": [
+  {
+   "gap": "Flat parsing pipelines lose table/equation structure and chart internals.",
+   "supporting_works": [
+    "pozmanski2025",
+    "huang2022"
+   ],
+   "common_limitation": "Outputs are linearized text or Markdown-like surrogates; structure and rendering logic are not represented.",
+   "how_addressed": "CADP outputs contextual LaTeX plus executable Python for the whole page.",
+   "evidence": {
+    "block_id": "notes5-b4",
+    "quote": "These pipelines reduce engineering cost, but flattened tables, aligned equations, and chart internals lose their symbolic structure"
+   }
+  },
+  {
+   "gap": "Element-level code generation lacks page context and cross-element coupling.",
+   "supporting_works": [
+    "wang2024",
+    "jiang2025",
+    "belouadi2025",
+    "chen2024"
+   ],
+   "common_limitation": "Each region is evaluated in isolation, producing semantic orphans.",
+   "how_addressed": "CADP requires full-page reconstruction with at least two SAE types and re-injection.",
+   "evidence": {
+    "block_id": "notes5-b9",
+    "quote": "These methods produce code for isolated regions; they do not preserve page context, cross-references, or the coupling between text and multiple SAE types"
+   }
+  },
+  {
+   "gap": "Benchmarks do not test whether a reconstructed page can be compiled back and verified.",
+   "supporting_works": [
+    "desai2021",
+    "ouyang2025",
+    "li2025-3",
+    "yang2025"
+   ],
+   "common_limitation": "They inherit flat-text targets or isolated-element evaluation.",
+   "how_addressed": "CADP-Bench uses a re-injection compilation protocol on 1,630 full pages.",
+   "evidence": {
+    "block_id": "notes5-b14",
+    "quote": "Existing benchmarks either target flat text extraction or isolated elements; none combines full-page context, multiple SAE types, and re-injection compilation."
+   }
+  }
+ ],
+ "contributions": [
+  {
+   "text": "We formalize CADP, a compilable page representation that reconstructs text and SAEs as contextual LaTeX plus executable Python.",
+   "anchor": "notes2-b5"
+  },
+  {
+   "text": "We introduce CADP-Bench, an expert-verified benchmark of 1,630 full academic pages with at least two SAE types per page, and a re-injection compilation protocol.",
+   "anchor": "notes2-b7"
+  },
+  {
+   "text": "We provide an empirical study of frontier MLLMs and an exploratory multi-agent baseline, showing that high-fidelity executable reconstruction remains unsolved.",
+   "anchor": "notes2-b9"
+  }
+ ],
+ "related_work_groups": [
+  {
+   "id": "RW1",
+   "group": "Flat Markdown and layout-aware parsing pipelines",
+   "dimension": "Output representation and verifiability",
+   "members": [
+    "huang2022",
+    "pozmanski2025"
+   ],
+   "what_they_do": "LayoutLMv3 learns unified text-image representations for document AI; olmOCR parses full pages for downstream use.",
+   "limitations": "Outputs are layout-aware pretraining targets or linearized/Markdown-like surrogates; merged tables, aligned equations, and chart logic are not preserved and cannot be recompiled.",
+   "relation_to_this_work": "CADP keeps full-page scope but changes the output to compilable LaTeX plus Python.",
+   "status": "written"
+  },
+  {
+   "id": "RW2",
+   "group": "Structured code generation for isolated elements",
+   "dimension": "Element coverage and page context",
+   "members": [
+    "wang2024",
+    "jiang2025",
+    "belouadi2025",
+    "chen2024"
+   ],
+   "what_they_do": "UniMERNet and LATTE produce markup for formulas/tables; TikZero synthesizes graphics programs; OneChart extracts chart structure.",
+   "limitations": "They operate on isolated regions without page context, cross-references, or coupling among multiple SAE types.",
+   "relation_to_this_work": "CADP requires whole-page coupling and re-injection rather than isolated region fidelity.",
+   "status": "written"
+  },
+  {
+   "id": "RW3",
+   "group": "Benchmarks and evaluation",
+   "dimension": "Task scope and verification protocol",
+   "members": [
+    "desai2021",
+    "ouyang2025",
+    "li2025-3",
+    "yang2025"
+   ],
+   "what_they_do": "TabLeX annotates table structure; OmniDocBench and READoc benchmark PDF/document structured extraction; ChartMimic evaluates chart-to-code generation.",
+   "limitations": "They target flat text or isolated elements and do not recompile a reconstructed full page against the source.",
+   "relation_to_this_work": "CADP-Bench adds full-page coupling, multiple SAE types, and re-injection compilation.",
+   "status": "written"
+  },
+  {
+   "id": "RW4",
+   "group": "Surveys",
+   "dimension": "Field mapping versus executable protocol",
+   "members": [
+    "ding2025",
+    "zhang2024"
+   ],
+   "what_they_do": "They organize multimodal document understanding and document-parsing methods and challenges.",
+   "limitations": "They describe the field but do not define a verifiable reconstruction protocol.",
+   "relation_to_this_work": "CADP turns the representation question into an executable benchmark.",
+   "status": "written"
+  }
+ ],
+ "contribution_map": [
+  {
+   "id": "CM1",
+   "contribution_id": "C1",
+   "contribution": "CADP formalizes a compilable page representation as contextual LaTeX plus executable Python.",
+   "method_or_result_anchor": "notes2-b5",
+   "anchor_quote": "CADP reconstructs a full page as contextual LaTeX plus executable Python.",
+   "figure_or_table": [],
+   "claim_id": "CL5",
+   "evidence": [
+    {
+     "block_id": "notes2-b5",
+     "quote": "CADP reconstructs a full page as contextual LaTeX plus executable Python."
+    }
+   ],
+   "scope_caveat": "Applies to academic pages with SAEs; not established for arbitrary document genres.",
+   "status": "verified"
+  },
+  {
+   "id": "CM2",
+   "contribution_id": "C2",
+   "contribution": "CADP-Bench provides 1,630 expert-verified full pages and a re-injection compilation protocol.",
+   "method_or_result_anchor": "notes2-b7",
+   "anchor_quote": "CADP-Bench contains 1,630 expert-verified full academic pages; each page couples main text with at least two SAE types.",
+   "figure_or_table": [],
+   "claim_id": "CL6",
+   "evidence": [
+    {
+     "block_id": "notes2-b7",
+     "quote": "CADP-Bench contains 1,630 expert-verified full academic pages; each page couples main text with at least two SAE types."
+    }
+   ],
+   "scope_caveat": "Coverage is limited to the benchmark's source corpus.",
+   "status": "verified"
+  },
+  {
+   "id": "CM3",
+   "contribution_id": "C3",
+   "contribution": "The empirical study shows frontier MLLMs still struggle on high-fidelity executable reconstruction.",
+   "method_or_result_anchor": "notes2-b10",
+   "anchor_quote": "On pseudocode, Gemini-3-Pro reaches 56.52 VRF-S, while GPT-5.4 reaches 13.04 and Claude Opus 4.6 reaches 17.39.",
+   "figure_or_table": [],
+   "claim_id": "CL9",
+   "evidence": [
+    {
+     "block_id": "notes2-b10",
+     "quote": "On pseudocode, Gemini-3-Pro reaches 56.52 VRF-S, while GPT-5.4 reaches 13.04 and Claude Opus 4.6 reaches 17.39."
+    }
+   ],
+   "scope_caveat": "Results are on CADP-Bench and do not establish performance on other corpora.",
+   "status": "verified"
+  }
+ ],
+ "claim_ledger": [
+  {
+   "id": "CL1",
+   "claim": "Academic papers remain locked in PDFs optimized for human reading rather than machine use.",
+   "kind": "background",
+   "citation_keys": [
+    "pozmanski2025"
+   ],
+   "status": "supported",
+   "evidence": [
+    {
+     "block_id": "abstract1-b2",
+     "quote": "Academic papers are a primary carrier of scientific knowledge, yet most of this knowledge remains locked in PDFs that are optimized for human reading rather than machine use."
+    }
+   ],
+   "used_in": "introduction"
+  },
+  {
+   "id": "CL2",
+   "claim": "Parsing pipelines such as olmOCR cannot preserve merged-table topology, aligned equations, or chart rendering logic.",
+   "kind": "gap",
+   "citation_keys": [
+    "huang2022",
+    "pozmanski2025"
+   ],
+   "status": "supported",
+   "evidence": [
+    {
+     "block_id": "notes5-b4",
+     "quote": "These pipelines reduce engineering cost, but flattened tables, aligned equations, and chart internals lose their symbolic structure"
+    }
+   ],
+   "used_in": "related_work"
+  },
+  {
+   "id": "CL3",
+   "claim": "Element-level code generation lacks page context and cross-element coupling.",
+   "kind": "gap",
+   "citation_keys": [
+    "wang2024",
+    "jiang2025",
+    "belouadi2025",
+    "chen2024"
+   ],
+   "status": "supported",
+   "evidence": [
+    {
+     "block_id": "notes5-b9",
+     "quote": "These methods produce code for isolated regions; they do not preserve page context, cross-references, or the coupling between text and multiple SAE types"
+    }
+   ],
+   "used_in": "related_work"
+  },
+  {
+   "id": "CL4",
+   "claim": "Existing benchmarks do not test whether a reconstructed page can be compiled back and verified.",
+   "kind": "gap",
+   "citation_keys": [
+    "desai2021",
+    "ouyang2025",
+    "li2025-3",
+    "yang2025"
+   ],
+   "status": "supported",
+   "evidence": [
+    {
+     "block_id": "notes5-b14",
+     "quote": "Existing benchmarks either target flat text extraction or isolated elements; none combines full-page context, multiple SAE types, and re-injection compilation."
+    }
+   ],
+   "used_in": "introduction"
+  },
+  {
+   "id": "CL5",
+   "claim": "CADP reconstructs a full page as contextual LaTeX plus executable Python.",
+   "kind": "method",
+   "citation_keys": [],
+   "status": "supported",
+   "evidence": [
+    {
+     "block_id": "notes2-b5",
+     "quote": "CADP reconstructs a full page as contextual LaTeX plus executable Python."
+    }
+   ],
+   "used_in": "introduction"
+  },
+  {
+   "id": "CL6",
+   "claim": "CADP-Bench contains 1,630 expert-verified full academic pages with at least two SAE types per page.",
+   "kind": "contribution",
+   "citation_keys": [],
+   "status": "supported",
+   "evidence": [
+    {
+     "block_id": "notes2-b7",
+     "quote": "CADP-Bench contains 1,630 expert-verified full academic pages; each page couples main text with at least two SAE types."
+    }
+   ],
+   "used_in": "introduction"
+  },
+  {
+   "id": "CL7",
+   "claim": "Re-injection compilation verifies the reconstruction against the source page.",
+   "kind": "method",
+   "citation_keys": [],
+   "status": "supported",
+   "evidence": [
+    {
+     "block_id": "notes2-b6",
+     "quote": "Generated code is re-injected into the original document environment, compiled, rendered, and visually compared with the source page."
+    }
+   ],
+   "used_in": "introduction"
+  },
+  {
+   "id": "CL8",
+   "claim": "Frontier MLLMs still struggle to produce high-fidelity executable reconstructions.",
+   "kind": "result",
+   "citation_keys": [],
+   "status": "supported",
+   "evidence": [
+    {
+     "block_id": "notes2-b9",
+     "quote": "Frontier MLLMs still struggle to produce high-fidelity executable reconstructions."
+    }
+   ],
+   "used_in": "introduction"
+  },
+  {
+   "id": "CL9",
+   "claim": "On pseudocode, the strongest model reaches 56.52 VRF-S, while other frontier models reach 13.04 and 17.39.",
+   "kind": "result",
+   "citation_keys": [],
+   "status": "supported",
+   "evidence": [
+    {
+     "block_id": "notes2-b10",
+     "quote": "On pseudocode, Gemini-3-Pro reaches 56.52 VRF-S, while GPT-5.4 reaches 13.04 and Claude Opus 4.6 reaches 17.39."
+    }
+   ],
+   "used_in": "introduction"
+  },
+  {
+   "id": "CL10",
+   "claim": "The benchmark covers the academic pages and SAE types in its source corpus, not arbitrary genres or non-English pages.",
+   "kind": "limitation",
+   "citation_keys": [],
+   "status": "supported",
+   "evidence": [
+    {
+     "block_id": "notes2-b14",
+     "quote": "The benchmark covers full academic pages and SAE types represented in its source corpus; it does not establish coverage for arbitrary scientific genres or non-English pages."
+    }
+   ],
+   "used_in": "related_work"
+  },
+  {
+   "id": "CL11",
+   "claim": "Visual metrics depend on an MLLM-as-a-judge protocol that can misread dense small symbols.",
+   "kind": "limitation",
+   "citation_keys": [],
+   "status": "supported",
+   "evidence": [
+    {
+     "block_id": "notes2-b15",
+     "quote": "Visual metrics depend on an MLLM-as-a-judge protocol, which can misread dense small symbols."
+    }
+   ],
+   "used_in": "related_work"
+  },
+  {
+   "id": "CL12",
+   "claim": "We argue that the bottleneck is representation and verification, not only perception.",
+   "kind": "gap",
+   "citation_keys": [],
+   "status": "author_judgment",
+   "evidence": [
+    {
+     "block_id": "notes5-b4",
+     "quote": "These pipelines reduce engineering cost, but flattened tables, aligned equations, and chart internals lose their symbolic structure"
+    }
+   ],
+   "used_in": "introduction"
+  }
+ ],
+ "evidence": [
+  {
+   "field": "introduction",
+   "claim": "学术论文仍被锁在为人类阅读优化的 PDF 中",
+   "block_id": "abstract1-b2",
+   "quote": "Academic papers are a primary carrier of scientific knowledge, yet most of this knowledge remains locked in PDFs that are optimized for human reading rather than machine use."
+  },
+  {
+   "field": "introduction",
+   "claim": "Markdown 的三个结构限制",
+   "block_id": "notes2-b3",
+   "quote": "Markdown is the most common machine-actionable surrogate for PDF pages, but it has three limitations: structural collapse for merged tables and aligned equations; chart opacity"
+  },
+  {
+   "field": "introduction",
+   "claim": "CADP 的表示",
+   "block_id": "notes2-b5",
+   "quote": "CADP reconstructs a full page as contextual LaTeX plus executable Python."
+  },
+  {
+   "field": "introduction",
+   "claim": "回注编译验证",
+   "block_id": "notes2-b6",
+   "quote": "Generated code is re-injected into the original document environment, compiled, rendered, and visually compared with the source page."
+  },
+  {
+   "field": "introduction",
+   "claim": "基准规模",
+   "block_id": "notes2-b7",
+   "quote": "CADP-Bench contains 1,630 expert-verified full academic pages; each page couples main text with at least two SAE types."
+  },
+  {
+   "field": "introduction",
+   "claim": "前沿模型表现",
+   "block_id": "notes2-b10",
+   "quote": "On pseudocode, Gemini-3-Pro reaches 56.52 VRF-S, while GPT-5.4 reaches 13.04 and Claude Opus 4.6 reaches 17.39."
+  },
+  {
+   "field": "related_work",
+   "claim": "扁平流水线的局限",
+   "block_id": "notes5-b4",
+   "quote": "These pipelines reduce engineering cost, but flattened tables, aligned equations, and chart internals lose their symbolic structure"
+  },
+  {
+   "field": "related_work",
+   "claim": "元素级方法的语义孤岛",
+   "block_id": "notes5-b9",
+   "quote": "These methods produce code for isolated regions; they do not preserve page context, cross-references, or the coupling between text and multiple SAE types"
+  },
+  {
+   "field": "related_work",
+   "claim": "基准缺少整页回注",
+   "block_id": "notes5-b14",
+   "quote": "Existing benchmarks either target flat text extraction or isolated elements; none combines full-page context, multiple SAE types, and re-injection compilation."
+  },
+  {
+   "field": "related_work",
+   "claim": "综述的作用与边界",
+   "block_id": "notes5-b16",
+   "quote": "They help organize the field but do not provide a verifiable full-page reconstruction protocol."
+  }
+ ]
+}

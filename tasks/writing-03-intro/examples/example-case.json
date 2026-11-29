@@ -1,0 +1,25 @@
+{
+  "_example": true,
+  "_note": "最小输入示例，不是平台正式案例；材料为公开 arXiv 论文摘要节选与合成文献库。",
+  "case_id": "example-intro-001",
+  "task": "为给定论文写 Introduction 与 Related Work，引用只用 library.bib。",
+  "title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+  "authors": ["Rihui Jin", "Jun Wang", "Chengyuan Zhu"],
+  "year": 2026,
+  "venue": "ACM Multimedia",
+  "language": "en",
+  "citation_style": "ieee",
+  "input_files": ["abstract.md", "outline.md", "library.bib"],
+  "output_contract": {
+    "introduction": "引言：背景/问题/空白/方法/贡献",
+    "related_work": "按路线分组的相关工作",
+    "research_gap": "由已引文献推出的空白",
+    "contributions": "贡献条目",
+    "claim_ledger": "论断-引用-证据账本",
+    "citations": "引用列表",
+    "evidence": "证据",
+    "bibliography": "文献表",
+    "paper_metadata": "论文元信息（自动）",
+    "input_stats": "输入统计（自动）"
+  }
+}

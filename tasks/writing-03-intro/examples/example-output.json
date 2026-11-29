@@ -1,0 +1,56 @@
+{
+  "_example": true,
+  "_note": "示例输出（节选），与 examples/example-case.json 配套；不是正式案例结果，也不代表平台评分。",
+  "case_id": "example-intro-001",
+  "introduction": "Academic papers remain the primary carrier of scientific knowledge, yet most are locked in PDFs designed for human reading [@pozmanski2025]. Flat serialization pipelines recover page text but lose merged-table topology and chart logic [@huang2022]. Existing benchmarks inherit this representational ceiling and do not test whether a page can be compiled back [@ouyang2025]. We therefore represent a page as contextual LaTeX plus executable Python and verify it by re-injection.",
+  "related_work": "**Flat parsing pipelines.** LayoutLMv3 learns unified text-image representations, but its output target is layout-aware pretraining rather than a compilable page [@huang2022]. olmOCR recovers page content as a linearized surrogate [@pozmanski2025]. **Benchmarks.** OmniDocBench evaluates diverse PDF parsing, but does not recompile a reconstructed page [@ouyang2025]. Our work keeps full-page scope and adds executable verification.",
+  "research_gap": "Flat pipelines preserve page coverage but lose structure and chart logic [@huang2022; @pozmanski2025]; existing benchmarks do not test re-injection [@ouyang2025]. The gap is a full-page representation that is structured, executable, and verifiable.",
+  "contributions": [
+    {"text": "We formalize a compilable page representation.", "anchor": "method section"},
+    {"text": "We introduce a full-page benchmark with a re-injection protocol.", "anchor": "benchmark section"}
+  ],
+  "related_work_groups": [
+    {"group": "Flat parsing pipelines", "dimension": "output representation and verifiability",
+     "members": ["huang2022", "pozmanski2025"], "what_they_do": "Layout-aware pretraining and end-to-end page parsing.",
+     "limitations": "Outputs are linearized surrogates and cannot be recompiled.", "relation_to_this_work": "CADP changes the output to compilable code.", "status": "written"},
+    {"group": "Benchmarks", "dimension": "task scope and verification protocol",
+     "members": ["ouyang2025"], "what_they_do": "Diverse PDF parsing evaluation.",
+     "limitations": "No re-injection compilation check.", "relation_to_this_work": "CADP-Bench adds re-injection verification.", "status": "written"}
+  ],
+  "contribution_map": [
+    {"contribution": "We formalize a compilable page representation.", "method_or_result_anchor": "method section",
+     "anchor_quote": "示例：方法段原文", "figure_or_table": [], "status": "verified",
+     "scope_caveat": "仅覆盖示例范围。"}
+  ],
+  "claim_ledger": [
+    {"id": "CL1", "claim": "Flat pipelines lose table topology and chart logic.", "kind": "gap",
+     "citation_keys": ["huang2022", "pozmanski2025"], "status": "supported",
+     "evidence": [{"block_id": "example-b1", "quote": "示例证据句"}], "used_in": "introduction"}
+  ],
+  "citations": [
+    {"key": "huang2022", "index": 1, "authors": ["Yupan Huang", "Tengchao Lv"], "year": "2022",
+     "title": "LayoutLMv3: Pre-training for Document AI with Unified Text and Image Masking",
+     "venue": "ACM Multimedia", "doi": "10.1145/3503161.3548112",
+     "evidence": [{"block_id": "example-r1", "quote": "示例文献条目"}], "formatted": "示例格式化结果"},
+    {"key": "pozmanski2025", "index": 2, "authors": ["Jake Poznanski"], "year": "2025",
+     "title": "olmOCR: Unlocking Trillions of Tokens in PDFs with Vision Language Models",
+     "venue": "arXiv preprint arXiv:2502.18443", "formatted": "示例格式化结果"},
+    {"key": "ouyang2025", "index": 3, "authors": ["Linke Ouyang"], "year": "2025",
+     "title": "OmniDocBench: Benchmarking Diverse PDF Document Parsing with Comprehensive Annotations",
+     "venue": "CVPR", "formatted": "示例格式化结果"}
+  ],
+  "bibliography": [
+    {"index": 1, "bibkey": "huang2022", "title": "LayoutLMv3", "year": "2022", "formatted": "示例条目"},
+    {"index": 2, "bibkey": "pozmanski2025", "title": "olmOCR", "year": "2025", "formatted": "示例条目"},
+    {"index": 3, "bibkey": "ouyang2025", "title": "OmniDocBench", "year": "2025", "formatted": "示例条目"}
+  ],
+  "evidence": [
+    {"field": "introduction", "block_id": "example-b1", "quote": "示例证据句"},
+    {"field": "related_work", "block_id": "example-b2", "quote": "示例证据句 2"}
+  ],
+  "status": "success",
+  "pending_fields": [],
+  "uncertainty": ["示例数据，仅用于展示接口；证据 block 为占位示例。"],
+  "sources": [{"path": "/input/abstract.md", "kind": "abstract", "sha256": "示例"}],
+  "change_log": [{"action": "example", "note": "示例输出，不是正式案例结果"}]
+}

@@ -1,0 +1,50 @@
+{
+ "case_id": "mock-intro-001",
+ "_note": "本地合成 mock 案例；论文为公开 arXiv:2608.17550，材料为摘要/事实表/重组后的相关工作笔记，不是平台正式案例。",
+ "task": "为给定论文撰写 Introduction 与 Related Work：背景、问题缺口、贡献、按路线分组的相关工作；引用只使用 library.bib。",
+ "title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+ "authors": [
+  "Rihui Jin",
+  "Jun Wang",
+  "Chengyuan Zhu",
+  "Liang Mingyu",
+  "Yue Gao",
+  "Li Yunxuan",
+  "Kuicai Dong",
+  "Guilin Qi",
+  "Lin Ren",
+  "Yongrui Chen",
+  "Xinbang Dai",
+  "Jiaqi Li",
+  "Tongtong Wu",
+  "Gholamreza Haffari"
+ ],
+ "year": 2026,
+ "venue": "ACM Multimedia (MM '26)",
+ "doi": "10.1145/3767308.3836397",
+ "language": "en",
+ "citation_style": "ieee",
+ "audience": "peer reviewers in document AI and multimodal LLMs",
+ "input_files": [
+  "abstract.md",
+  "fact_sheet.md",
+  "related_work_notes.md",
+  "outline.md",
+  "library.bib.txt"
+ ],
+ "output_contract": {
+  "introduction": "可直接进入论文的引言：研究背景、具体问题、研究空白、本文方法与贡献，引用落在具体论断上",
+  "related_work": "按方法路线分组的相关工作：每组比较维度、代表工作、结论/适用条件/局限、与本文关系",
+  "research_gap": "由已引文献推出的研究空白，说明本文如何填补",
+  "gap_derivation": "空白推导记录：空白/支持文献/共同局限/本文对应关系",
+  "contributions": "贡献条目：每条可对应方法、结果或图表",
+  "related_work_groups": "相关工作分组结构：组名/比较维度/成员/做法/局限/与本文关系",
+  "contribution_map": "贡献-方法-结果-图表对照表",
+  "claim_ledger": "关键论断账本：论断/类型/引用/证据/状态",
+  "citations": "正文引用列表：key/作者/年份/标题/来源/证据",
+  "evidence": "证据列表：字段/页码或 block/quote",
+  "bibliography": "实际引用的文献表（IEEE）",
+  "paper_metadata": "论文元信息（自动填充）",
+  "input_stats": "输入统计（自动填充）"
+ }
+}

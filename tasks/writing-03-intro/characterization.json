@@ -1,0 +1,92 @@
+{
+  "skill": "intro-related-work-writer",
+  "version": "1.0.0",
+  "deviations_from_paper": [],
+  "notes": "本题是 Skill 任务，不存在复现论文数值的偏差指标；characterization 记录写作/取证流水线的已知失败模式与边界。所有 mock 与示例均明确标注，不代表平台评分。",
+  "failure_modes": [
+    {
+      "mode": "PDF 双栏/跨栏阅读顺序错乱",
+      "impact": "摘要或正文句子顺序不连续，source_facts 可能出现拼接噪声",
+      "detection": "block 顺序与 page/bbox 不一致；摘要首句不是段首；coverage.low_text_pages 为空但文本异常",
+      "handling": "按“栏（x0）→ y”重排摘要块；用 query.py --page/--block 核对；关键证据选单块连续原文，不强行拼接"
+    },
+    {
+      "mode": "PDF 参考文献区条目切分错误",
+      "impact": "作者/年份/标题/期刊字段错位，引用元数据不可靠",
+      "detection": "entry.confidence 低；条目含多个年份；期刊字段异常长",
+      "handling": "以 raw/ref_quote 原文为证据；在 uncertainty 标注需人工核对；不补造缺失字段"
+    },
+    {
+      "mode": "同名作者同年多条文献",
+      "impact": "作者-年份引用无法唯一映射",
+      "detection": "validate 的 unresolved_citation，原因“同名同年多条”",
+      "handling": "改用 [@bibkey]；或在对照表中列出候选，由 Agent 指定"
+    },
+    {
+      "mode": "非引用方括号（如 [RAG]）被当作 key",
+      "impact": "误报 unresolved_citation",
+      "detection": "marker 短、无对应 bibkey、上下文是缩写",
+      "handling": "正文改用普通括号；或把缩写加入术语表而非引用"
+    },
+    {
+      "mode": "论文无 Related Work 小节，只能按题名聚类",
+      "impact": "分组可能不符合领域真实路线",
+      "detection": "groups[].source=title_route；组内题名差异大",
+      "handling": "Agent 按材料内容重组；脚本只给脚手架，不视为最终分组"
+    },
+    {
+      "mode": "文献库为空或只有题名",
+      "impact": "相关工作无法落到真实条目，转述只能到题名粒度",
+      "detection": "bibliography=0；member_details.reported_claims 为空",
+      "handling": "status=partial；只写题名可支持的动词；作者判断显式标注；不虚构引用"
+    },
+    {
+      "mode": "扫描件且无 OCR",
+      "impact": "无正文/文献可提取",
+      "detection": "coverage.low_text_pages；chars 低；pdftotext 兜底文本不足",
+      "handling": "--ocr auto（需 Tesseract）；否则写 uncertainty 与 partial，不猜字"
+    },
+    {
+      "mode": "quote 改写或跨块拼接",
+      "impact": "证据无法回查，validate 报 quote_not_found",
+      "detection": "指定 block 与全文均不匹配",
+      "handling": "从单块复制连续原文；删掉无法回查的论断；绝不改 quote 去凑"
+    },
+    {
+      "mode": "数字/指标只在图中，正文未报告",
+      "impact": "写作时引用数字可能无来源",
+      "detection": "number_not_in_source warning",
+      "handling": "不写该数字；或只写“图中报告”并给图表题注证据"
+    },
+    {
+      "mode": "自动分组/事实抽取把方法句误判为贡献",
+      "impact": "contribution_map 候选含噪声",
+      "detection": "contributions 中出现 “we use/our method” 或非贡献句",
+      "handling": "Agent 以论文贡献段/摘要为准重写；候选只作起点"
+    },
+    {
+      "mode": "中文/跨学科词表覆盖不足",
+      "impact": "分类与路线聚类退化",
+      "detection": "source_facts 少、groups 退化为“其他”",
+      "handling": "以大纲/相关工作笔记补结构；Agent 直接阅读原文块；词表可扩展"
+    },
+    {
+      "mode": "契约自定义字段无法自动映射",
+      "impact": "字段留空、status=partial",
+      "detection": "pending_fields 含未知字段；pending_details 标“契约自定义字段”",
+      "handling": "answers.template.json 保留字段说明；Agent 按说明补答；validate 扫描长文本字段的引用/证据"
+    },
+    {
+      "mode": "超长 PDF / 900 秒预算",
+      "impact": "解析或写作超时",
+      "detection": "页数 > 200 或运行时间接近上限",
+      "handling": "--max-pages 限制并标注仅解析部分页；先保存草稿与部分结果"
+    },
+    {
+      "mode": "DOI/文献真实性未联网核验",
+      "impact": "无法发现伪造或错配 DOI",
+      "detection": "无法自动检测",
+      "handling": "只做字符串提取与内部一致性；在 uncertainty 写明未联网核验"
+    }
+  ]
+}

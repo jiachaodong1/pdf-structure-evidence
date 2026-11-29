@@ -1,0 +1,201 @@
+{
+ "_note": "示例，不是正式案例结果。模拟 Harness 模型为公开论文 arXiv:1706.03762（Attention Is All You Need）写的 answers.json，仅用于验证 apply/compose/validate 流程。引用 key 来自该 PDF 的解析文献库。",
+ "introduction": "Sequence transduction models have long been dominated by recurrent and convolutional encoder-decoder architectures. Recurrent networks such as long short-term memory and gated recurrent units process a sequence one position at a time, and the best performing systems connect the encoder and decoder through an attention mechanism [@sutskever2014; @bahdanau2014; @chung2014]. This design is effective, but it makes computation inherently sequential: hidden states depend on the previous step, which limits parallelization within a training example and becomes costly at longer sequence lengths. Factorization tricks and conditional computation reduce the cost [@kuchaiev2017; @shazeer2017], yet the fundamental constraint of sequential computation remains.\n\nAttention itself is not new. It is already an integral part of strong sequence models because it lets a model relate positions without regard to their distance [@bahdanau2014; @luong2015-2]. In almost all such models, however, attention is used together with recurrence or convolution rather than replacing it. Convolutional alternatives such as ConvS2S and ByteNet compute hidden representations in parallel, but the number of operations needed to relate two positions grows with distance, which makes long-range dependencies harder to learn [@gehring2017; @kalchbrenner2017]. Memory networks offer another route to global interaction, but they retain a recurrent attention mechanism [@sukhbaatar2015].\n\nWe therefore ask whether recurrence and convolution can be removed entirely while preserving the ability to model global dependencies. We propose the Transformer, an architecture based solely on attention mechanisms. The Transformer draws global dependencies between input and output with self-attention, allows substantially more parallelization, and reaches a new state of the art in translation quality after training for as little as twelve hours on eight P100 GPUs. To the best of our knowledge, it is the first transduction model that relies entirely on self-attention without sequence-aligned RNNs or convolution.\n\nOur contributions are: (1) a sequence transduction architecture that dispenses with recurrence and convolution and relies entirely on attention; (2) multi-head self-attention, which lets the model attend to information from different representation subspaces at different positions; (3) a position-wise feed-forward design and positional encodings that make the architecture parallelizable; and (4) experiments on two machine translation tasks showing better quality with less training time. The scope of these claims is the translation settings reported in the paper; we do not establish generality to other modalities or tasks.",
+ "related_work": "**Recurrent sequence transduction.** The dominant line of work uses recurrent encoder-decoder models. Sutskever et al. introduced sequence-to-sequence learning with recurrent networks [@sutskever2014], Cho et al. added gated recurrent units [@cho2014], and Bahdanau et al. introduced attention over the encoder states [@bahdanau2014]. These models remain strong, and attention is now standard in them; their shared limitation is sequential computation, which bounds parallelization within an example.\n\n**Convolutional and memory-based alternatives.** A second route replaces recurrence with convolution or external memory. ConvS2S and ByteNet compute representations in parallel, but relating distant positions requires a number of operations that grows with distance, linearly for ConvS2S and logarithmically for ByteNet [@gehring2017; @kalchbrenner2017]. End-to-end memory networks use a recurrent attention mechanism over a memory and perform well on simple-language question answering and language modeling [@sukhbaatar2015]. These approaches reduce sequential depth but do not remove the dependence on recurrence or distance-dependent path length.\n\n**Attention mechanisms.** Attention has become an integral part of sequence models because it models dependencies without regard to distance [@bahdanau2014; @luong2015-2]. In nearly all prior systems, however, attention is paired with a recurrent network; the Transformer differs by making attention the sole mechanism for drawing global dependencies. The closest prior setting is therefore attention-augmented recurrent translation, and the concrete delta is the removal of recurrence rather than an incremental change to the attention function.\n\nTaken together, the routes trade parallelization against the ability to relate distant positions. Recurrent models pay sequential cost; convolutional models pay distance-dependent path length; memory networks retain recurrent attention. The Transformer is designed to keep global interaction while making the path between any two positions constant, at the cost of reduced effective resolution that multi-head attention is intended to counteract.",
+ "research_gap": "The cited work leaves a specific gap: existing sequence transduction models either compute sequentially or relate distant positions through a path whose length grows with distance. Recurrent encoder-decoder models with attention are effective but sequential [@sutskever2014; @bahdanau2014]; convolutional alternatives are parallel but distance-dependent [@gehring2017; @kalchbrenner2017]; and memory networks retain recurrent attention [@sukhbaatar2015]. No cited model relies entirely on self-attention for both input and output representations. The Transformer addresses this gap by removing recurrence and convolution and drawing global dependencies with self-attention, while multi-head attention counteracts the reduced resolution of averaging attention-weighted positions. This claim is limited to the translation tasks reported in the paper.",
+ "gap_derivation": [
+  {
+   "id": "G1",
+   "gap": "Sequential computation blocks parallelization within a training example.",
+   "gap_type": "shared_limitation",
+   "supporting_works": ["sutskever2014", "bahdanau2014", "chung2014"],
+   "common_limitation": "Recurrent encoder-decoder models factor computation along symbol positions and therefore cannot parallelize within an example.",
+   "how_addressed": ["C1", "C2"],
+   "evidence": [
+    {"block_id": "p2-b2", "quote": "The fundamental constraint of sequential computation, however, remains."}
+   ],
+   "status": "supported"
+  },
+  {
+   "id": "G2",
+   "gap": "Convolutional alternatives relate distant positions through a distance-dependent path.",
+   "gap_type": "shared_limitation",
+   "supporting_works": ["gehring2017", "kalchbrenner2017"],
+   "common_limitation": "ConvS2S and ByteNet compute in parallel but require a number of operations that grows with the distance between positions.",
+   "how_addressed": ["C1"],
+   "evidence": [
+    {"block_id": "p2-b9", "quote": "the Transformer is the first transduction model relying entirely on self-attention to compute representations of its input and output without using sequencealigned RNNs or convolution"}
+   ],
+   "status": "supported"
+  },
+  {
+   "id": "G3",
+   "gap": "Attention is almost always used together with recurrence rather than as the sole mechanism.",
+   "gap_type": "uncovered_setting",
+   "supporting_works": ["bahdanau2014", "luong2015-2", "sukhbaatar2015"],
+   "common_limitation": "Prior attention mechanisms are paired with recurrent networks; memory networks retain recurrent attention.",
+   "how_addressed": ["C1", "C2"],
+   "evidence": [
+    {"block_id": "p2-b3", "quote": "In all but a few cases [27], however, such attention mechanisms are used in conjunction with a recurrent network."}
+   ],
+   "status": "supported"
+  }
+ ],
+ "contributions": [
+  {
+   "id": "C1",
+   "text": "A sequence transduction architecture that dispenses with recurrence and convolution and relies entirely on attention.",
+   "anchor": "p2-b4",
+   "anchor_quote": "In this work we propose the Transformer, a model architecture eschewing recurrence and instead relying entirely on an attention mechanism to draw global dependencies between input and output.",
+   "status": "verified"
+  },
+  {
+   "id": "C2",
+   "text": "Multi-head attention, which lets the model attend to information from different representation subspaces at different positions.",
+   "anchor": "p2-b4",
+   "anchor_quote": "In this work we propose the Transformer, a model architecture eschewing recurrence and instead relying entirely on an attention mechanism to draw global dependencies between input and output.",
+   "status": "candidate"
+  },
+  {
+   "id": "C3",
+   "text": "Experiments on two machine translation tasks showing better quality with less training time.",
+   "anchor": "p1-b15",
+   "anchor_quote": "Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to train.",
+   "status": "verified"
+  }
+ ],
+ "related_work_groups": [
+  {
+   "id": "RW1",
+   "group": "Recurrent sequence transduction",
+   "dimension": "parallelization within a training example",
+   "members": ["sutskever2014", "cho2014", "bahdanau2014", "chung2014"],
+   "what_they_do": "Recurrent encoder-decoder models process positions sequentially; attention over encoder states improves translation [@sutskever2014; @cho2014; @bahdanau2014].",
+   "conditions_or_limits": "Strong translation quality; computation is sequential, which bounds parallelization within an example.",
+   "relation_to_this_work": "Inherits the encoder-decoder goal; removes recurrence so computation can be parallelized."
+  },
+  {
+   "id": "RW2",
+   "group": "Convolutional and memory-based alternatives",
+   "dimension": "path length between distant positions",
+   "members": ["gehring2017", "kalchbrenner2017", "sukhbaatar2015"],
+   "what_they_do": "ConvS2S and ByteNet compute representations in parallel with convolution, and memory networks attend over an external memory [@gehring2017; @kalchbrenner2017; @sukhbaatar2015].",
+   "conditions_or_limits": "Parallel computation; path length grows with distance for convolutional models, and memory networks retain recurrent attention.",
+   "relation_to_this_work": "Shares the goal of parallel computation; reduces the path between any two positions to a constant with self-attention."
+  },
+  {
+   "id": "RW3",
+   "group": "Attention mechanisms",
+   "dimension": "role of attention: auxiliary versus sole mechanism",
+   "members": ["bahdanau2014", "luong2015-2"],
+   "what_they_do": "Attention relates positions without regard to distance and is used inside recurrent translation models [@bahdanau2014; @luong2015-2].",
+   "conditions_or_limits": "Effective as an auxiliary mechanism; prior systems pair it with recurrence.",
+   "relation_to_this_work": "Keeps attention but makes it the sole mechanism for global dependencies."
+  }
+ ],
+ "contribution_map": [
+  {
+   "id": "CM1",
+   "contribution_id": "C1",
+   "contribution": "Attention-only architecture",
+   "method_or_result_anchor": "p2-b4",
+   "anchor_quote": "In this work we propose the Transformer, a model architecture eschewing recurrence and instead relying entirely on an attention mechanism to draw global dependencies between input and output.",
+   "figure_or_table": ["Figure 1"],
+   "scope_caveat": "Architecture is evaluated on translation; other tasks are not established."
+  },
+  {
+   "id": "CM2",
+   "contribution_id": "C2",
+   "contribution": "Multi-head attention",
+   "method_or_result_anchor": "p2-b4",
+   "anchor_quote": "In this work we propose the Transformer, a model architecture eschewing recurrence and instead relying entirely on an attention mechanism to draw global dependencies between input and output.",
+   "figure_or_table": ["Figure 2"],
+   "scope_caveat": "Ablations in the paper characterize the contribution; this example does not restate them."
+  },
+  {
+   "id": "CM3",
+   "contribution_id": "C3",
+   "contribution": "Translation experiments",
+   "method_or_result_anchor": "p1-b15",
+   "anchor_quote": "Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to train.",
+   "figure_or_table": ["Table 2"],
+   "scope_caveat": "Two translation tasks only; no claim beyond those settings."
+  }
+ ],
+ "claim_ledger": [
+  {
+   "id": "CL1",
+   "claim": "Dominant sequence transduction models use recurrent or convolutional encoder-decoder networks.",
+   "kind": "background",
+   "citation_keys": ["sutskever2014", "bahdanau2014"],
+   "evidence": [{"block_id": "p1-b15", "quote": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder."}],
+   "status": "supported",
+   "used_in": "introduction"
+  },
+  {
+   "id": "CL2",
+   "claim": "Recurrent models make computation sequential, which limits parallelization within an example.",
+   "kind": "problem",
+   "citation_keys": [],
+   "evidence": [{"block_id": "p2-b2", "quote": "The fundamental constraint of sequential computation, however, remains."}],
+   "status": "supported",
+   "used_in": "introduction"
+  },
+  {
+   "id": "CL3",
+   "claim": "Factorization tricks and conditional computation improve efficiency but leave the sequential constraint.",
+   "kind": "problem",
+   "citation_keys": ["kuchaiev2017", "shazeer2017"],
+   "evidence": [{"block_id": "p2-b2", "quote": "Recent work has achieved significant improvements in computational efficiency through factorization tricks [21] and conditional computation [32], while also improving model performance in case of the latter."}],
+   "status": "supported",
+   "used_in": "introduction"
+  },
+  {
+   "id": "CL4",
+   "claim": "Attention is usually used in conjunction with a recurrent network.",
+   "kind": "gap",
+   "citation_keys": ["bahdanau2014", "luong2015-2"],
+   "evidence": [{"block_id": "p2-b3", "quote": "In all but a few cases [27], however, such attention mechanisms are used in conjunction with a recurrent network."}],
+   "status": "supported",
+   "used_in": "introduction"
+  },
+  {
+   "id": "CL5",
+   "claim": "The Transformer relies entirely on attention and dispenses with recurrence and convolution.",
+   "kind": "method",
+   "citation_keys": [],
+   "evidence": [{"block_id": "p2-b4", "quote": "In this work we propose the Transformer, a model architecture eschewing recurrence and instead relying entirely on an attention mechanism to draw global dependencies between input and output."}],
+   "status": "supported",
+   "used_in": "introduction"
+  },
+  {
+   "id": "CL6",
+   "claim": "To the authors' knowledge, the Transformer is the first transduction model relying entirely on self-attention without sequence-aligned RNNs or convolution.",
+   "kind": "gap",
+   "citation_keys": [],
+   "evidence": [{"block_id": "p2-b9", "quote": "To the best of our knowledge, however, the Transformer is the first transduction model relying entirely on self-attention to compute representations of its input and output without using sequencealigned RNNs or convolution."}],
+   "status": "supported",
+   "used_in": "introduction"
+  },
+  {
+   "id": "CL7",
+   "claim": "Experiments on two machine translation tasks show better quality with less training time.",
+   "kind": "result",
+   "citation_keys": [],
+   "evidence": [{"block_id": "p1-b15", "quote": "Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to train."}],
+   "status": "supported",
+   "used_in": "introduction"
+  }
+ ],
+ "citations": [],
+ "evidence": [
+  {"field": "introduction", "block_id": "p1-b15", "quote": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks that include an encoder and a decoder.", "supports": "CL1"},
+  {"field": "introduction", "block_id": "p2-b2", "quote": "The fundamental constraint of sequential computation, however, remains.", "supports": "CL2"},
+  {"field": "introduction", "block_id": "p2-b2", "quote": "Recent work has achieved significant improvements in computational efficiency through factorization tricks [21] and conditional computation [32], while also improving model performance in case of the latter.", "supports": "CL3"},
+  {"field": "introduction", "block_id": "p2-b3", "quote": "In all but a few cases [27], however, such attention mechanisms are used in conjunction with a recurrent network.", "supports": "CL4"},
+  {"field": "introduction", "block_id": "p2-b4", "quote": "In this work we propose the Transformer, a model architecture eschewing recurrence and instead relying entirely on an attention mechanism to draw global dependencies between input and output.", "supports": "CL5"},
+  {"field": "introduction", "block_id": "p2-b9", "quote": "To the best of our knowledge, however, the Transformer is the first transduction model relying entirely on self-attention to compute representations of its input and output without using sequencealigned RNNs or convolution.", "supports": "CL6"},
+  {"field": "introduction", "block_id": "p1-b15", "quote": "Experiments on two machine translation tasks show these models to be superior in quality while being more parallelizable and requiring significantly less time to train.", "supports": "CL7"}
+ ],
+ "bibliography": []
+}

@@ -1,0 +1,92 @@
+% 本地测试用文献库：条目为公开文献元数据（LayoutLMv3、olmOCR、UniMERNet、
+% LATTE、TikZero、OneChart、TabLeX、OmniDocBench、READoc、ChartMimic 与两篇综述），
+% 仅用于合成 mock 测试；转述句为测试编写的合成文本，不代表原文完整结论。
+
+@inproceedings{huang2022,
+  author = {Yupan Huang and Tengchao Lv and Lei Cui and Yutong Lu and Furu Wei},
+  title = {LayoutLMv3: Pre-training for Document AI with Unified Text and Image Masking},
+  booktitle = {Proceedings of the 30th ACM International Conference on Multimedia},
+  year = {2022},
+  pages = {4083--4091},
+  doi = {10.1145/3503161.3548112}
+}
+
+@article{pozmanski2025,
+  author = {Jake Poznanski and Jon Borchardt and Jason Dunkelberger and others},
+  title = {olmOCR: Unlocking Trillions of Tokens in PDFs with Vision Language Models},
+  journal = {arXiv preprint arXiv:2502.18443},
+  year = {2025}
+}
+
+@article{wang2024,
+  author = {Bin Wang and Zhuangcheng Gu and Guang Liang and others},
+  title = {UniMERNet: A Universal Network for Real-World Mathematical Expression Recognition},
+  journal = {arXiv preprint arXiv:2404.15254},
+  year = {2024}
+}
+
+@inproceedings{jiang2025,
+  author = {Nan Jiang and Shanchao Liang and Chengxiao Wang and Jiannan Wang and Lin Tan},
+  title = {LATTE: Improving LaTeX Recognition for Tables and Formulae with Iterative Refinement},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year = {2025}
+}
+
+@inproceedings{belouadi2025,
+  author = {Jonas Belouadi and Eddy Ilg and Margret Keuper and others},
+  title = {TikZero: Zero-Shot Text-Guided Graphics Program Synthesis},
+  booktitle = {Proceedings of the IEEE/CVF International Conference on Computer Vision},
+  year = {2025},
+  pages = {17793--17806}
+}
+
+@inproceedings{chen2024,
+  author = {Jinyue Chen and Lingyu Kong and Haoran Wei and others},
+  title = {OneChart: Purify the Chart Structural Extraction via One Auxiliary Token},
+  booktitle = {Proceedings of the 32nd ACM International Conference on Multimedia},
+  year = {2024}
+}
+
+@inproceedings{desai2021,
+  author = {Harsh Desai and Pratik Kayal and Mayank Singh},
+  title = {TabLeX: A Benchmark Dataset for Structure and Content Information Extraction from Scientific Tables},
+  booktitle = {16th International Conference on Document Analysis and Recognition (ICDAR)},
+  year = {2021},
+  pages = {554--569},
+  doi = {10.1007/978-3-030-86331-9_36}
+}
+
+@inproceedings{ouyang2025,
+  author = {Linke Ouyang and Yuan Qu and Hongbin Zhou and others},
+  title = {OmniDocBench: Benchmarking Diverse PDF Document Parsing with Comprehensive Annotations},
+  booktitle = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition},
+  year = {2025}
+}
+
+@inproceedings{li2025-3,
+  author = {Zichao Li and Aizier Abulaiti and Yaojie Lu and others},
+  title = {READoc: A Unified Benchmark for Realistic Document Structured Extraction},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL 2025},
+  year = {2025}
+}
+
+@inproceedings{yang2025,
+  author = {Cheng Yang and Chufan Shi and Yaxin Liu and others},
+  title = {ChartMimic: Evaluating LMM's Cross-Modal Reasoning Capability via Chart-to-Code Generation},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year = {2025}
+}
+
+@article{ding2025,
+  author = {Yihao Ding and Siwen Luo and Yue Dai and others},
+  title = {A Survey on MLLM-based Visually Rich Document Understanding: Methods, Challenges, and Emerging Trends},
+  journal = {arXiv preprint arXiv:2507.09861},
+  year = {2025}
+}
+
+@article{zhang2024,
+  author = {Qintong Zhang and Victor Shea-Jay Huang and Bin Wang and others},
+  title = {Document Parsing Unveiled: Techniques, Challenges, and Prospects for Structured Information Extraction},
+  journal = {arXiv preprint arXiv:2410.21169},
+  year = {2024}
+}

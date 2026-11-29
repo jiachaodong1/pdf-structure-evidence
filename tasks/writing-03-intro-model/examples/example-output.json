@@ -1,0 +1,1431 @@
+{
+ "_example_note": "示例，不是正式案例结果。本文件由合成 mock 案例（PageCode 为虚构论文）+ examples/example-answers-mock.json 模拟模型写作后，经 apply/compose/validate 生成；仅用于说明接口与输出形状。",
+ "_example_inputs": {
+  "case": "tests/fixtures/mock_case/input/case.json",
+  "answers": "examples/example-answers-mock.json"
+ },
+ "_validation_summary": {
+  "ok": true,
+  "errors": 0,
+  "warnings": 0,
+  "metrics": {
+   "citations_used": 12,
+   "citations_listed": 12,
+   "library_entries": 12,
+   "evidence_checked": 9,
+   "evidence_verified": 9,
+   "evidence_failed": 0,
+   "claims": 10,
+   "claims_supported": 10,
+   "author_judgments": 0,
+   "gaps": 3,
+   "contributions_mapped": 4,
+   "contributions": 4,
+   "groups": 4,
+   "intro_citation_markers": 10,
+   "related_work_citations": 12,
+   "numbers_unverified": 0,
+   "semantic_fields_written": 11,
+   "model_first": true
+  }
+ },
+ "result": {
+  "case_id": "mock-intro-model-v3",
+  "introduction": "Scientific papers remain the main carrier of technical knowledge, yet their PDF form is optimized for human reading rather than machine use. For a multimodal large language model (MLLM) asked to read or rebuild a page, the bottleneck is not only perception but representation: running text is interleaved with structured academic elements (SAEs) such as tables, formulas, charts, and pseudocode, and the relations among them carry much of the page's meaning. Layout-aware pretraining such as LayoutLMv3 shows that text and image signals can be jointly modeled for document AI [1], while vision-language parsing systems such as olmOCR recover page content for downstream use [2]. Both lines make document content more accessible, but their outputs are still consumed as linearized text or Markdown-like surrogates.\n\nThat output format has three representation limits. Merged tables and aligned equations collapse into ambiguous character streams; charts become raster crops without data or rendering logic; and a flat page cannot be recompiled and compared with its source, so a parser's structural errors are hard to detect automatically. Element-level code generators address part of the problem: UniMERNet outputs markup for mathematical expressions [3], LATTE refines LaTeX for tables and formulas [4], TikZero synthesizes graphics programs [5], and OneChart extracts chart structure [6]. These systems demonstrate that code is a workable target for isolated regions, but they do not represent page context, cross-references, or the coupling between running text and multiple SAE types.\n\nMLLMs make a different target plausible now: a full page can be expressed as contextual LaTeX plus executable Python, with each executable block carrying the data or logic that a raster chart or pseudocode region would otherwise hide. The remaining difficulty is verification. If the generated representation is compilable, it can be re-injected into the original document environment, rendered, and compared with the source page; this turns a subjective judgment about parse quality into a reproducible check. Existing benchmarks, however, are organized around flat extraction or isolated elements: TabLeX annotates scientific tables [7], OmniDocBench evaluates diverse PDF parsing [8], READoc targets realistic structured extraction [9], and ChartMimic tests chart-to-code generation [10]. None of them asks whether a complete page can be rebuilt and recompiled.\n\nWe therefore study full-page compilable reconstruction. We present PageCode, a paradigm that represents a page as contextual LaTeX plus executable Python; PageCode-Bench, a synthetic benchmark of 1,200 full pages in which each page couples running text with at least two SAE types; and a re-injection compilation protocol with code metrics (Exec. Rate, TEDS, PRS, Reading Order) and visual metrics (PageIoU, CDM, VRF, Pixel Sim.). Experiments with three MLLM baselines show that high-fidelity executable reconstruction remains difficult. On pseudocode, Baseline-A reaches 56.0 VRF-S, whereas Baseline-B reaches 13.2 and Baseline-C reaches 17.5. An exploratory multi-agent baseline improves over the strongest static baseline by roughly 2 to 6 points across dimensions, but some modules have counter-productive effects: removing visual feedback raises the formula score from 71.4 to 72.8, and removing multi-agent collaboration raises pseudocode from 60.9 to 61.7. These results support a representation-level and verification-level agenda rather than a claim that current agentic scaffolding solves the task.\n\nOur contributions are: (1) a compilable full-page representation that couples contextual LaTeX with executable Python; (2) PageCode-Bench, a synthetic 1,200-page benchmark with at least two SAE types per page; (3) a re-injection compilation protocol that combines code and visual metrics; and (4) an empirical characterization of three MLLM baselines and an exploratory multi-agent variant, including cases where added modules hurt. The scope is full pages drawn from the benchmark's synthetic corpus; we do not establish coverage for arbitrary scientific genres or non-English pages.",
+  "related_work": "**Flat Markdown and layout-aware parsing pipelines.** This route asks how to turn a page into a machine-readable surrogate at low engineering cost. LayoutLMv3 jointly models text and image with unified masking, but its target is layout-aware pretraining rather than a compilable page representation [1]. olmOCR uses vision-language models to recover page content for downstream use, yet its primary output remains linearized text or a Markdown-like surrogate [2]. Both approaches are effective when the downstream task only needs readable text; their shared limitation appears when table merges, aligned equations, or chart internals must retain symbolic structure. PageCode inherits the goal of machine-readable pages but changes the output target from flat text to compilable code, so that structure can be checked rather than inferred.\n\n**Structured code generation for isolated elements.** A second route treats code as the output and focuses on one element type at a time. UniMERNet recognizes mathematical expressions and emits markup [3]; LATTE improves LaTeX recognition for tables and formulas through iterative refinement [4]; TikZero synthesizes graphics programs from text-guided inputs [5]; OneChart extracts chart structure with an auxiliary token [6]. These methods show that code targets are viable and can be evaluated with element-level metrics. Their scope is the isolated region: page context, cross-references, and the joint layout of text and several SAE types are outside the output. PageCode differs by requiring a full page to be represented and recompiled as a unit, which makes element-level success necessary but not sufficient.\n\n**Benchmarks and evaluation.** A third route defines what counts as progress. TabLeX provides structure and content annotations for scientific tables [7], OmniDocBench benchmarks diverse PDF parsing with comprehensive annotations [8], READoc targets realistic document structured extraction [9], and ChartMimic evaluates chart-to-code generation [10]. Each benchmark is well matched to its target, and together they cover tables, charts, and extraction tasks. The shared limitation is evaluative: they measure extraction or element fidelity, not whether a reconstructed page can be compiled back and compared with the source. PageCode-Bench therefore adds a re-injection step and reports both code and visual metrics.\n\n**Surveys.** Recent surveys map multimodal document understanding and document parsing techniques [11, 12]. They are useful for situating the routes above, but they do not supply a reconstruction protocol or a page-level verification target. We use them as orientation rather than as a baseline.\n\nAcross these routes, the central trade-off is coverage versus verifiability. Flat pipelines cover pages cheaply but lose structure; element-level generators preserve structure locally but not page context; benchmarks measure what their annotations can express. The closest prior setting to PageCode is element-level code generation, because it also emits executable or compilable artifacts. The concrete difference is that PageCode requires the artifact to represent a complete page, including the coupling between running text and multiple SAE types, and to survive re-injection compilation against the source page.",
+  "research_gap": "The cited work leaves a specific gap: no existing representation couples a complete scientific page with a re-injection verification loop. Flat parsing pipelines produce linearized surrogates that cannot be recompiled [1, 2]; element-level code generators produce compilable artifacts for isolated regions but not for page context [3, 4, 5, 6]; and existing benchmarks evaluate extraction or element fidelity rather than full-page reconstruction [7, 8, 9, 10]. PageCode addresses this gap by making the full page the unit of representation and by defining success as a successful re-injection compilation and visual comparison. This claim is limited to the synthetic PageCode-Bench corpus and does not establish generality across scientific genres or languages.",
+  "gap_derivation": [
+   {
+    "id": "G1",
+    "gap": "Flat parsing outputs cannot be recompiled and compared with the source page.",
+    "gap_type": "shared_limitation",
+    "supporting_works": [
+     "huang2022",
+     "pozmanski2025"
+    ],
+    "common_limitation": "Layout-aware pretraining and vision-language parsing both output linearized text or Markdown-like surrogates, which lose the symbolic structure needed for recompilation.",
+    "how_addressed": [
+     "C1",
+     "C3"
+    ],
+    "evidence": [
+     {
+      "block_id": "notes5-b2",
+      "quote": "LayoutLMv3 uses unified text and image masking for document AI, but its output target is layout-aware pretraining rather than a compilable full-page representation [@huang2022]."
+     },
+     {
+      "block_id": "notes2-b3",
+      "quote": "Markdown is a common machine-actionable surrogate for PDF pages, but it has three representation limits: structural collapse for merged tables and aligned equations; chart opacity because charts become raster crops without data or rendering logic; and non-verifiability because flat text cannot be recompiled and compared with the source page."
+     }
+    ],
+    "status": "supported"
+   },
+   {
+    "id": "G2",
+    "gap": "Element-level code generation does not preserve page context or the coupling among multiple SAE types.",
+    "gap_type": "uncovered_setting",
+    "supporting_works": [
+     "wang2024",
+     "jiang2025",
+     "belouadi2025",
+     "chen2024"
+    ],
+    "common_limitation": "These methods target isolated formulas, tables, graphics, or charts and evaluate them region by region.",
+    "how_addressed": [
+     "C1",
+     "C4"
+    ],
+    "evidence": [
+     {
+      "block_id": "notes5-b5",
+      "quote": "UniMERNet targets real-world mathematical expression recognition and outputs markup for formulas [@wang2024]."
+     },
+     {
+      "block_id": "notes5-b18",
+      "quote": "PageCode-Bench differs from prior benchmarks by evaluating whether the reconstructed page can be compiled back and compared with the source page."
+     }
+    ],
+    "status": "supported"
+   },
+   {
+    "id": "G3",
+    "gap": "Existing benchmarks do not test whether a full page can be recompiled and verified.",
+    "gap_type": "evaluation_blind_spot",
+    "supporting_works": [
+     "desai2021",
+     "ouyang2025",
+     "li2025-3",
+     "yang2025"
+    ],
+    "common_limitation": "Benchmarks are organized around table annotations, diverse parsing annotations, structured extraction, or chart-to-code generation, not page-level re-injection.",
+    "how_addressed": [
+     "C2",
+     "C3"
+    ],
+    "evidence": [
+     {
+      "block_id": "notes2-b4",
+      "quote": "Existing document parsing benchmarks are either Markdown-based or evaluate isolated elements, so they do not test whether a full page can be recompiled and verified."
+     }
+    ],
+    "status": "supported"
+   }
+  ],
+  "contributions": [
+   {
+    "id": "C1",
+    "text": "PageCode represents a full scientific page as contextual LaTeX plus executable Python, making the page rather than an isolated element the unit of reconstruction.",
+    "anchor": "notes2-b5",
+    "anchor_quote": "PageCode reconstructs a full page as contextual LaTeX plus executable Python.",
+    "status": "verified"
+   },
+   {
+    "id": "C2",
+    "text": "PageCode-Bench is a synthetic benchmark of 1,200 full pages, each coupling running text with at least two SAE types.",
+    "anchor": "notes2-b7",
+    "anchor_quote": "PageCode-Bench is a synthetic benchmark of 1,200 full pages; each page couples running text with at least two SAE types.",
+    "status": "verified"
+   },
+   {
+    "id": "C3",
+    "text": "The re-injection compilation protocol evaluates reconstructed pages with code metrics and visual metrics against the source page.",
+    "anchor": "notes2-b8",
+    "anchor_quote": "Evaluation follows a re-injection compilation protocol with code metrics (Exec. Rate, TEDS, PRS, Reading Order) and visual metrics (PageIoU, CDM, VRF, Pixel Sim.).",
+    "status": "verified"
+   },
+   {
+    "id": "C4",
+    "text": "Experiments characterize three MLLM baselines and an exploratory multi-agent variant on PageCode-Bench, including dimension-specific regressions; the finding is scoped to this synthetic corpus.",
+    "anchor": "notes2-b9",
+    "anchor_quote": "The three MLLM baselines still struggle to produce high-fidelity executable reconstructions.",
+    "status": "verified"
+   }
+  ],
+  "related_work_groups": [
+   {
+    "id": "RW1",
+    "group": "Flat Markdown and layout-aware parsing pipelines",
+    "dimension": "output representation and verifiability",
+    "members": [
+     "huang2022",
+     "pozmanski2025"
+    ],
+    "what_they_do": "LayoutLMv3 jointly models text and image for document AI, while olmOCR uses vision-language models to recover page content for downstream use [@huang2022; @pozmanski2025].",
+    "conditions_or_limits": "Effective for readable-text downstream tasks; merged tables, aligned equations, and chart internals lose symbolic structure, and the flat output cannot be recompiled.",
+    "relation_to_this_work": "Inherits the goal of machine-readable pages; changes the output target from flat text to compilable full-page code."
+   },
+   {
+    "id": "RW2",
+    "group": "Structured code generation for isolated elements",
+    "dimension": "scope: isolated region versus full page",
+    "members": [
+     "wang2024",
+     "jiang2025",
+     "belouadi2025",
+     "chen2024"
+    ],
+    "what_they_do": "UniMERNet emits formula markup, LATTE refines LaTeX for tables and formulas, TikZero synthesizes graphics programs, and OneChart extracts chart structure [@wang2024; @jiang2025; @belouadi2025; @chen2024].",
+    "conditions_or_limits": "Strong on element-level fidelity; page context, cross-references, and the coupling among multiple SAE types are outside the output.",
+    "relation_to_this_work": "Shares the code-as-output idea; extends the unit from isolated region to full page with re-injection verification."
+   },
+   {
+    "id": "RW3",
+    "group": "Benchmarks and evaluation",
+    "dimension": "evaluation target: extraction or element fidelity versus page reconstruction",
+    "members": [
+     "desai2021",
+     "ouyang2025",
+     "li2025-3",
+     "yang2025"
+    ],
+    "what_they_do": "TabLeX annotates scientific tables, OmniDocBench evaluates diverse PDF parsing, READoc targets structured extraction, and ChartMimic evaluates chart-to-code generation [@desai2021; @ouyang2025; @li2025-3; @yang2025].",
+    "conditions_or_limits": "Well matched to their annotations; none tests whether a reconstructed page can be compiled back and compared with the source.",
+    "relation_to_this_work": "PageCode-Bench adds re-injection compilation and page-level visual comparison to the evaluation target."
+   },
+   {
+    "id": "RW4",
+    "group": "Surveys",
+    "dimension": "role in the field: orientation versus protocol",
+    "members": [
+     "ding2025",
+     "zhang2024"
+    ],
+    "what_they_do": "Recent surveys map multimodal document understanding and document parsing techniques [@ding2025; @zhang2024].",
+    "conditions_or_limits": "Useful for orientation; they do not provide a reconstruction protocol or a page-level verification target.",
+    "relation_to_this_work": "Used as orientation, not as a baseline."
+   }
+  ],
+  "contribution_map": [
+   {
+    "id": "CM1",
+    "contribution_id": "C1",
+    "contribution": "Compilable full-page representation",
+    "method_or_result_anchor": "notes2-b5",
+    "anchor_quote": "PageCode reconstructs a full page as contextual LaTeX plus executable Python.",
+    "figure_or_table": [],
+    "scope_caveat": "Representation is defined for full pages in the synthetic benchmark; not established for arbitrary genres or languages."
+   },
+   {
+    "id": "CM2",
+    "contribution_id": "C2",
+    "contribution": "PageCode-Bench",
+    "method_or_result_anchor": "notes2-b7",
+    "anchor_quote": "PageCode-Bench is a synthetic benchmark of 1,200 full pages; each page couples running text with at least two SAE types.",
+    "figure_or_table": [],
+    "scope_caveat": "Synthetic corpus; 1,200 pages is the material's reported size."
+   },
+   {
+    "id": "CM3",
+    "contribution_id": "C3",
+    "contribution": "Re-injection evaluation protocol",
+    "method_or_result_anchor": "notes2-b8",
+    "anchor_quote": "Evaluation follows a re-injection compilation protocol with code metrics (Exec. Rate, TEDS, PRS, Reading Order) and visual metrics (PageIoU, CDM, VRF, Pixel Sim.).",
+    "figure_or_table": [],
+    "scope_caveat": "Visual metrics depend on an MLLM-as-a-judge protocol."
+   },
+   {
+    "id": "CM4",
+    "contribution_id": "C4",
+    "contribution": "Baseline characterization",
+    "method_or_result_anchor": "notes2-b9",
+    "anchor_quote": "The three MLLM baselines still struggle to produce high-fidelity executable reconstructions.",
+    "figure_or_table": [],
+    "scope_caveat": "Results are from the synthetic benchmark and three baselines; the multi-agent variant is exploratory."
+   }
+  ],
+  "claim_ledger": [
+   {
+    "id": "CL1",
+    "claim": "Scientific pages couple running text with structured academic elements, so representation matters for machine use.",
+    "kind": "background",
+    "citation_keys": [],
+    "evidence": [
+     {
+      "block_id": "notes2-b3",
+      "quote": "Markdown is a common machine-actionable surrogate for PDF pages, but it has three representation limits: structural collapse for merged tables and aligned equations; chart opacity because charts become raster crops without data or rendering logic; and non-verifiability because flat text cannot be recompiled and compared with the source page."
+     }
+    ],
+    "status": "supported",
+    "used_in": "introduction"
+   },
+   {
+    "id": "CL2",
+    "claim": "LayoutLMv3 targets layout-aware pretraining rather than a compilable page representation.",
+    "kind": "comparison",
+    "citation_keys": [
+     "huang2022"
+    ],
+    "evidence": [
+     {
+      "block_id": "notes5-b2",
+      "quote": "LayoutLMv3 uses unified text and image masking for document AI, but its output target is layout-aware pretraining rather than a compilable full-page representation [@huang2022]."
+     }
+    ],
+    "status": "supported",
+    "used_in": "related_work"
+   },
+   {
+    "id": "CL3",
+    "claim": "olmOCR's primary output remains linearized text or a Markdown-like surrogate.",
+    "kind": "comparison",
+    "citation_keys": [
+     "pozmanski2025"
+    ],
+    "evidence": [
+     {
+      "block_id": "notes5-b3",
+      "quote": "olmOCR recovers page content for downstream use with vision-language models, yet its primary output remains linearized text or a Markdown-like surrogate [@pozmanski2025]."
+     }
+    ],
+    "status": "supported",
+    "used_in": "related_work"
+   },
+   {
+    "id": "CL4",
+    "claim": "Element-level code generators do not preserve page context or the coupling among multiple SAE types.",
+    "kind": "gap",
+    "citation_keys": [
+     "wang2024",
+     "jiang2025",
+     "belouadi2025",
+     "chen2024"
+    ],
+    "evidence": [
+     {
+      "block_id": "notes5-b5",
+      "quote": "UniMERNet targets real-world mathematical expression recognition and outputs markup for formulas [@wang2024]."
+     }
+    ],
+    "status": "supported",
+    "used_in": "related_work"
+   },
+   {
+    "id": "CL5",
+    "claim": "Existing benchmarks do not test whether a full page can be recompiled and verified.",
+    "kind": "gap",
+    "citation_keys": [
+     "desai2021",
+     "ouyang2025",
+     "li2025-3",
+     "yang2025"
+    ],
+    "evidence": [
+     {
+      "block_id": "notes2-b4",
+      "quote": "Existing document parsing benchmarks are either Markdown-based or evaluate isolated elements, so they do not test whether a full page can be recompiled and verified."
+     }
+    ],
+    "status": "supported",
+    "used_in": "research_gap"
+   },
+   {
+    "id": "CL6",
+    "claim": "PageCode reconstructs a full page as contextual LaTeX plus executable Python.",
+    "kind": "method",
+    "citation_keys": [],
+    "evidence": [
+     {
+      "block_id": "notes2-b5",
+      "quote": "PageCode reconstructs a full page as contextual LaTeX plus executable Python."
+     }
+    ],
+    "status": "supported",
+    "used_in": "introduction"
+   },
+   {
+    "id": "CL7",
+    "claim": "PageCode-Bench contains 1,200 synthetic full pages with at least two SAE types per page.",
+    "kind": "method",
+    "citation_keys": [],
+    "evidence": [
+     {
+      "block_id": "notes2-b7",
+      "quote": "PageCode-Bench is a synthetic benchmark of 1,200 full pages; each page couples running text with at least two SAE types."
+     }
+    ],
+    "status": "supported",
+    "used_in": "introduction"
+   },
+   {
+    "id": "CL8",
+    "claim": "On pseudocode, Baseline-A reaches 56.0 VRF-S while Baseline-B and Baseline-C score 13.2 and 17.5.",
+    "kind": "result",
+    "citation_keys": [],
+    "evidence": [
+     {
+      "block_id": "notes2-b10",
+      "quote": "On pseudocode, Baseline-A reaches 56.0 VRF-S, while Baseline-B reaches 13.2 and Baseline-C reaches 17.5."
+     }
+    ],
+    "status": "supported",
+    "used_in": "introduction"
+   },
+   {
+    "id": "CL9",
+    "claim": "Removing visual feedback raises the formula score from 71.4 to 72.8, and removing multi-agent collaboration raises pseudocode from 60.9 to 61.7.",
+    "kind": "result",
+    "citation_keys": [],
+    "evidence": [
+     {
+      "block_id": "notes2-b12",
+      "quote": "Removing visual feedback raises the formula score from 71.4 to 72.8; removing multi-agent collaboration raises pseudocode from 60.9 to 61.7."
+     }
+    ],
+    "status": "supported",
+    "used_in": "introduction"
+   },
+   {
+    "id": "CL10",
+    "claim": "The scope is full pages in the synthetic benchmark; we do not establish coverage for arbitrary scientific genres or non-English pages.",
+    "kind": "comparison",
+    "citation_keys": [],
+    "evidence": [
+     {
+      "block_id": "notes2-b14",
+      "quote": "The benchmark covers full pages and SAE types represented in its synthetic source corpus; it does not establish coverage for arbitrary scientific genres or non-English pages."
+     }
+    ],
+    "status": "supported",
+    "used_in": "introduction"
+   }
+  ],
+  "citations": [
+   {
+    "key": "huang2022",
+    "bibkey": "huang2022",
+    "index": 1,
+    "authors": [
+     "Yupan Huang",
+     "Tengchao Lv",
+     "Lei Cui",
+     "Yutong Lu",
+     "Furu Wei"
+    ],
+    "year": "2022",
+    "title": "LayoutLMv3: Pre-training for Document AI with Unified Text and Image Masking",
+    "venue": "Proceedings of the 30th ACM International Conference on Multimedia",
+    "doi": "10.1145/3503161.3548112",
+    "type": "conference",
+    "raw": "@inproceedings{huang2022, ...}",
+    "source": "bibtex",
+    "evidence": [
+     {
+      "page": null,
+      "block_id": "bibliography3-r1",
+      "quote": "@inproceedings{huang2022, ...}"
+     }
+    ],
+    "cited_in": [
+     "introduction",
+     "research_gap",
+     "related_work"
+    ],
+    "formatted": "Yupan Huang, Tengchao Lv, Lei Cui, Yutong Lu, and Furu Wei, \"LayoutLMv3: Pre-training for Document AI with Unified Text and Image Masking\", *Proceedings of the 30th ACM International Conference on Multimedia*, pp. 4083–4091, 2022, doi: 10.1145/3503161.3548112."
+   },
+   {
+    "key": "pozmanski2025",
+    "bibkey": "pozmanski2025",
+    "index": 2,
+    "authors": [
+     "Jake Poznanski",
+     "Jon Borchardt",
+     "Jason Dunkelberger",
+     "others"
+    ],
+    "year": "2025",
+    "title": "olmOCR: Unlocking Trillions of Tokens in PDFs with Vision Language Models",
+    "venue": "arXiv preprint arXiv:2502.18443",
+    "doi": "",
+    "type": "journal",
+    "raw": "@article{pozmanski2025, ...}",
+    "source": "bibtex",
+    "evidence": [
+     {
+      "page": null,
+      "block_id": "bibliography3-r2",
+      "quote": "@article{pozmanski2025, ...}"
+     }
+    ],
+    "cited_in": [
+     "introduction",
+     "research_gap",
+     "related_work"
+    ],
+    "formatted": "Jake Poznanski, Jon Borchardt, Jason Dunkelberger, and others, \"olmOCR: Unlocking Trillions of Tokens in PDFs with Vision Language Models\", *arXiv preprint arXiv:2502.18443*, 2025."
+   },
+   {
+    "key": "wang2024",
+    "bibkey": "wang2024",
+    "index": 3,
+    "authors": [
+     "Bin Wang",
+     "Zhuangcheng Gu",
+     "Guang Liang",
+     "others"
+    ],
+    "year": "2024",
+    "title": "UniMERNet: A Universal Network for Real-World Mathematical Expression Recognition",
+    "venue": "arXiv preprint arXiv:2404.15254",
+    "doi": "",
+    "type": "journal",
+    "raw": "@article{wang2024, ...}",
+    "source": "bibtex",
+    "evidence": [
+     {
+      "page": null,
+      "block_id": "bibliography3-r3",
+      "quote": "@article{wang2024, ...}"
+     }
+    ],
+    "cited_in": [
+     "introduction",
+     "research_gap",
+     "related_work"
+    ],
+    "formatted": "Bin Wang, Zhuangcheng Gu, Guang Liang, and others, \"UniMERNet: A Universal Network for Real-World Mathematical Expression Recognition\", *arXiv preprint arXiv:2404.15254*, 2024."
+   },
+   {
+    "key": "jiang2025",
+    "bibkey": "jiang2025",
+    "index": 4,
+    "authors": [
+     "Nan Jiang",
+     "Shanchao Liang",
+     "Chengxiao Wang",
+     "Jiannan Wang",
+     "Lin Tan"
+    ],
+    "year": "2025",
+    "title": "LATTE: Improving LaTeX Recognition for Tables and Formulae with Iterative Refinement",
+    "venue": "Proceedings of the AAAI Conference on Artificial Intelligence",
+    "doi": "",
+    "type": "conference",
+    "raw": "@inproceedings{jiang2025, ...}",
+    "source": "bibtex",
+    "evidence": [
+     {
+      "page": null,
+      "block_id": "bibliography3-r4",
+      "quote": "@inproceedings{jiang2025, ...}"
+     }
+    ],
+    "cited_in": [
+     "introduction",
+     "research_gap",
+     "related_work"
+    ],
+    "formatted": "Nan Jiang, Shanchao Liang, Chengxiao Wang, Jiannan Wang, and Lin Tan, \"LATTE: Improving LaTeX Recognition for Tables and Formulae with Iterative Refinement\", *Proceedings of the AAAI Conference on Artificial Intelligence*, 2025."
+   },
+   {
+    "key": "belouadi2025",
+    "bibkey": "belouadi2025",
+    "index": 5,
+    "authors": [
+     "Jonas Belouadi",
+     "Eddy Ilg",
+     "Margret Keuper",
+     "others"
+    ],
+    "year": "2025",
+    "title": "TikZero: Zero-Shot Text-Guided Graphics Program Synthesis",
+    "venue": "Proceedings of the IEEE/CVF International Conference on Computer Vision",
+    "doi": "",
+    "type": "conference",
+    "raw": "@inproceedings{belouadi2025, ...}",
+    "source": "bibtex",
+    "evidence": [
+     {
+      "page": null,
+      "block_id": "bibliography3-r5",
+      "quote": "@inproceedings{belouadi2025, ...}"
+     }
+    ],
+    "cited_in": [
+     "introduction",
+     "research_gap",
+     "related_work"
+    ],
+    "formatted": "Jonas Belouadi, Eddy Ilg, Margret Keuper, and others, \"TikZero: Zero-Shot Text-Guided Graphics Program Synthesis\", *Proceedings of the IEEE/CVF International Conference on Computer Vision*, pp. 17793–17806, 2025."
+   },
+   {
+    "key": "chen2024",
+    "bibkey": "chen2024",
+    "index": 6,
+    "authors": [
+     "Jinyue Chen",
+     "Lingyu Kong",
+     "Haoran Wei",
+     "others"
+    ],
+    "year": "2024",
+    "title": "OneChart: Purify the Chart Structural Extraction via One Auxiliary Token",
+    "venue": "Proceedings of the 32nd ACM International Conference on Multimedia",
+    "doi": "",
+    "type": "conference",
+    "raw": "@inproceedings{chen2024, ...}",
+    "source": "bibtex",
+    "evidence": [
+     {
+      "page": null,
+      "block_id": "bibliography3-r6",
+      "quote": "@inproceedings{chen2024, ...}"
+     }
+    ],
+    "cited_in": [
+     "introduction",
+     "research_gap",
+     "related_work"
+    ],
+    "formatted": "Jinyue Chen, Lingyu Kong, Haoran Wei, and others, \"OneChart: Purify the Chart Structural Extraction via One Auxiliary Token\", *Proceedings of the 32nd ACM International Conference on Multimedia*, 2024."
+   },
+   {
+    "key": "desai2021",
+    "bibkey": "desai2021",
+    "index": 7,
+    "authors": [
+     "Harsh Desai",
+     "Pratik Kayal",
+     "Mayank Singh"
+    ],
+    "year": "2021",
+    "title": "TabLeX: A Benchmark Dataset for Structure and Content Information Extraction from Scientific Tables",
+    "venue": "16th International Conference on Document Analysis and Recognition (ICDAR)",
+    "doi": "10.1007/978-3-030-86331-9_36",
+    "type": "conference",
+    "raw": "@inproceedings{desai2021, ...}",
+    "source": "bibtex",
+    "evidence": [
+     {
+      "page": null,
+      "block_id": "bibliography3-r7",
+      "quote": "@inproceedings{desai2021, ...}"
+     }
+    ],
+    "cited_in": [
+     "introduction",
+     "research_gap",
+     "related_work"
+    ],
+    "formatted": "Harsh Desai, Pratik Kayal, and Mayank Singh, \"TabLeX: A Benchmark Dataset for Structure and Content Information Extraction from Scientific Tables\", *16th International Conference on Document Analysis and Recognition (ICDAR)*, pp. 554–569, 2021, doi: 10.1007/978-3-030-86331-9_36."
+   },
+   {
+    "key": "ouyang2025",
+    "bibkey": "ouyang2025",
+    "index": 8,
+    "authors": [
+     "Linke Ouyang",
+     "Yuan Qu",
+     "Hongbin Zhou",
+     "others"
+    ],
+    "year": "2025",
+    "title": "OmniDocBench: Benchmarking Diverse PDF Document Parsing with Comprehensive Annotations",
+    "venue": "Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition",
+    "doi": "",
+    "type": "conference",
+    "raw": "@inproceedings{ouyang2025, ...}",
+    "source": "bibtex",
+    "evidence": [
+     {
+      "page": null,
+      "block_id": "bibliography3-r8",
+      "quote": "@inproceedings{ouyang2025, ...}"
+     }
+    ],
+    "cited_in": [
+     "introduction",
+     "research_gap",
+     "related_work"
+    ],
+    "formatted": "Linke Ouyang, Yuan Qu, Hongbin Zhou, and others, \"OmniDocBench: Benchmarking Diverse PDF Document Parsing with Comprehensive Annotations\", *Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition*, 2025."
+   },
+   {
+    "key": "li2025-3",
+    "bibkey": "li2025-3",
+    "index": 9,
+    "authors": [
+     "Zichao Li",
+     "Aizier Abulaiti",
+     "Yaojie Lu",
+     "others"
+    ],
+    "year": "2025",
+    "title": "READoc: A Unified Benchmark for Realistic Document Structured Extraction",
+    "venue": "Findings of the Association for Computational Linguistics: ACL 2025",
+    "doi": "",
+    "type": "conference",
+    "raw": "@inproceedings{li2025-3, ...}",
+    "source": "bibtex",
+    "evidence": [
+     {
+      "page": null,
+      "block_id": "bibliography3-r9",
+      "quote": "@inproceedings{li2025-3, ...}"
+     }
+    ],
+    "cited_in": [
+     "introduction",
+     "research_gap",
+     "related_work"
+    ],
+    "formatted": "Zichao Li, Aizier Abulaiti, Yaojie Lu, and others, \"READoc: A Unified Benchmark for Realistic Document Structured Extraction\", *Findings of the Association for Computational Linguistics: ACL 2025*, 2025."
+   },
+   {
+    "key": "yang2025",
+    "bibkey": "yang2025",
+    "index": 10,
+    "authors": [
+     "Cheng Yang",
+     "Chufan Shi",
+     "Yaxin Liu",
+     "others"
+    ],
+    "year": "2025",
+    "title": "ChartMimic: Evaluating LMM's Cross-Modal Reasoning Capability via Chart-to-Code Generation",
+    "venue": "International Conference on Learning Representations (ICLR)",
+    "doi": "",
+    "type": "conference",
+    "raw": "@inproceedings{yang2025, ...}",
+    "source": "bibtex",
+    "evidence": [
+     {
+      "page": null,
+      "block_id": "bibliography3-r10",
+      "quote": "@inproceedings{yang2025, ...}"
+     }
+    ],
+    "cited_in": [
+     "introduction",
+     "research_gap",
+     "related_work"
+    ],
+    "formatted": "Cheng Yang, Chufan Shi, Yaxin Liu, and others, \"ChartMimic: Evaluating LMM's Cross-Modal Reasoning Capability via Chart-to-Code Generation\", *International Conference on Learning Representations (ICLR)*, 2025."
+   },
+   {
+    "key": "ding2025",
+    "bibkey": "ding2025",
+    "index": 11,
+    "authors": [
+     "Yihao Ding",
+     "Siwen Luo",
+     "Yue Dai",
+     "others"
+    ],
+    "year": "2025",
+    "title": "A Survey on MLLM-based Visually Rich Document Understanding: Methods, Challenges, and Emerging Trends",
+    "venue": "arXiv preprint arXiv:2507.09861",
+    "doi": "",
+    "type": "journal",
+    "raw": "@article{ding2025, ...}",
+    "source": "bibtex",
+    "evidence": [
+     {
+      "page": null,
+      "block_id": "bibliography3-r11",
+      "quote": "@article{ding2025, ...}"
+     }
+    ],
+    "cited_in": [
+     "related_work"
+    ],
+    "formatted": "Yihao Ding, Siwen Luo, Yue Dai, and others, \"A Survey on MLLM-based Visually Rich Document Understanding: Methods, Challenges, and Emerging Trends\", *arXiv preprint arXiv:2507.09861*, 2025."
+   },
+   {
+    "key": "zhang2024",
+    "bibkey": "zhang2024",
+    "index": 12,
+    "authors": [
+     "Qintong Zhang",
+     "Victor Shea-Jay Huang",
+     "Bin Wang",
+     "others"
+    ],
+    "year": "2024",
+    "title": "Document Parsing Unveiled: Techniques, Challenges, and Prospects for Structured Information Extraction",
+    "venue": "arXiv preprint arXiv:2410.21169",
+    "doi": "",
+    "type": "journal",
+    "raw": "@article{zhang2024, ...}",
+    "source": "bibtex",
+    "evidence": [
+     {
+      "page": null,
+      "block_id": "bibliography3-r12",
+      "quote": "@article{zhang2024, ...}"
+     }
+    ],
+    "cited_in": [
+     "related_work"
+    ],
+    "formatted": "Qintong Zhang, Victor Shea-Jay Huang, Bin Wang, and others, \"Document Parsing Unveiled: Techniques, Challenges, and Prospects for Structured Information Extraction\", *arXiv preprint arXiv:2410.21169*, 2024."
+   }
+  ],
+  "evidence": [
+   {
+    "field": "introduction",
+    "block_id": "notes2-b3",
+    "quote": "Markdown is a common machine-actionable surrogate for PDF pages, but it has three representation limits: structural collapse for merged tables and aligned equations; chart opacity because charts become raster crops without data or rendering logic; and non-verifiability because flat text cannot be recompiled and compared with the source page.",
+    "supports": "CL1"
+   },
+   {
+    "field": "related_work",
+    "block_id": "notes5-b2",
+    "quote": "LayoutLMv3 uses unified text and image masking for document AI, but its output target is layout-aware pretraining rather than a compilable full-page representation [@huang2022].",
+    "supports": "CL2"
+   },
+   {
+    "field": "related_work",
+    "block_id": "notes5-b3",
+    "quote": "olmOCR recovers page content for downstream use with vision-language models, yet its primary output remains linearized text or a Markdown-like surrogate [@pozmanski2025].",
+    "supports": "CL3"
+   },
+   {
+    "field": "research_gap",
+    "block_id": "notes2-b4",
+    "quote": "Existing document parsing benchmarks are either Markdown-based or evaluate isolated elements, so they do not test whether a full page can be recompiled and verified.",
+    "supports": "CL5"
+   },
+   {
+    "field": "introduction",
+    "block_id": "notes2-b5",
+    "quote": "PageCode reconstructs a full page as contextual LaTeX plus executable Python.",
+    "supports": "CL6"
+   },
+   {
+    "field": "introduction",
+    "block_id": "notes2-b7",
+    "quote": "PageCode-Bench is a synthetic benchmark of 1,200 full pages; each page couples running text with at least two SAE types.",
+    "supports": "CL7"
+   },
+   {
+    "field": "introduction",
+    "block_id": "notes2-b10",
+    "quote": "On pseudocode, Baseline-A reaches 56.0 VRF-S, while Baseline-B reaches 13.2 and Baseline-C reaches 17.5.",
+    "supports": "CL8"
+   },
+   {
+    "field": "introduction",
+    "block_id": "notes2-b12",
+    "quote": "Removing visual feedback raises the formula score from 71.4 to 72.8; removing multi-agent collaboration raises pseudocode from 60.9 to 61.7.",
+    "supports": "CL9"
+   },
+   {
+    "field": "introduction",
+    "block_id": "notes2-b14",
+    "quote": "The benchmark covers full pages and SAE types represented in its synthetic source corpus; it does not establish coverage for arbitrary scientific genres or non-English pages.",
+    "supports": "CL10"
+   }
+  ],
+  "bibliography": [
+   {
+    "bibkey": "huang2022",
+    "source": "bibtex",
+    "authors": [
+     "Yupan Huang",
+     "Tengchao Lv",
+     "Lei Cui",
+     "Yutong Lu",
+     "Furu Wei"
+    ],
+    "year": "2022",
+    "title": "LayoutLMv3: Pre-training for Document AI with Unified Text and Image Masking",
+    "journal": "Proceedings of the 30th ACM International Conference on Multimedia",
+    "volume": null,
+    "issue": null,
+    "pages": "4083–4091",
+    "doi": "10.1145/3503161.3548112",
+    "type": "conference",
+    "raw": "@inproceedings{huang2022, ...}",
+    "source_file": "tests/fixtures/mock_case/input/library.bib.txt",
+    "source_doc": "bibliography3",
+    "ref_quote": "@inproceedings{huang2022, ...}",
+    "ref_page": null,
+    "ref_block_id": "bibliography3-r1",
+    "index": 1,
+    "status": "ok",
+    "contexts": [
+     {
+      "page": null,
+      "block_id": "notes5-b2",
+      "section": "Flat Markdown and layout-aware parsing pipelines",
+      "sentence": "- LayoutLMv3 uses unified text and image masking for document AI, but its output target is layout-aware pretraining rather than a compilable full-page representation [@huang2022].",
+      "quote": "- LayoutLMv3 uses unified text and image masking for document AI, but its output target is layout-aware pretraining rather than a compilable full-page representation [@huang2022]."
+     }
+    ],
+    "display_index": 1,
+    "formatted": "Yupan Huang, Tengchao Lv, Lei Cui, Yutong Lu, and Furu Wei, \"LayoutLMv3: Pre-training for Document AI with Unified Text and Image Masking\", *Proceedings of the 30th ACM International Conference on Multimedia*, pp. 4083–4091, 2022, doi: 10.1145/3503161.3548112."
+   },
+   {
+    "bibkey": "pozmanski2025",
+    "source": "bibtex",
+    "authors": [
+     "Jake Poznanski",
+     "Jon Borchardt",
+     "Jason Dunkelberger",
+     "others"
+    ],
+    "year": "2025",
+    "title": "olmOCR: Unlocking Trillions of Tokens in PDFs with Vision Language Models",
+    "journal": "arXiv preprint arXiv:2502.18443",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "doi": "",
+    "type": "journal",
+    "raw": "@article{pozmanski2025, ...}",
+    "source_file": "tests/fixtures/mock_case/input/library.bib.txt",
+    "source_doc": "bibliography3",
+    "ref_quote": "@article{pozmanski2025, ...}",
+    "ref_page": null,
+    "ref_block_id": "bibliography3-r2",
+    "index": 2,
+    "status": "ok",
+    "contexts": [
+     {
+      "page": null,
+      "block_id": "notes5-b3",
+      "section": "Flat Markdown and layout-aware parsing pipelines",
+      "sentence": "- olmOCR recovers page content for downstream use with vision-language models, yet its primary output remains linearized text or a Markdown-like surrogate [@pozmanski2025].",
+      "quote": "- olmOCR recovers page content for downstream use with vision-language models, yet its primary output remains linearized text or a Markdown-like surrogate [@pozmanski2025]."
+     }
+    ],
+    "display_index": 2,
+    "formatted": "Jake Poznanski, Jon Borchardt, Jason Dunkelberger, and others, \"olmOCR: Unlocking Trillions of Tokens in PDFs with Vision Language Models\", *arXiv preprint arXiv:2502.18443*, 2025."
+   },
+   {
+    "bibkey": "wang2024",
+    "source": "bibtex",
+    "authors": [
+     "Bin Wang",
+     "Zhuangcheng Gu",
+     "Guang Liang",
+     "others"
+    ],
+    "year": "2024",
+    "title": "UniMERNet: A Universal Network for Real-World Mathematical Expression Recognition",
+    "journal": "arXiv preprint arXiv:2404.15254",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "doi": "",
+    "type": "journal",
+    "raw": "@article{wang2024, ...}",
+    "source_file": "tests/fixtures/mock_case/input/library.bib.txt",
+    "source_doc": "bibliography3",
+    "ref_quote": "@article{wang2024, ...}",
+    "ref_page": null,
+    "ref_block_id": "bibliography3-r3",
+    "index": 3,
+    "status": "ok",
+    "contexts": [
+     {
+      "page": null,
+      "block_id": "notes5-b5",
+      "section": "Structured code generation for isolated elements",
+      "sentence": "- UniMERNet targets real-world mathematical expression recognition and outputs markup for formulas [@wang2024].",
+      "quote": "- UniMERNet targets real-world mathematical expression recognition and outputs markup for formulas [@wang2024]."
+     }
+    ],
+    "display_index": 3,
+    "formatted": "Bin Wang, Zhuangcheng Gu, Guang Liang, and others, \"UniMERNet: A Universal Network for Real-World Mathematical Expression Recognition\", *arXiv preprint arXiv:2404.15254*, 2024."
+   },
+   {
+    "bibkey": "jiang2025",
+    "source": "bibtex",
+    "authors": [
+     "Nan Jiang",
+     "Shanchao Liang",
+     "Chengxiao Wang",
+     "Jiannan Wang",
+     "Lin Tan"
+    ],
+    "year": "2025",
+    "title": "LATTE: Improving LaTeX Recognition for Tables and Formulae with Iterative Refinement",
+    "journal": "Proceedings of the AAAI Conference on Artificial Intelligence",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "doi": "",
+    "type": "conference",
+    "raw": "@inproceedings{jiang2025, ...}",
+    "source_file": "tests/fixtures/mock_case/input/library.bib.txt",
+    "source_doc": "bibliography3",
+    "ref_quote": "@inproceedings{jiang2025, ...}",
+    "ref_page": null,
+    "ref_block_id": "bibliography3-r4",
+    "index": 4,
+    "status": "ok",
+    "contexts": [
+     {
+      "page": null,
+      "block_id": "notes5-b6",
+      "section": "Structured code generation for isolated elements",
+      "sentence": "- LATTE improves LaTeX recognition for tables and formulas with iterative refinement [@jiang2025].",
+      "quote": "- LATTE improves LaTeX recognition for tables and formulas with iterative refinement [@jiang2025]."
+     }
+    ],
+    "display_index": 4,
+    "formatted": "Nan Jiang, Shanchao Liang, Chengxiao Wang, Jiannan Wang, and Lin Tan, \"LATTE: Improving LaTeX Recognition for Tables and Formulae with Iterative Refinement\", *Proceedings of the AAAI Conference on Artificial Intelligence*, 2025."
+   },
+   {
+    "bibkey": "belouadi2025",
+    "source": "bibtex",
+    "authors": [
+     "Jonas Belouadi",
+     "Eddy Ilg",
+     "Margret Keuper",
+     "others"
+    ],
+    "year": "2025",
+    "title": "TikZero: Zero-Shot Text-Guided Graphics Program Synthesis",
+    "journal": "Proceedings of the IEEE/CVF International Conference on Computer Vision",
+    "volume": null,
+    "issue": null,
+    "pages": "17793–17806",
+    "doi": "",
+    "type": "conference",
+    "raw": "@inproceedings{belouadi2025, ...}",
+    "source_file": "tests/fixtures/mock_case/input/library.bib.txt",
+    "source_doc": "bibliography3",
+    "ref_quote": "@inproceedings{belouadi2025, ...}",
+    "ref_page": null,
+    "ref_block_id": "bibliography3-r5",
+    "index": 5,
+    "status": "ok",
+    "contexts": [
+     {
+      "page": null,
+      "block_id": "notes5-b7",
+      "section": "Structured code generation for isolated elements",
+      "sentence": "- TikZero synthesizes graphics programs from text-guided inputs [@belouadi2025].",
+      "quote": "- TikZero synthesizes graphics programs from text-guided inputs [@belouadi2025]."
+     }
+    ],
+    "display_index": 5,
+    "formatted": "Jonas Belouadi, Eddy Ilg, Margret Keuper, and others, \"TikZero: Zero-Shot Text-Guided Graphics Program Synthesis\", *Proceedings of the IEEE/CVF International Conference on Computer Vision*, pp. 17793–17806, 2025."
+   },
+   {
+    "bibkey": "chen2024",
+    "source": "bibtex",
+    "authors": [
+     "Jinyue Chen",
+     "Lingyu Kong",
+     "Haoran Wei",
+     "others"
+    ],
+    "year": "2024",
+    "title": "OneChart: Purify the Chart Structural Extraction via One Auxiliary Token",
+    "journal": "Proceedings of the 32nd ACM International Conference on Multimedia",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "doi": "",
+    "type": "conference",
+    "raw": "@inproceedings{chen2024, ...}",
+    "source_file": "tests/fixtures/mock_case/input/library.bib.txt",
+    "source_doc": "bibliography3",
+    "ref_quote": "@inproceedings{chen2024, ...}",
+    "ref_page": null,
+    "ref_block_id": "bibliography3-r6",
+    "index": 6,
+    "status": "ok",
+    "contexts": [
+     {
+      "page": null,
+      "block_id": "notes5-b8",
+      "section": "Structured code generation for isolated elements",
+      "sentence": "- OneChart extracts chart structure with an auxiliary token [@chen2024].",
+      "quote": "- OneChart extracts chart structure with an auxiliary token [@chen2024]."
+     }
+    ],
+    "display_index": 6,
+    "formatted": "Jinyue Chen, Lingyu Kong, Haoran Wei, and others, \"OneChart: Purify the Chart Structural Extraction via One Auxiliary Token\", *Proceedings of the 32nd ACM International Conference on Multimedia*, 2024."
+   },
+   {
+    "bibkey": "desai2021",
+    "source": "bibtex",
+    "authors": [
+     "Harsh Desai",
+     "Pratik Kayal",
+     "Mayank Singh"
+    ],
+    "year": "2021",
+    "title": "TabLeX: A Benchmark Dataset for Structure and Content Information Extraction from Scientific Tables",
+    "journal": "16th International Conference on Document Analysis and Recognition (ICDAR)",
+    "volume": null,
+    "issue": null,
+    "pages": "554–569",
+    "doi": "10.1007/978-3-030-86331-9_36",
+    "type": "conference",
+    "raw": "@inproceedings{desai2021, ...}",
+    "source_file": "tests/fixtures/mock_case/input/library.bib.txt",
+    "source_doc": "bibliography3",
+    "ref_quote": "@inproceedings{desai2021, ...}",
+    "ref_page": null,
+    "ref_block_id": "bibliography3-r7",
+    "index": 7,
+    "status": "ok",
+    "contexts": [
+     {
+      "page": null,
+      "block_id": "notes5-b10",
+      "section": "Benchmarks and evaluation",
+      "sentence": "- TabLeX provides structure and content annotations for scientific tables [@desai2021].",
+      "quote": "- TabLeX provides structure and content annotations for scientific tables [@desai2021]."
+     }
+    ],
+    "display_index": 7,
+    "formatted": "Harsh Desai, Pratik Kayal, and Mayank Singh, \"TabLeX: A Benchmark Dataset for Structure and Content Information Extraction from Scientific Tables\", *16th International Conference on Document Analysis and Recognition (ICDAR)*, pp. 554–569, 2021, doi: 10.1007/978-3-030-86331-9_36."
+   },
+   {
+    "bibkey": "ouyang2025",
+    "source": "bibtex",
+    "authors": [
+     "Linke Ouyang",
+     "Yuan Qu",
+     "Hongbin Zhou",
+     "others"
+    ],
+    "year": "2025",
+    "title": "OmniDocBench: Benchmarking Diverse PDF Document Parsing with Comprehensive Annotations",
+    "journal": "Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "doi": "",
+    "type": "conference",
+    "raw": "@inproceedings{ouyang2025, ...}",
+    "source_file": "tests/fixtures/mock_case/input/library.bib.txt",
+    "source_doc": "bibliography3",
+    "ref_quote": "@inproceedings{ouyang2025, ...}",
+    "ref_page": null,
+    "ref_block_id": "bibliography3-r8",
+    "index": 8,
+    "status": "ok",
+    "contexts": [
+     {
+      "page": null,
+      "block_id": "notes5-b11",
+      "section": "Benchmarks and evaluation",
+      "sentence": "- OmniDocBench benchmarks diverse PDF document parsing with comprehensive annotations [@ouyang2025].",
+      "quote": "- OmniDocBench benchmarks diverse PDF document parsing with comprehensive annotations [@ouyang2025]."
+     }
+    ],
+    "display_index": 8,
+    "formatted": "Linke Ouyang, Yuan Qu, Hongbin Zhou, and others, \"OmniDocBench: Benchmarking Diverse PDF Document Parsing with Comprehensive Annotations\", *Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition*, 2025."
+   },
+   {
+    "bibkey": "li2025-3",
+    "source": "bibtex",
+    "authors": [
+     "Zichao Li",
+     "Aizier Abulaiti",
+     "Yaojie Lu",
+     "others"
+    ],
+    "year": "2025",
+    "title": "READoc: A Unified Benchmark for Realistic Document Structured Extraction",
+    "journal": "Findings of the Association for Computational Linguistics: ACL 2025",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "doi": "",
+    "type": "conference",
+    "raw": "@inproceedings{li2025-3, ...}",
+    "source_file": "tests/fixtures/mock_case/input/library.bib.txt",
+    "source_doc": "bibliography3",
+    "ref_quote": "@inproceedings{li2025-3, ...}",
+    "ref_page": null,
+    "ref_block_id": "bibliography3-r9",
+    "index": 9,
+    "status": "ok",
+    "contexts": [
+     {
+      "page": null,
+      "block_id": "notes5-b12",
+      "section": "Benchmarks and evaluation",
+      "sentence": "- READoc is a unified benchmark for realistic document structured extraction [@li2025-3].",
+      "quote": "- READoc is a unified benchmark for realistic document structured extraction [@li2025-3]."
+     }
+    ],
+    "display_index": 9,
+    "formatted": "Zichao Li, Aizier Abulaiti, Yaojie Lu, and others, \"READoc: A Unified Benchmark for Realistic Document Structured Extraction\", *Findings of the Association for Computational Linguistics: ACL 2025*, 2025."
+   },
+   {
+    "bibkey": "yang2025",
+    "source": "bibtex",
+    "authors": [
+     "Cheng Yang",
+     "Chufan Shi",
+     "Yaxin Liu",
+     "others"
+    ],
+    "year": "2025",
+    "title": "ChartMimic: Evaluating LMM's Cross-Modal Reasoning Capability via Chart-to-Code Generation",
+    "journal": "International Conference on Learning Representations (ICLR)",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "doi": "",
+    "type": "conference",
+    "raw": "@inproceedings{yang2025, ...}",
+    "source_file": "tests/fixtures/mock_case/input/library.bib.txt",
+    "source_doc": "bibliography3",
+    "ref_quote": "@inproceedings{yang2025, ...}",
+    "ref_page": null,
+    "ref_block_id": "bibliography3-r10",
+    "index": 10,
+    "status": "ok",
+    "contexts": [
+     {
+      "page": null,
+      "block_id": "notes5-b13",
+      "section": "Benchmarks and evaluation",
+      "sentence": "- ChartMimic evaluates chart-to-code generation [@yang2025].",
+      "quote": "- ChartMimic evaluates chart-to-code generation [@yang2025]."
+     }
+    ],
+    "display_index": 10,
+    "formatted": "Cheng Yang, Chufan Shi, Yaxin Liu, and others, \"ChartMimic: Evaluating LMM's Cross-Modal Reasoning Capability via Chart-to-Code Generation\", *International Conference on Learning Representations (ICLR)*, 2025."
+   },
+   {
+    "bibkey": "ding2025",
+    "source": "bibtex",
+    "authors": [
+     "Yihao Ding",
+     "Siwen Luo",
+     "Yue Dai",
+     "others"
+    ],
+    "year": "2025",
+    "title": "A Survey on MLLM-based Visually Rich Document Understanding: Methods, Challenges, and Emerging Trends",
+    "journal": "arXiv preprint arXiv:2507.09861",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "doi": "",
+    "type": "journal",
+    "raw": "@article{ding2025, ...}",
+    "source_file": "tests/fixtures/mock_case/input/library.bib.txt",
+    "source_doc": "bibliography3",
+    "ref_quote": "@article{ding2025, ...}",
+    "ref_page": null,
+    "ref_block_id": "bibliography3-r11",
+    "index": 11,
+    "status": "ok",
+    "contexts": [
+     {
+      "page": null,
+      "block_id": "notes5-b15",
+      "section": "Surveys",
+      "sentence": "- Recent surveys map multimodal document understanding and document parsing techniques [@ding2025; @zhang2024].",
+      "quote": "- Recent surveys map multimodal document understanding and document parsing techniques [@ding2025; @zhang2024]."
+     }
+    ],
+    "display_index": 11,
+    "formatted": "Yihao Ding, Siwen Luo, Yue Dai, and others, \"A Survey on MLLM-based Visually Rich Document Understanding: Methods, Challenges, and Emerging Trends\", *arXiv preprint arXiv:2507.09861*, 2025."
+   },
+   {
+    "bibkey": "zhang2024",
+    "source": "bibtex",
+    "authors": [
+     "Qintong Zhang",
+     "Victor Shea-Jay Huang",
+     "Bin Wang",
+     "others"
+    ],
+    "year": "2024",
+    "title": "Document Parsing Unveiled: Techniques, Challenges, and Prospects for Structured Information Extraction",
+    "journal": "arXiv preprint arXiv:2410.21169",
+    "volume": null,
+    "issue": null,
+    "pages": null,
+    "doi": "",
+    "type": "journal",
+    "raw": "@article{zhang2024, ...}",
+    "source_file": "tests/fixtures/mock_case/input/library.bib.txt",
+    "source_doc": "bibliography3",
+    "ref_quote": "@article{zhang2024, ...}",
+    "ref_page": null,
+    "ref_block_id": "bibliography3-r12",
+    "index": 12,
+    "status": "ok",
+    "contexts": [
+     {
+      "page": null,
+      "block_id": "notes5-b15",
+      "section": "Surveys",
+      "sentence": "- Recent surveys map multimodal document understanding and document parsing techniques [@ding2025; @zhang2024].",
+      "quote": "- Recent surveys map multimodal document understanding and document parsing techniques [@ding2025; @zhang2024]."
+     }
+    ],
+    "display_index": 12,
+    "formatted": "Qintong Zhang, Victor Shea-Jay Huang, Bin Wang, and others, \"Document Parsing Unveiled: Techniques, Challenges, and Prospects for Structured Information Extraction\", *arXiv preprint arXiv:2410.21169*, 2024."
+   }
+  ],
+  "paper_metadata": {
+   "title": "PageCode: Compilable Reconstruction of Scientific Pages",
+   "authors": [
+    "Mock Author A",
+    "Mock Author B",
+    "Mock Author C"
+   ],
+   "year": 2026,
+   "venue": "Mock Venue (synthetic)",
+   "doi": "10.0000/mock.pagecode",
+   "keywords": [],
+   "abstract_chars": 1198,
+   "source": "case"
+  },
+  "input_stats": {
+   "documents": 5,
+   "blocks": 75,
+   "pdf_pages": 0,
+   "bibliography_entries": 12,
+   "source_facts": 17,
+   "groups": 4,
+   "language": "en",
+   "style": "ieee"
+  },
+  "background": "",
+  "comparison_matrix": [],
+  "timeline": [],
+  "evidence_report": {
+   "mode": "model_first_evidence_pack",
+   "library_entries": 12,
+   "source_facts": 17,
+   "groups": 4,
+   "evidence_items": 25,
+   "semantic_fields_pending": [
+    "introduction",
+    "related_work",
+    "background",
+    "research_gap",
+    "gap_derivation",
+    "contributions",
+    "related_work_groups",
+    "contribution_map",
+    "claim_ledger",
+    "comparison_matrix",
+    "timeline",
+    "citations",
+    "evidence",
+    "bibliography"
+   ],
+   "coverage": {
+    "library_entries": 12,
+    "entries_with_context": 12,
+    "entries_grouped": 12,
+    "entries_ungrouped": [],
+    "metadata_incomplete": [],
+    "groups": 4,
+    "key_works": [
+     "belouadi2025",
+     "chen2024",
+     "desai2021",
+     "ding2025",
+     "huang2022",
+     "jiang2025",
+     "li2025-3",
+     "ouyang2025",
+     "pozmanski2025",
+     "wang2024",
+     "yang2025",
+     "zhang2024"
+    ]
+   },
+   "rule": "脚本不生成正文；语义字段必须由模型写作，引用/证据可回查。"
+  },
+  "review_flags": [],
+  "status": "success",
+  "pending_fields": [],
+  "pending_details": [],
+  "uncertainty": [
+   "model-first v3：run_case.py 只抽取证据与字段要求，正文由 Harness 模型在 answers.json 中写作；未填写语义字段时 status=partial。",
+   "引用只来自输入文献库；未联网核验 DOI/文献存在性。",
+   "作者判断必须在 claim_ledger 中标注 status=author_judgment。"
+  ],
+  "sources": [
+   {
+    "path": "tests/fixtures/mock_case/input/abstract.md",
+    "kind": "abstract",
+    "bytes": 1336,
+    "sha256": "9a2870c9a68b67344cecbc8e3dfd1996f116b7ac1b70f5d9ce640dfef424497e"
+   },
+   {
+    "path": "tests/fixtures/mock_case/input/fact_sheet.md",
+    "kind": "notes",
+    "bytes": 2423,
+    "sha256": "171ff35a2ffeef587a27f6218bbf5281da42077788999fdc4e62024210ede3ec"
+   },
+   {
+    "path": "tests/fixtures/mock_case/input/library.bib.txt",
+    "kind": "bibliography",
+    "bytes": 3866,
+    "sha256": "8abc75b801d6eb027cb9009531f1deb13d02fa11e5ee4f49f6f4fab05bc48914"
+   },
+   {
+    "path": "tests/fixtures/mock_case/input/outline.md",
+    "kind": "outline",
+    "bytes": 1206,
+    "sha256": "edc161eff21e38b96d958e4a838f0d5b51d80501f8ec08cde92f5c85d6b0673e"
+   },
+   {
+    "path": "tests/fixtures/mock_case/input/related_work_notes.md",
+    "kind": "notes",
+    "bytes": 2553,
+    "sha256": "ed63eafa2f60d3ed9ce49d3a10ee77e24579397e259721f897d4fc52a52daef6"
+   },
+   {
+    "path": "tests/fixtures/mock_case/input/case.json",
+    "kind": "case",
+    "bytes": 2092,
+    "sha256": "d98192a0309b28617eeada3bc6f5ddb691793c09ae9befa89d62213a4f73f756"
+   },
+   {
+    "path": "tests/fixtures/mock_case/input/task.md",
+    "kind": "task",
+    "bytes": 908,
+    "sha256": "854f5b5bbe123706eb71a31afad95608c9dee593b0e21fa10e43e7f5b882e7d7"
+   }
+  ],
+  "change_log": [
+   {
+    "action": "evidence_pack",
+    "tool": "run_case.py",
+    "note": "model-first：仅抽取结构与证据；语义字段 pending，等待 answers.json"
+   },
+   {
+    "action": "apply_answers",
+    "keys": [
+     "introduction",
+     "related_work",
+     "research_gap",
+     "gap_derivation",
+     "contributions",
+     "related_work_groups",
+     "contribution_map",
+     "claim_ledger",
+     "citations",
+     "evidence",
+     "bibliography"
+    ],
+    "mode": "model_written",
+    "note": "合并模型 answers.json；pending=0；未生成任何正文"
+   },
+   {
+    "action": "apply_answers",
+    "keys": [],
+    "mode": "model_written",
+    "note": "合并模型 answers.json；pending=0；未生成任何正文"
+   }
+  ],
+  "output_files": {
+   "introduction": "/app/output/introduction.md",
+   "related_work": "/app/output/related_work.md",
+   "references": "/app/output/references.md",
+   "manuscript_section": "/app/output/manuscript_section.md",
+   "writing_report": "/app/output/writing_report.md"
+  }
+ }
+}

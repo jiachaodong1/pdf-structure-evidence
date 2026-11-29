@@ -1,0 +1,67 @@
+{
+ "name": "intro-related-work-model-first",
+ "version": "3.0.0",
+ "challenge": "writing-03-intro-related-work",
+ "mode": "model_first_v3",
+ "requires_model_writing": true,
+ "summary": "脚本只取证与校验；引言/相关工作/空白/贡献/账本由 Harness 模型在 answers.json 中真实写作。",
+ "semantic_fields": [
+  "introduction", "related_work", "background", "research_gap",
+  "gap_derivation", "contributions", "related_work_groups",
+  "contribution_map", "claim_ledger", "comparison_matrix", "timeline",
+  "citations", "evidence", "bibliography"
+ ],
+ "structural_fields": [
+  "paper_metadata", "abstract", "outline", "input_stats", "sources",
+  "language", "citation_style", "status", "uncertainty", "change_log",
+  "evidence_report", "review_flags", "writing_report"
+ ],
+ "triggers": [
+  "写引言", "写 Introduction", "整理相关工作", "Related Work",
+  "文献综述", "research gap", "研究空白", "贡献表述", "补引用",
+  "核对引用", "claim ledger", "引用与论断对应"
+ ],
+ "inputs": [
+  "case.json（case_id/task/output_contract）", "task.md",
+  "PDF", "Markdown/TXT/LaTeX/docx", "BibTeX/RIS/JSON 文献库",
+  "摘要/大纲/事实底稿/笔记"
+ ],
+ "outputs": [
+  "result.json", "introduction.md", "related_work.md", "references.md",
+  "manuscript_section.md", "writing_report.md", "validation.json"
+ ],
+ "dependencies": {
+  "python": ">=3.8",
+  "stdlib_only_for_text_and_bib": true,
+  "pdf_primary": "PyMuPDF (pymupdf/fitz)",
+  "pdf_fallback": "pdftotext -layout",
+  "ocr_optional": "Tesseract (--ocr auto)",
+  "network": false
+ },
+ "citation_styles": ["ieee", "apa", "gbt7714"],
+ "languages": ["en", "zh"],
+ "tests": {
+  "local": "tests/run_local_test.py",
+  "public_pdf": "tests/run_public_paper_test.py",
+  "package": "tests/check_package.py",
+  "last_run": "2026-11-29",
+  "mock_status": "apply/compose/validate ok=true, warnings=0",
+  "public_status": "apply/compose/validate ok=true, warnings=0 (1706.03762; 40 refs with titles)"
+ },
+ "known_limitations": [
+  "不联网，不能核验 DOI/文献存在性",
+  "PDF 参考文献元数据切分可能不完整",
+  "分组为候选，需模型重新判断",
+  "validate 只查形式与可追溯性，不判断学术质量",
+  "扫描件需 OCR；否则证据为空",
+  "引用样式为已实现子集"
+ ],
+ "packaging": {
+  "allowed_extensions": [".md", ".json", ".py", ".txt"],
+  "max_files": 50,
+  "max_file_bytes": 512000,
+  "max_total_bytes": 2097152,
+  "no_symlinks": true,
+  "no_pycache": true
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "case_id": "mock-intro-zh-v3",
+ "_note": "本地合成中文 mock；论文为虚构，数字为测试值，文献条目为公开元数据。",
+ "task": "为给定论文撰写中文引言与相关工作，引用只使用 library.bib.txt。",
+ "title": "PageCode：科学页面的可编译重建",
+ "authors": ["测试作者甲", "测试作者乙"],
+ "year": 2026,
+ "venue": "合成测试期刊",
+ "language": "zh",
+ "citation_style": "gbt7714",
+ "input_files": ["fact_sheet.md", "library.bib.txt"],
+ "output_contract": {
+  "introduction": "中文引言：背景、问题、空白、方法、贡献",
+  "related_work": "按路线分组的中文相关工作",
+  "research_gap": "由已引文献推出的研究空白",
+  "contributions": "贡献条目",
+  "claim_ledger": "论断账本",
+  "evidence": "证据"
+ }
+}

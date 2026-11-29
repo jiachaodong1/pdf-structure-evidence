@@ -1,0 +1,168 @@
+{
+ "_note": "示例，不是正式案例结果。模拟模型为合成中文 mock 写作的 answers.json，仅用于验证中文/Gbt7714 路径。",
+ "introduction": "科学论文的 PDF 长期以来是技术知识的主要载体，而机器读取这些知识依赖文档解析。版面感知预训练工作 LayoutLMv3 表明文本与图像信号可以联合建模，用于文档人工智能任务 [@huang2022]；olmOCR 进一步用视觉语言模型恢复页面内容，供下游使用 [@pozmanski2025]。这些工作显著降低了页面内容进入机器流程的成本，但其主要输出仍是线性化文本或类 Markdown 的中间表示。\n\n这种中间表示有三点具体限制。其一，合并表格与对齐公式在扁平文本中发生结构坍缩，行列关系与公式对齐难以恢复；其二，图表往往变成栅格图，既没有数据也没有渲染逻辑，下游无法重新绘制或核对；其三，扁平文本无法回编译并与原页比较，解析器的结构错误因此难以被自动发现。换言之，问题不只是感知精度，而是表示本身能否承载结构并接受验证。\n\n大型多模态模型使另一种目标变得可行：把整页表示为 contextual LaTeX 加可执行 Python，让每个可执行块携带原本隐藏在栅格图或伪代码区域中的数据与逻辑。随之而来的关键问题是验证：如果表示可编译，就可以回注到原文档环境，经编译、渲染并与原页视觉比较，从而把“解析得好不好”变成可重复的检查。现有基准却主要围绕扁平抽取或孤立元素组织，例如 TabLeX 为科学表格提供结构与内容标注 [@desai2021]，并未测试整页能否被重建并回编译。\n\n本文研究整页可编译重建。我们提出 PageCode，把整页重建为 contextual LaTeX 加可执行 Python；构建 PageCode-Bench，一个包含 1,200 个整页的合成基准，每页至少包含两类结构化元素；并采用 re-injection 编译协议，同时报告代码指标与视觉指标。三个 MLLM 基线的实验表明，高保真可执行重建仍然困难，伪代码上最高 VRF-S 为 56.0。本文的贡献包括：（1）可编译的整页表示；（2）带多类结构化元素的合成基准；（3）结合代码与视觉指标的再回注评测协议。适用范围限于该合成基准覆盖的整页类型，不覆盖任意学科体裁或非英文页面。",
+ "related_work": "**版面感知预训练与解析流水线。** 这一路线关注如何以较低工程成本把页面转换成机器可读的中间表示。LayoutLMv3 用统一的文本与图像掩码进行文档预训练，但其目标是版面感知的表示学习，而不是可编译的整页表示 [@huang2022]。olmOCR 用视觉语言模型恢复页面内容供下游使用，但其主要输出仍是线性化文本或类 Markdown 的替代物 [@pozmanski2025]。两者在只需可读文本的下游任务上有效；当表格合并、公式对齐或图表内部结构需要保留时，共同局限就出现了：输出无法承载符号结构，也无法回编译验证。PageCode 继承“页面可被机器读取”的目标，但把输出目标从扁平文本改为可编译代码，使结构可以被检查而不是被推断。\n\n**结构化抽取基准。** 第二条路线定义“什么算进展”。TabLeX 为科学表格提供结构与内容标注，是该路线的代表工作 [@desai2021]。这类基准与其标注目标匹配良好，但其评价对象是抽取结果或元素保真度，而不是整页能否被重建并回编译。PageCode-Bench 因此把再回注编译与整页视觉比较加入评价目标，并同时报告代码指标与视觉指标。\n\n**收束。** 两条路线的核心取舍是覆盖与可验证性：解析流水线以较低成本覆盖整页，却丢失结构；元素级标注能保证局部保真，却不覆盖整页耦合。与本文最接近的是版面感知解析流水线，因为同样以整页为输入；具体差异在于 PageCode 要求输出可编译、可回注，并在整页层面与原页比较。",
+ "research_gap": "已引工作留下一个具体空白：现有表示没有把完整科学页面与再回注验证闭环结合起来。版面感知预训练与解析流水线输出线性化文本或类 Markdown 表示，无法回编译 [@huang2022; @pozmanski2025]；结构化抽取基准评价元素或抽取结果，而不是整页重建 [@desai2021]。PageCode 把整页作为表示单位，并把“成功”定义为通过再回注编译与原页视觉比较。该主张限于 PageCode-Bench 覆盖的合成语料，不主张跨学科体裁或跨语言的普遍性。",
+ "gap_derivation": [
+  {
+   "id": "G1",
+   "gap": "扁平解析输出无法回编译并与原页比较。",
+   "gap_type": "shared_limitation",
+   "supporting_works": ["huang2022", "pozmanski2025"],
+   "common_limitation": "版面感知预训练与视觉语言解析的主要输出是线性化文本或类 Markdown 表示，缺少可回编译的符号结构。",
+   "how_addressed": ["C1", "C3"],
+   "evidence": [
+    {"block_id": "notes1-b4", "quote": "Markdown 是常见的机器可读中间表示，但存在三点限制：合并表格与对齐公式的结构坍缩；图表变成栅格图，缺少数据与渲染逻辑；扁平文本无法回编译并与原页比较。"}
+   ],
+   "status": "supported"
+  },
+  {
+   "id": "G2",
+   "gap": "现有基准不测试整页能否被重建并验证。",
+   "gap_type": "evaluation_blind_spot",
+   "supporting_works": ["desai2021"],
+   "common_limitation": "基准围绕表格或元素级标注组织，不包含整页再回注编译。",
+   "how_addressed": ["C2", "C3"],
+   "evidence": [
+    {"block_id": "notes1-b7", "quote": "PageCode-Bench 是包含 1,200 个整页的合成基准，每页至少包含两类结构化元素。"}
+   ],
+   "status": "supported"
+  }
+ ],
+ "contributions": [
+  {
+   "id": "C1",
+   "text": "提出可编译的整页表示：contextual LaTeX 加可执行 Python。",
+   "anchor": "notes1-b5",
+   "anchor_quote": "PageCode 把整页重建为 contextual LaTeX 加可执行 Python。",
+   "status": "verified"
+  },
+  {
+   "id": "C2",
+   "text": "构建包含 1,200 个整页的合成基准，每页至少两类结构化元素。",
+   "anchor": "notes1-b7",
+   "anchor_quote": "PageCode-Bench 是包含 1,200 个整页的合成基准，每页至少包含两类结构化元素。",
+   "status": "verified"
+  },
+  {
+   "id": "C3",
+   "text": "采用再回注编译协议，同时报告代码指标与视觉指标；范围限于合成基准覆盖的页面类型。",
+   "anchor": "notes1-b8",
+   "anchor_quote": "评测采用 re-injection 编译协议，包含代码指标与视觉指标。",
+   "status": "verified"
+  }
+ ],
+ "related_work_groups": [
+  {
+   "id": "RW1",
+   "group": "版面感知预训练与解析流水线",
+   "dimension": "输出表示与可验证性",
+   "members": ["huang2022", "pozmanski2025"],
+   "what_they_do": "LayoutLMv3 联合建模文本与图像用于文档预训练，olmOCR 用视觉语言模型恢复页面内容 [@huang2022; @pozmanski2025]。",
+   "conditions_or_limits": "适用于只需可读文本的下游任务；合并表格、公式对齐与图表内部结构会丢失，且输出无法回编译。",
+   "relation_to_this_work": "继承页面可被机器读取的目标；把输出从扁平文本改为可编译整页代码。"
+  },
+  {
+   "id": "RW2",
+   "group": "结构化抽取基准",
+   "dimension": "评价对象：元素抽取还是整页重建",
+   "members": ["desai2021"],
+   "what_they_do": "TabLeX 为科学表格提供结构与内容标注 [@desai2021]。",
+   "conditions_or_limits": "与其标注目标匹配；评价对象是抽取结果或元素保真度，不含整页再回注。",
+   "relation_to_this_work": "PageCode-Bench 把再回注编译与整页视觉比较加入评价目标。"
+  }
+ ],
+ "contribution_map": [
+  {
+   "id": "CM1",
+   "contribution_id": "C1",
+   "contribution": "可编译整页表示",
+   "method_or_result_anchor": "notes1-b5",
+   "anchor_quote": "PageCode 把整页重建为 contextual LaTeX 加可执行 Python。",
+   "figure_or_table": [],
+   "scope_caveat": "表示定义于合成基准覆盖的整页；不主张任意体裁或语言。"
+  },
+  {
+   "id": "CM2",
+   "contribution_id": "C2",
+   "contribution": "PageCode-Bench 合成基准",
+   "method_or_result_anchor": "notes1-b7",
+   "anchor_quote": "PageCode-Bench 是包含 1,200 个整页的合成基准，每页至少包含两类结构化元素。",
+   "figure_or_table": [],
+   "scope_caveat": "合成语料；1,200 页为材料报告值。"
+  },
+  {
+   "id": "CM3",
+   "contribution_id": "C3",
+   "contribution": "再回注评测协议",
+   "method_or_result_anchor": "notes1-b8",
+   "anchor_quote": "评测采用 re-injection 编译协议，包含代码指标与视觉指标。",
+   "figure_or_table": [],
+   "scope_caveat": "视觉指标依赖 MLLM-as-a-judge 协议。"
+  }
+ ],
+ "claim_ledger": [
+  {
+   "id": "CL1",
+   "claim": "Markdown 作为中间表示存在结构坍缩、图表不可渲染与无法回编译三项限制。",
+   "kind": "gap",
+   "citation_keys": [],
+   "evidence": [{"block_id": "notes1-b4", "quote": "Markdown 是常见的机器可读中间表示，但存在三点限制：合并表格与对齐公式的结构坍缩；图表变成栅格图，缺少数据与渲染逻辑；扁平文本无法回编译并与原页比较。"}],
+   "status": "supported",
+   "used_in": "introduction"
+  },
+  {
+   "id": "CL2",
+   "claim": "LayoutLMv3 的目标是版面感知预训练，而不是可编译的整页表示。",
+   "kind": "comparison",
+   "citation_keys": ["huang2022"],
+   "evidence": [],
+   "status": "supported",
+   "used_in": "related_work"
+  },
+  {
+   "id": "CL3",
+   "claim": "olmOCR 的主要输出仍是线性化文本或类 Markdown 替代物。",
+   "kind": "comparison",
+   "citation_keys": ["pozmanski2025"],
+   "evidence": [],
+   "status": "supported",
+   "used_in": "related_work"
+  },
+  {
+   "id": "CL4",
+   "claim": "PageCode 把整页重建为 contextual LaTeX 加可执行 Python。",
+   "kind": "method",
+   "citation_keys": [],
+   "evidence": [{"block_id": "notes1-b5", "quote": "PageCode 把整页重建为 contextual LaTeX 加可执行 Python。"}],
+   "status": "supported",
+   "used_in": "introduction"
+  },
+  {
+   "id": "CL5",
+   "claim": "PageCode-Bench 包含 1,200 个整页，每页至少两类结构化元素。",
+   "kind": "method",
+   "citation_keys": [],
+   "evidence": [{"block_id": "notes1-b7", "quote": "PageCode-Bench 是包含 1,200 个整页的合成基准，每页至少包含两类结构化元素。"}],
+   "status": "supported",
+   "used_in": "introduction"
+  },
+  {
+   "id": "CL6",
+   "claim": "三个 MLLM 基线仍难以高保真重建，伪代码最高 VRF-S 为 56.0。",
+   "kind": "result",
+   "citation_keys": [],
+   "evidence": [{"block_id": "notes1-b9", "quote": "三个 MLLM 基线仍难以产生高保真可执行重建；伪代码上最高 VRF-S 为 56.0。"}],
+   "status": "supported",
+   "used_in": "introduction"
+  }
+ ],
+ "citations": [],
+ "evidence": [
+  {"field": "introduction", "block_id": "notes1-b4", "quote": "Markdown 是常见的机器可读中间表示，但存在三点限制：合并表格与对齐公式的结构坍缩；图表变成栅格图，缺少数据与渲染逻辑；扁平文本无法回编译并与原页比较。", "supports": "CL1"},
+  {"field": "introduction", "block_id": "notes1-b5", "quote": "PageCode 把整页重建为 contextual LaTeX 加可执行 Python。", "supports": "CL4"},
+  {"field": "introduction", "block_id": "notes1-b7", "quote": "PageCode-Bench 是包含 1,200 个整页的合成基准，每页至少包含两类结构化元素。", "supports": "CL5"},
+  {"field": "introduction", "block_id": "notes1-b9", "quote": "三个 MLLM 基线仍难以产生高保真可执行重建；伪代码上最高 VRF-S 为 56.0。", "supports": "CL6"}
+ ],
+ "bibliography": []
+}

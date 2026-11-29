@@ -1,0 +1,257 @@
+{
+ "_note": "示例，不是正式案例结果。本文件是一份模拟 Harness 模型的 answers.json，用于验证 apply/compose/validate 流程；材料为合成 mock（PageCode 为虚构论文）。",
+ "introduction": "Scientific papers remain the main carrier of technical knowledge, yet their PDF form is optimized for human reading rather than machine use. For a multimodal large language model (MLLM) asked to read or rebuild a page, the bottleneck is not only perception but representation: running text is interleaved with structured academic elements (SAEs) such as tables, formulas, charts, and pseudocode, and the relations among them carry much of the page's meaning. Layout-aware pretraining such as LayoutLMv3 shows that text and image signals can be jointly modeled for document AI [@huang2022], while vision-language parsing systems such as olmOCR recover page content for downstream use [@pozmanski2025]. Both lines make document content more accessible, but their outputs are still consumed as linearized text or Markdown-like surrogates.\n\nThat output format has three representation limits. Merged tables and aligned equations collapse into ambiguous character streams; charts become raster crops without data or rendering logic; and a flat page cannot be recompiled and compared with its source, so a parser's structural errors are hard to detect automatically. Element-level code generators address part of the problem: UniMERNet outputs markup for mathematical expressions [@wang2024], LATTE refines LaTeX for tables and formulas [@jiang2025], TikZero synthesizes graphics programs [@belouadi2025], and OneChart extracts chart structure [@chen2024]. These systems demonstrate that code is a workable target for isolated regions, but they do not represent page context, cross-references, or the coupling between running text and multiple SAE types.\n\nMLLMs make a different target plausible now: a full page can be expressed as contextual LaTeX plus executable Python, with each executable block carrying the data or logic that a raster chart or pseudocode region would otherwise hide. The remaining difficulty is verification. If the generated representation is compilable, it can be re-injected into the original document environment, rendered, and compared with the source page; this turns a subjective judgment about parse quality into a reproducible check. Existing benchmarks, however, are organized around flat extraction or isolated elements: TabLeX annotates scientific tables [@desai2021], OmniDocBench evaluates diverse PDF parsing [@ouyang2025], READoc targets realistic structured extraction [@li2025-3], and ChartMimic tests chart-to-code generation [@yang2025]. None of them asks whether a complete page can be rebuilt and recompiled.\n\nWe therefore study full-page compilable reconstruction. We present PageCode, a paradigm that represents a page as contextual LaTeX plus executable Python; PageCode-Bench, a synthetic benchmark of 1,200 full pages in which each page couples running text with at least two SAE types; and a re-injection compilation protocol with code metrics (Exec. Rate, TEDS, PRS, Reading Order) and visual metrics (PageIoU, CDM, VRF, Pixel Sim.). Experiments with three MLLM baselines show that high-fidelity executable reconstruction remains difficult. On pseudocode, Baseline-A reaches 56.0 VRF-S, whereas Baseline-B reaches 13.2 and Baseline-C reaches 17.5. An exploratory multi-agent baseline improves over the strongest static baseline by roughly 2 to 6 points across dimensions, but some modules have counter-productive effects: removing visual feedback raises the formula score from 71.4 to 72.8, and removing multi-agent collaboration raises pseudocode from 60.9 to 61.7. These results support a representation-level and verification-level agenda rather than a claim that current agentic scaffolding solves the task.\n\nOur contributions are: (1) a compilable full-page representation that couples contextual LaTeX with executable Python; (2) PageCode-Bench, a synthetic 1,200-page benchmark with at least two SAE types per page; (3) a re-injection compilation protocol that combines code and visual metrics; and (4) an empirical characterization of three MLLM baselines and an exploratory multi-agent variant, including cases where added modules hurt. The scope is full pages drawn from the benchmark's synthetic corpus; we do not establish coverage for arbitrary scientific genres or non-English pages.",
+ "related_work": "**Flat Markdown and layout-aware parsing pipelines.** This route asks how to turn a page into a machine-readable surrogate at low engineering cost. LayoutLMv3 jointly models text and image with unified masking, but its target is layout-aware pretraining rather than a compilable page representation [@huang2022]. olmOCR uses vision-language models to recover page content for downstream use, yet its primary output remains linearized text or a Markdown-like surrogate [@pozmanski2025]. Both approaches are effective when the downstream task only needs readable text; their shared limitation appears when table merges, aligned equations, or chart internals must retain symbolic structure. PageCode inherits the goal of machine-readable pages but changes the output target from flat text to compilable code, so that structure can be checked rather than inferred.\n\n**Structured code generation for isolated elements.** A second route treats code as the output and focuses on one element type at a time. UniMERNet recognizes mathematical expressions and emits markup [@wang2024]; LATTE improves LaTeX recognition for tables and formulas through iterative refinement [@jiang2025]; TikZero synthesizes graphics programs from text-guided inputs [@belouadi2025]; OneChart extracts chart structure with an auxiliary token [@chen2024]. These methods show that code targets are viable and can be evaluated with element-level metrics. Their scope is the isolated region: page context, cross-references, and the joint layout of text and several SAE types are outside the output. PageCode differs by requiring a full page to be represented and recompiled as a unit, which makes element-level success necessary but not sufficient.\n\n**Benchmarks and evaluation.** A third route defines what counts as progress. TabLeX provides structure and content annotations for scientific tables [@desai2021], OmniDocBench benchmarks diverse PDF parsing with comprehensive annotations [@ouyang2025], READoc targets realistic document structured extraction [@li2025-3], and ChartMimic evaluates chart-to-code generation [@yang2025]. Each benchmark is well matched to its target, and together they cover tables, charts, and extraction tasks. The shared limitation is evaluative: they measure extraction or element fidelity, not whether a reconstructed page can be compiled back and compared with the source. PageCode-Bench therefore adds a re-injection step and reports both code and visual metrics.\n\n**Surveys.** Recent surveys map multimodal document understanding and document parsing techniques [@ding2025; @zhang2024]. They are useful for situating the routes above, but they do not supply a reconstruction protocol or a page-level verification target. We use them as orientation rather than as a baseline.\n\nAcross these routes, the central trade-off is coverage versus verifiability. Flat pipelines cover pages cheaply but lose structure; element-level generators preserve structure locally but not page context; benchmarks measure what their annotations can express. The closest prior setting to PageCode is element-level code generation, because it also emits executable or compilable artifacts. The concrete difference is that PageCode requires the artifact to represent a complete page, including the coupling between running text and multiple SAE types, and to survive re-injection compilation against the source page.",
+ "research_gap": "The cited work leaves a specific gap: no existing representation couples a complete scientific page with a re-injection verification loop. Flat parsing pipelines produce linearized surrogates that cannot be recompiled [@huang2022; @pozmanski2025]; element-level code generators produce compilable artifacts for isolated regions but not for page context [@wang2024; @jiang2025; @belouadi2025; @chen2024]; and existing benchmarks evaluate extraction or element fidelity rather than full-page reconstruction [@desai2021; @ouyang2025; @li2025-3; @yang2025]. PageCode addresses this gap by making the full page the unit of representation and by defining success as a successful re-injection compilation and visual comparison. This claim is limited to the synthetic PageCode-Bench corpus and does not establish generality across scientific genres or languages.",
+ "gap_derivation": [
+  {
+   "id": "G1",
+   "gap": "Flat parsing outputs cannot be recompiled and compared with the source page.",
+   "gap_type": "shared_limitation",
+   "supporting_works": ["huang2022", "pozmanski2025"],
+   "common_limitation": "Layout-aware pretraining and vision-language parsing both output linearized text or Markdown-like surrogates, which lose the symbolic structure needed for recompilation.",
+   "how_addressed": ["C1", "C3"],
+   "evidence": [
+    {"block_id": "notes5-b2", "quote": "LayoutLMv3 uses unified text and image masking for document AI, but its output target is layout-aware pretraining rather than a compilable full-page representation [@huang2022]."},
+    {"block_id": "notes2-b3", "quote": "Markdown is a common machine-actionable surrogate for PDF pages, but it has three representation limits: structural collapse for merged tables and aligned equations; chart opacity because charts become raster crops without data or rendering logic; and non-verifiability because flat text cannot be recompiled and compared with the source page."}
+   ],
+   "status": "supported"
+  },
+  {
+   "id": "G2",
+   "gap": "Element-level code generation does not preserve page context or the coupling among multiple SAE types.",
+   "gap_type": "uncovered_setting",
+   "supporting_works": ["wang2024", "jiang2025", "belouadi2025", "chen2024"],
+   "common_limitation": "These methods target isolated formulas, tables, graphics, or charts and evaluate them region by region.",
+   "how_addressed": ["C1", "C4"],
+   "evidence": [
+    {"block_id": "notes5-b5", "quote": "UniMERNet targets real-world mathematical expression recognition and outputs markup for formulas [@wang2024]."},
+    {"block_id": "notes5-b18", "quote": "PageCode-Bench differs from prior benchmarks by evaluating whether the reconstructed page can be compiled back and compared with the source page."}
+   ],
+   "status": "supported"
+  },
+  {
+   "id": "G3",
+   "gap": "Existing benchmarks do not test whether a full page can be recompiled and verified.",
+   "gap_type": "evaluation_blind_spot",
+   "supporting_works": ["desai2021", "ouyang2025", "li2025-3", "yang2025"],
+   "common_limitation": "Benchmarks are organized around table annotations, diverse parsing annotations, structured extraction, or chart-to-code generation, not page-level re-injection.",
+   "how_addressed": ["C2", "C3"],
+   "evidence": [
+    {"block_id": "notes2-b4", "quote": "Existing document parsing benchmarks are either Markdown-based or evaluate isolated elements, so they do not test whether a full page can be recompiled and verified."}
+   ],
+   "status": "supported"
+  }
+ ],
+ "contributions": [
+  {
+   "id": "C1",
+   "text": "PageCode represents a full scientific page as contextual LaTeX plus executable Python, making the page rather than an isolated element the unit of reconstruction.",
+   "anchor": "notes2-b5",
+   "anchor_quote": "PageCode reconstructs a full page as contextual LaTeX plus executable Python.",
+   "status": "verified"
+  },
+  {
+   "id": "C2",
+   "text": "PageCode-Bench is a synthetic benchmark of 1,200 full pages, each coupling running text with at least two SAE types.",
+   "anchor": "notes2-b7",
+   "anchor_quote": "PageCode-Bench is a synthetic benchmark of 1,200 full pages; each page couples running text with at least two SAE types.",
+   "status": "verified"
+  },
+  {
+   "id": "C3",
+   "text": "The re-injection compilation protocol evaluates reconstructed pages with code metrics and visual metrics against the source page.",
+   "anchor": "notes2-b8",
+   "anchor_quote": "Evaluation follows a re-injection compilation protocol with code metrics (Exec. Rate, TEDS, PRS, Reading Order) and visual metrics (PageIoU, CDM, VRF, Pixel Sim.).",
+   "status": "verified"
+  },
+  {
+   "id": "C4",
+   "text": "Experiments characterize three MLLM baselines and an exploratory multi-agent variant on PageCode-Bench, including dimension-specific regressions; the finding is scoped to this synthetic corpus.",
+   "anchor": "notes2-b9",
+   "anchor_quote": "The three MLLM baselines still struggle to produce high-fidelity executable reconstructions.",
+   "status": "verified"
+  }
+ ],
+ "related_work_groups": [
+  {
+   "id": "RW1",
+   "group": "Flat Markdown and layout-aware parsing pipelines",
+   "dimension": "output representation and verifiability",
+   "members": ["huang2022", "pozmanski2025"],
+   "what_they_do": "LayoutLMv3 jointly models text and image for document AI, while olmOCR uses vision-language models to recover page content for downstream use [@huang2022; @pozmanski2025].",
+   "conditions_or_limits": "Effective for readable-text downstream tasks; merged tables, aligned equations, and chart internals lose symbolic structure, and the flat output cannot be recompiled.",
+   "relation_to_this_work": "Inherits the goal of machine-readable pages; changes the output target from flat text to compilable full-page code."
+  },
+  {
+   "id": "RW2",
+   "group": "Structured code generation for isolated elements",
+   "dimension": "scope: isolated region versus full page",
+   "members": ["wang2024", "jiang2025", "belouadi2025", "chen2024"],
+   "what_they_do": "UniMERNet emits formula markup, LATTE refines LaTeX for tables and formulas, TikZero synthesizes graphics programs, and OneChart extracts chart structure [@wang2024; @jiang2025; @belouadi2025; @chen2024].",
+   "conditions_or_limits": "Strong on element-level fidelity; page context, cross-references, and the coupling among multiple SAE types are outside the output.",
+   "relation_to_this_work": "Shares the code-as-output idea; extends the unit from isolated region to full page with re-injection verification."
+  },
+  {
+   "id": "RW3",
+   "group": "Benchmarks and evaluation",
+   "dimension": "evaluation target: extraction or element fidelity versus page reconstruction",
+   "members": ["desai2021", "ouyang2025", "li2025-3", "yang2025"],
+   "what_they_do": "TabLeX annotates scientific tables, OmniDocBench evaluates diverse PDF parsing, READoc targets structured extraction, and ChartMimic evaluates chart-to-code generation [@desai2021; @ouyang2025; @li2025-3; @yang2025].",
+   "conditions_or_limits": "Well matched to their annotations; none tests whether a reconstructed page can be compiled back and compared with the source.",
+   "relation_to_this_work": "PageCode-Bench adds re-injection compilation and page-level visual comparison to the evaluation target."
+  },
+  {
+   "id": "RW4",
+   "group": "Surveys",
+   "dimension": "role in the field: orientation versus protocol",
+   "members": ["ding2025", "zhang2024"],
+   "what_they_do": "Recent surveys map multimodal document understanding and document parsing techniques [@ding2025; @zhang2024].",
+   "conditions_or_limits": "Useful for orientation; they do not provide a reconstruction protocol or a page-level verification target.",
+   "relation_to_this_work": "Used as orientation, not as a baseline."
+  }
+ ],
+ "contribution_map": [
+  {
+   "id": "CM1",
+   "contribution_id": "C1",
+   "contribution": "Compilable full-page representation",
+   "method_or_result_anchor": "notes2-b5",
+   "anchor_quote": "PageCode reconstructs a full page as contextual LaTeX plus executable Python.",
+   "figure_or_table": [],
+   "scope_caveat": "Representation is defined for full pages in the synthetic benchmark; not established for arbitrary genres or languages."
+  },
+  {
+   "id": "CM2",
+   "contribution_id": "C2",
+   "contribution": "PageCode-Bench",
+   "method_or_result_anchor": "notes2-b7",
+   "anchor_quote": "PageCode-Bench is a synthetic benchmark of 1,200 full pages; each page couples running text with at least two SAE types.",
+   "figure_or_table": [],
+   "scope_caveat": "Synthetic corpus; 1,200 pages is the material's reported size."
+  },
+  {
+   "id": "CM3",
+   "contribution_id": "C3",
+   "contribution": "Re-injection evaluation protocol",
+   "method_or_result_anchor": "notes2-b8",
+   "anchor_quote": "Evaluation follows a re-injection compilation protocol with code metrics (Exec. Rate, TEDS, PRS, Reading Order) and visual metrics (PageIoU, CDM, VRF, Pixel Sim.).",
+   "figure_or_table": [],
+   "scope_caveat": "Visual metrics depend on an MLLM-as-a-judge protocol."
+  },
+  {
+   "id": "CM4",
+   "contribution_id": "C4",
+   "contribution": "Baseline characterization",
+   "method_or_result_anchor": "notes2-b9",
+   "anchor_quote": "The three MLLM baselines still struggle to produce high-fidelity executable reconstructions.",
+   "figure_or_table": [],
+   "scope_caveat": "Results are from the synthetic benchmark and three baselines; the multi-agent variant is exploratory."
+  }
+ ],
+ "claim_ledger": [
+  {
+   "id": "CL1",
+   "claim": "Scientific pages couple running text with structured academic elements, so representation matters for machine use.",
+   "kind": "background",
+   "citation_keys": [],
+   "evidence": [{"block_id": "notes2-b3", "quote": "Markdown is a common machine-actionable surrogate for PDF pages, but it has three representation limits: structural collapse for merged tables and aligned equations; chart opacity because charts become raster crops without data or rendering logic; and non-verifiability because flat text cannot be recompiled and compared with the source page."}],
+   "status": "supported",
+   "used_in": "introduction"
+  },
+  {
+   "id": "CL2",
+   "claim": "LayoutLMv3 targets layout-aware pretraining rather than a compilable page representation.",
+   "kind": "comparison",
+   "citation_keys": ["huang2022"],
+   "evidence": [{"block_id": "notes5-b2", "quote": "LayoutLMv3 uses unified text and image masking for document AI, but its output target is layout-aware pretraining rather than a compilable full-page representation [@huang2022]."}],
+   "status": "supported",
+   "used_in": "related_work"
+  },
+  {
+   "id": "CL3",
+   "claim": "olmOCR's primary output remains linearized text or a Markdown-like surrogate.",
+   "kind": "comparison",
+   "citation_keys": ["pozmanski2025"],
+   "evidence": [{"block_id": "notes5-b3", "quote": "olmOCR recovers page content for downstream use with vision-language models, yet its primary output remains linearized text or a Markdown-like surrogate [@pozmanski2025]."}],
+   "status": "supported",
+   "used_in": "related_work"
+  },
+  {
+   "id": "CL4",
+   "claim": "Element-level code generators do not preserve page context or the coupling among multiple SAE types.",
+   "kind": "gap",
+   "citation_keys": ["wang2024", "jiang2025", "belouadi2025", "chen2024"],
+   "evidence": [{"block_id": "notes5-b5", "quote": "UniMERNet targets real-world mathematical expression recognition and outputs markup for formulas [@wang2024]."}],
+   "status": "supported",
+   "used_in": "related_work"
+  },
+  {
+   "id": "CL5",
+   "claim": "Existing benchmarks do not test whether a full page can be recompiled and verified.",
+   "kind": "gap",
+   "citation_keys": ["desai2021", "ouyang2025", "li2025-3", "yang2025"],
+   "evidence": [{"block_id": "notes2-b4", "quote": "Existing document parsing benchmarks are either Markdown-based or evaluate isolated elements, so they do not test whether a full page can be recompiled and verified."}],
+   "status": "supported",
+   "used_in": "research_gap"
+  },
+  {
+   "id": "CL6",
+   "claim": "PageCode reconstructs a full page as contextual LaTeX plus executable Python.",
+   "kind": "method",
+   "citation_keys": [],
+   "evidence": [{"block_id": "notes2-b5", "quote": "PageCode reconstructs a full page as contextual LaTeX plus executable Python."}],
+   "status": "supported",
+   "used_in": "introduction"
+  },
+  {
+   "id": "CL7",
+   "claim": "PageCode-Bench contains 1,200 synthetic full pages with at least two SAE types per page.",
+   "kind": "method",
+   "citation_keys": [],
+   "evidence": [{"block_id": "notes2-b7", "quote": "PageCode-Bench is a synthetic benchmark of 1,200 full pages; each page couples running text with at least two SAE types."}],
+   "status": "supported",
+   "used_in": "introduction"
+  },
+  {
+   "id": "CL8",
+   "claim": "On pseudocode, Baseline-A reaches 56.0 VRF-S while Baseline-B and Baseline-C score 13.2 and 17.5.",
+   "kind": "result",
+   "citation_keys": [],
+   "evidence": [{"block_id": "notes2-b10", "quote": "On pseudocode, Baseline-A reaches 56.0 VRF-S, while Baseline-B reaches 13.2 and Baseline-C reaches 17.5."}],
+   "status": "supported",
+   "used_in": "introduction"
+  },
+  {
+   "id": "CL9",
+   "claim": "Removing visual feedback raises the formula score from 71.4 to 72.8, and removing multi-agent collaboration raises pseudocode from 60.9 to 61.7.",
+   "kind": "result",
+   "citation_keys": [],
+   "evidence": [{"block_id": "notes2-b12", "quote": "Removing visual feedback raises the formula score from 71.4 to 72.8; removing multi-agent collaboration raises pseudocode from 60.9 to 61.7."}],
+   "status": "supported",
+   "used_in": "introduction"
+  },
+  {
+   "id": "CL10",
+   "claim": "The scope is full pages in the synthetic benchmark; we do not establish coverage for arbitrary scientific genres or non-English pages.",
+   "kind": "comparison",
+   "citation_keys": [],
+   "evidence": [{"block_id": "notes2-b14", "quote": "The benchmark covers full pages and SAE types represented in its synthetic source corpus; it does not establish coverage for arbitrary scientific genres or non-English pages."}],
+   "status": "supported",
+   "used_in": "introduction"
+  }
+ ],
+ "citations": [],
+ "evidence": [
+  {"field": "introduction", "block_id": "notes2-b3", "quote": "Markdown is a common machine-actionable surrogate for PDF pages, but it has three representation limits: structural collapse for merged tables and aligned equations; chart opacity because charts become raster crops without data or rendering logic; and non-verifiability because flat text cannot be recompiled and compared with the source page.", "supports": "CL1"},
+  {"field": "related_work", "block_id": "notes5-b2", "quote": "LayoutLMv3 uses unified text and image masking for document AI, but its output target is layout-aware pretraining rather than a compilable full-page representation [@huang2022].", "supports": "CL2"},
+  {"field": "related_work", "block_id": "notes5-b3", "quote": "olmOCR recovers page content for downstream use with vision-language models, yet its primary output remains linearized text or a Markdown-like surrogate [@pozmanski2025].", "supports": "CL3"},
+  {"field": "research_gap", "block_id": "notes2-b4", "quote": "Existing document parsing benchmarks are either Markdown-based or evaluate isolated elements, so they do not test whether a full page can be recompiled and verified.", "supports": "CL5"},
+  {"field": "introduction", "block_id": "notes2-b5", "quote": "PageCode reconstructs a full page as contextual LaTeX plus executable Python.", "supports": "CL6"},
+  {"field": "introduction", "block_id": "notes2-b7", "quote": "PageCode-Bench is a synthetic benchmark of 1,200 full pages; each page couples running text with at least two SAE types.", "supports": "CL7"},
+  {"field": "introduction", "block_id": "notes2-b10", "quote": "On pseudocode, Baseline-A reaches 56.0 VRF-S, while Baseline-B reaches 13.2 and Baseline-C reaches 17.5.", "supports": "CL8"},
+  {"field": "introduction", "block_id": "notes2-b12", "quote": "Removing visual feedback raises the formula score from 71.4 to 72.8; removing multi-agent collaboration raises pseudocode from 60.9 to 61.7.", "supports": "CL9"},
+  {"field": "introduction", "block_id": "notes2-b14", "quote": "The benchmark covers full pages and SAE types represented in its synthetic source corpus; it does not establish coverage for arbitrary scientific genres or non-English pages.", "supports": "CL10"}
+ ],
+ "bibliography": []
+}

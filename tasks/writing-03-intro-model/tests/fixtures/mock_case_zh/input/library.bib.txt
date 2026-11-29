@@ -1,0 +1,21 @@
+% 公开文献元数据，仅用于合成 mock 测试。
+@inproceedings{huang2022,
+  author = {Yupan Huang and Tengchao Lv and Lei Cui and Yutong Lu and Furu Wei},
+  title = {LayoutLMv3: Pre-training for Document AI with Unified Text and Image Masking},
+  booktitle = {Proceedings of the 30th ACM International Conference on Multimedia},
+  year = {2022},
+  pages = {4083--4091}
+}
+@article{pozmanski2025,
+  author = {Jake Poznanski and Jon Borchardt and Jason Dunkelberger and others},
+  title = {olmOCR: Unlocking Trillions of Tokens in PDFs with Vision Language Models},
+  journal = {arXiv preprint arXiv:2502.18443},
+  year = {2025}
+}
+@inproceedings{desai2021,
+  author = {Harsh Desai and Pratik Kayal and Mayank Singh},
+  title = {TabLeX: A Benchmark Dataset for Structure and Content Information Extraction from Scientific Tables},
+  booktitle = {16th International Conference on Document Analysis and Recognition (ICDAR)},
+  year = {2021},
+  pages = {554--569}
+}

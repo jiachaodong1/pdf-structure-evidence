@@ -15,14 +15,15 @@ skill-08/
 │   └── query.py                # 按页 / 章节 / 关键词 / block 检索
 ├── references/
 │   ├── output-schema.md        # parse.json / result.json 字段说明
-│   └── limitations.md          # 失败模式与边界
+│   ├── limitations.md          # 失败模式与边界
+│   ├── local-test-run.md       # 本地真实运行日志（示例输入）
+│   └── coverage-summary.json   # 本地运行覆盖摘要
 ├── examples/
 │   ├── example-case.json       # 最小输入示例（示例数据）
 │   └── example-output.json     # 最小输出示例（示例数据）
 ├── src/
 │   └── reproduce.py            # 复现入口（调用 run_case.py）
-├── characterization.json       # 已知失败模式
-└── execution/                  # 真实本地测试日志与结果（提交时附带）
+└── characterization.json       # 已知失败模式
 ```
 
 ## 依赖
@@ -83,7 +84,7 @@ python3 scripts/query.py --parse ./parses/paper.parse.json --summary
 
 A、B、D 为本地私有测试材料，不在仓库中分发；这里只记录匿名化的运行指标。C 为公开 arXiv 论文。
 
-完整测试日志见 `execution/run.log`，结果样例见 `execution/results/`。
+完整测试日志见 `references/local-test-run.md`，运行覆盖摘要见 `references/coverage-summary.json`。
 
 ## 已知限制
 

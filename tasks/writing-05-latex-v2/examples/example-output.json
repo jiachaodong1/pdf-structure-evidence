@@ -1,0 +1,95 @@
+{
+  "_note": "示例输出，不是正式案例结果。对应 examples/example-case.json 的合成材料；本机未执行编译，状态为 partial。",
+  "case_id": "example-latex-001",
+  "latex_source": "\\documentclass{article}\n\\usepackage{amsmath}\n\\title{Example}\n\\author{A. Example}\n\\begin{document}\n\\maketitle\nText x_i is outside math mode.\n\\begin{table}[htbp]\n\\centering\n\\caption{Demo}\\label{tab:demo}\n\\begin{tabular}{lcc}\nA & 1 & 2 & 3 \\\\\n\\end{tabular}\n\\end{table}\n\\end{document}\n",
+  "compile_errors": [
+    {
+      "id": "err-001",
+      "severity": "error",
+      "category": "math_mode",
+      "file": "main.tex",
+      "line": 7,
+      "package": null,
+      "message": "Missing $ inserted.",
+      "root_cause": "数学符号/上下标出现在文本模式（未用 $...$ 包裹）",
+      "fix": "给数学内容加 $...$ 或 \\(...\\)；正文中的 _ ^ & # 需转义（\\_ \\& \\#）。",
+      "is_cascade": false,
+      "cascade_of": null,
+      "source": "compile"
+    },
+    {
+      "id": "err-002",
+      "severity": "error",
+      "category": "table_alignment",
+      "file": "main.tex",
+      "line": 12,
+      "package": null,
+      "message": "Extra alignment tab has been changed to \\cr.",
+      "root_cause": "表格列数与 & 数量不一致，或 & 出现在表格外",
+      "fix": "按列格式增删 &；跨列用 \\multicolumn{n}{对齐}{内容}；文本中的 & 写成 \\&。",
+      "is_cascade": false,
+      "cascade_of": null,
+      "source": "compile"
+    }
+  ],
+  "preview": {
+    "available": false,
+    "reason": "本机未检测到 TeX 引擎，未生成 PDF 预览；示例中未伪造预览文件"
+  },
+  "fix_rationale": "示例答案：第 7 行把 x_i 改为 $x_i$；第 12 行删除多余的 &，使 3 列格式与 3 个单元格一致。未解决问题：本机无 TeX 引擎，未重新编译；预览不可用。",
+  "evidence": [
+    {
+      "field": "compile_errors",
+      "path": "main.tex",
+      "file": "main.tex",
+      "line": 7,
+      "block_id": "main.tex:7",
+      "quote": "Text x_i is outside math mode."
+    },
+    {
+      "field": "compile_errors",
+      "path": "main.tex",
+      "file": "main.tex",
+      "line": 12,
+      "block_id": "main.tex:12",
+      "quote": "A & 1 & 2 & 3 \\\\"
+    }
+  ],
+  "sources": [
+    {
+      "path": "/input/case.json",
+      "role": "case",
+      "sha256": "示例省略"
+    }
+  ],
+  "uncertainty": [
+    {
+      "note": "本机未检测到 TeX 引擎，未执行编译、未生成 PDF；compile_errors 来自输入日志，不是本次复现。"
+    },
+    {
+      "note": "修复后需用 latexmk/pdflatex 重新编译并确认 PDF 生成。"
+    }
+  ],
+  "compile": {
+    "available": false,
+    "executed": false,
+    "engine": null,
+    "reason": "未检测到 latexmk / pdflatex / xelatex / lualatex / tectonic；已完成静态分析，未生成 PDF，也未伪造编译日志",
+    "log_source": "input",
+    "provided_success": false,
+    "preview_verified": false
+  },
+  "verification": {
+    "engine_available": false,
+    "compile_executed": false,
+    "compile_success": null,
+    "pdf_produced": false,
+    "provided_log_used": true,
+    "static_errors": 2,
+    "static_warnings": 0,
+    "evidence_count": 2
+  },
+  "status": "partial",
+  "pending_fields": [],
+  "change_log": []
+}

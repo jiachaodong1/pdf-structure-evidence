@@ -1,0 +1,123 @@
+{
+  "skill": "latex-writing-compile",
+  "version": "2.0.0",
+  "deviations_from_paper": [],
+  "notes": "本题是 Skill 任务，不存在复现论文数值的偏差指标；characterization 记录编译/静态分析/入口容错的已知失败模式与边界。v2 重点记录 Harbor 运行时崩溃修复、无 TeX 引擎降级与 PDF/MD/TXT 材料兜底。",
+  "crash_safety": {
+    "entry": "scripts/run_case.py",
+    "guarantee": "模块 import 容错 + argparse 容错 + 顶层捕获所有异常；任何输入都写出 result.json（失败时降级 ./output、/tmp）并返回 0",
+    "alternate_entry": "src/reproduce.py（转交 run_case.py，始终返回 0）",
+    "stderr_policy": "不向 stderr 打 traceback；异常写入 /app/work/error_trace.txt",
+    "argparse": "零参数使用 /input、/app/output、/app/work；未知参数忽略，非法值回收显式路径，argparse usage 不输出到 stderr",
+    "failure_status": "真实失败写 status=failed；部分完成写 partial；原因写 uncertainty"
+  },
+  "failure_modes": [
+    {
+      "mode": "Harbor 评测器按惯例调用入口（无参数 / src/reproduce.py）",
+      "impact": "v1 因 argparse 必填参数或缺少复现入口抛 SystemExit/RuntimeError",
+      "detection": "零参数运行入口",
+      "handling": "所有参数有默认值；零参数可运行；提供 src/reproduce.py 等价入口；两者始终返回 0"
+    },
+    {
+      "mode": "模块导入失败（latex_analyzer/contract 缺失或损坏）",
+      "impact": "入口 import 阶段直接崩溃",
+      "detection": "_IMPORT_ERRORS 非空",
+      "handling": "_safe_import 降级；contract 不可用时用 manual_result 输出最小合法结果；latex_analyzer 不可用时保留源码与 failed/partial 状态"
+    },
+    {
+      "mode": "本机无 TeX 引擎",
+      "impact": "无法生成真实 PDF 与编译日志",
+      "detection": "compile.available=false、executed=false，engines 全为 false",
+      "handling": "status=partial；保留可编辑 .tex、静态分析、修复计划与真实说明；不伪造日志/PDF"
+    },
+    {
+      "mode": "只有 PDF/MD/TXT 没有 .tex 工程",
+      "impact": "无法直接分析/编译 LaTeX 源码",
+      "detection": "工程无 tex_files/main_text，但材料中有文本类文件",
+      "handling": "抽取文本（PDF 依次 pdftotext→PyMuPDF→pypdf），确定性转义/分段/标题映射生成 main.tex 初稿；status=partial 并声明不是正式稿件"
+    },
+    {
+      "mode": "PDF 无文本层/损坏/加密",
+      "impact": "无法抽取材料文本",
+      "detection": "各抽取方法返回空或抛错",
+      "handling": "记录原因到 uncertainty；有其它材料则继续；无可用文本时 status=failed；不崩溃"
+    },
+    {
+      "mode": "没有任何材料",
+      "impact": "无法生成任何 LaTeX 产物",
+      "detection": "SOURCE_EXTS 扫描结果为空且无内联 latex_source",
+      "handling": "status=failed；result.json 仍写出；uncertainty 说明；返回 0"
+    },
+    {
+      "mode": "缺宏包/字体/文档类",
+      "impact": "真实编译在导言区失败，PDF 不生成",
+      "detection": "missing_package / missing_class / font 错误",
+      "handling": "定位文件/包名，给出 tlmgr/放置 .sty 的修复；不通过删功能代码绕过"
+    },
+    {
+      "mode": "宏包内部错误",
+      "impact": "日志行号指向 .sty（如 hyperref.sty:4018），不在用户源码",
+      "detection": "file 以 .sty 结尾且 line 很大",
+      "handling": "向前查找 <pkg>.sty 归属；根因结合源码条件分支判断，标注为宏包级定位"
+    },
+    {
+      "mode": "verbatim/\\verb 示例命令",
+      "impact": "裸正则会误报重复 document、未定义环境、label/ref 计数偏多",
+      "detection": "遮蔽后 begin/label/ref/env 计数与裸计数差异",
+      "handling": "解析前遮蔽 verbatim/lstlisting/minted/comment 与 \\verb；自测覆盖"
+    },
+    {
+      "mode": "条件编译分支",
+      "impact": "同一宏包不同选项被误报 Option clash",
+      "detection": "package.conditional=true",
+      "handling": "跳过 \\if...\\else...\\fi 内的重复/冲突检查"
+    },
+    {
+      "mode": "只有 .bbl 没有 .bib（arXiv 常见）",
+      "impact": "误报 missing citation / missing bib",
+      "detection": "存在 .bbl 的 \\bibitem，或 \\bibliography 目标缺失",
+      "handling": ".bbl 计入文献来源；缺 .bib 降级为 warning，并说明无法更新文献"
+    },
+    {
+      "mode": "复杂表格（合并单元格/多行表头/跨页）",
+      "impact": "列数统计可能偏差",
+      "detection": "row_mismatches 或 \\multicolumn 较多",
+      "handling": "只做列数/三线表/缩放检查；建议人工复核，不重排内容"
+    },
+    {
+      "mode": "自定义模板类/环境",
+      "impact": "静态无法理解模板语义，必填项可能漏检",
+      "detection": "documentclass 非核心类，或 unknown_environment",
+      "handling": "收集 \\newenvironment/\\newtheorem 定义；未知项只给 warning，以编译为准"
+    },
+    {
+      "mode": "编译成功但内容错误",
+      "impact": "公式/数值/引用语境可能不符原文",
+      "detection": "compile.success=true 但无内容级对照",
+      "handling": "uncertainty 写明“可编译≠内容正确”，要求人工核对"
+    },
+    {
+      "mode": "输入自带编译日志",
+      "impact": "可能把输入日志误当成本 Skill 复现",
+      "detection": "compile.log_source=input；首行 provenance=input",
+      "handling": "只用于诊断；provided_success 单独标注；不据此声称本地编译成功"
+    },
+    {
+      "mode": "输出目录不可写/路径是文件",
+      "impact": "result.json 写不出去",
+      "detection": "ensure_dir/写入抛错",
+      "handling": "依次降级 ./output、/tmp/app-output、/tmp；仍返回 0"
+    },
+    {
+      "mode": "超时/超长工程",
+      "impact": "900 秒预算内无法完成全部分析或编译",
+      "detection": "compile.timeout=true 或运行时间接近上限",
+      "handling": "保留已写盘草稿与日志；限制范围；在 uncertainty 说明仅完成部分"
+    }
+  ],
+  "test_coverage": {
+    "selftest": "scripts/selftest.py 68 项（不联网、不编译）",
+    "integration": "references/local-test-run.md：Harbor bwrap 布局、无引擎、空输入、损坏 tex、只有 MD/PDF、模块损坏、未知参数、补丁闭环",
+    "real_tex_engine": "本地环境无 TeX 引擎；编译成功/失败链路用假 pdflatex 脚本验证代码路径，未声称真实 TeX 编译"
+  }
+}

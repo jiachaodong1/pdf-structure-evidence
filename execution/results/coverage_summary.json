@@ -1,0 +1,18 @@
+{
+  "note": "本地真实运行摘要（示例输入为 arXiv 公开论文，不是平台正式案例，不含正式答案）",
+  "run_at": "2026-11-29T13:55:00+08:00",
+  "python": "3.14.6",
+  "pymupdf": "1.28.5",
+  "input_pages": 16,
+  "documents": 1,
+  "coverage": {
+    "pages_with_text": 16,
+    "tables": 5,
+    "figures": 7,
+    "formulas": 0,
+    "sections": 23,
+    "references": 23,
+    "low_text_pages": []
+  },
+  "validation": "ok"
+}

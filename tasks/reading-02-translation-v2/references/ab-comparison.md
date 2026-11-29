@@ -2,7 +2,7 @@
 
 > 说明：本文的解析/切分/术语数字来自 v1 本地实测（2026-11-29，同一台机器）。
 > v2 未重复跑这套裸基线对照；v2 的 `pdf_structure.py` / `segments.py` 解析核心与 v1 相同，
-> 新增的是入口容错、文本材料支持与 baseline（见 `references/local-test-run.md`）。
+> 新增的是入口容错、文本材料支持与 baseline（运行记录随提交存档，不放入 Skill 包以满足 20 文件入口限制）。
 > 因此下表的“本 Skill”列对 v2 仍成立，但不应被解读为 v2 重新测得的数字。
 
 测试材料：公开论文 arXiv:2608.17550（"Code as Representation: A Compilable

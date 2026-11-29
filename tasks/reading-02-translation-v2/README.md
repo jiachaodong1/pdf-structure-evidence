@@ -44,7 +44,6 @@ skill/
 │   ├── output-schema.md        # result.json / parse.json 字段说明
 │   ├── translation-rules.md    # 翻译规则与未译标注约定
 │   ├── limitations.md          # 失败模式与边界
-│   ├── local-test-run.md       # v2 本地真实运行记录
 │   └── ab-comparison.md        # 本地 A/B 对照（v1 实测，v2 沿用解析核心）
 └── examples/
     ├── example-case.json       # 最小输入示例
@@ -107,5 +106,5 @@ python3 src/reproduce.py --input /input --output /app/output --work /app/work
 - 文本材料没有版面结构：表格/公式按文本行处理，图与表格对象不单独抽取
 - 术语候选含噪声（作者名/高频词/高频词组），需要 Agent 确认与删除
 - 术语复数/词形变化可能触发“使用不足”提醒，需要人工判断
-- 详细的失败模式见 `references/limitations.md`，真实运行记录见 `references/local-test-run.md`
+- 详细的失败模式见 `references/limitations.md`
 - 空值约定：未译段 `translation` 写空字符串而非 `null`；`title`/`language_direction` 缺失时推断或写“未报告”，避免下游解析器对 `null` 调 `.strip()`。

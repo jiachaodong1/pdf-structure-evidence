@@ -376,6 +376,5 @@ python3 "$SKILL_DIR/scripts/run_case.py" --input /input --output /app/output --w
 - `references/output-schema.md`：结果字段说明
 - `references/translation-rules.md`：翻译规则与未译标注约定
 - `references/limitations.md`：失败模式与边界
-- `references/local-test-run.md`：v2 本地真实运行记录
 - `references/ab-comparison.md`：公开论文上的本地 A/B 对照（v1 实测，v2 沿用解析核心）
 - `examples/example-case.json`、`examples/example-output.json`、`examples/example-paper.txt`：最小示例

@@ -1,0 +1,50 @@
+{
+  "skill": "paper-translation-evidence",
+  "version": "1.0.0",
+  "deviations_from_paper": [],
+  "notes": "本题是 Skill 任务，不存在“复现论文数值”的偏差指标；characterization 记录翻译流水线各层的已知失败模式与边界（详见 references/limitations.md）。",
+  "failure_modes": [
+    {
+      "mode": "扫描页且环境无 Tesseract",
+      "impact": "该页无法翻译，对应段标 未译",
+      "detection": "coverage.low_text_pages 包含该页",
+      "handling": "translation=null + flags=[未译] + uncertainty 说明，不猜测文字"
+    },
+    {
+      "mode": "表格内容块残留（表格被判为普通段落）",
+      "impact": "短块/表格残留文本可能进入翻译单元",
+      "detection": "segments 中出现 flags=[短块] 或 type=para 的表格文本",
+      "handling": "短块按上下文处理，无法判断则保留原文；表格整体仍以 table 单元翻译"
+    },
+    {
+      "mode": "跨页/跨栏段落接续误判",
+      "impact": "continues_from 标记可能漏标或误标",
+      "detection": "接续启发式（前段无句末标点+后段小写开头）",
+      "handling": "标记只作上下文提示，证据仍按段保留；verify 报告接续段前段未译的情况"
+    },
+    {
+      "mode": "术语候选噪声（作者名/高频词误抽）",
+      "impact": "术语表混入非术语",
+      "detection": "confidence=low 的候选比例高",
+      "handling": "所有候选需 Agent 确认/删改；check 只验证锁定译名的使用一致性"
+    },
+    {
+      "mode": "数字/引用被合法改写导致核验假阳性",
+      "impact": "verify 报告候选问题增多",
+      "detection": "missing_numbers / missing_citation_* 条目",
+      "handling": "人工逐条判断：真问题改译文；假阳性在 notes 说明"
+    },
+    {
+      "mode": "预算不足（64 请求/900 秒）无法全译",
+      "impact": "部分段落未译",
+      "detection": "coverage < 1，untranslated_segments 非空",
+      "handling": "每批落盘；未译段标 未译 + 原因；status=partial 优于空结果"
+    },
+    {
+      "mode": "公式/表格为图片且无 OCR",
+      "impact": "该类内容无法翻译",
+      "detection": "解析器低文本页/无表格对象",
+      "handling": "保留位置说明（page/bbox），标 未译，不臆测内容"
+    }
+  ]
+}

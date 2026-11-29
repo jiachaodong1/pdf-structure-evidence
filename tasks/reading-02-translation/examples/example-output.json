@@ -1,0 +1,74 @@
+{
+  "case_id": "example-tr-001",
+  "title": "示例论文标题",
+  "language_direction": "en→zh",
+  "translated_segments": [
+    {
+      "segment_id": "s1",
+      "type": "para",
+      "page": 1,
+      "block_id": "p1-b0",
+      "bbox": [68.1, 86.9, 202.1, 89.9],
+      "source": "This paper introduces a benchmark for document parsing.",
+      "translation": "本文介绍了一个用于文档解析的基准测试。",
+      "notes": "benchmark 按术语表译为「基准测试」。",
+      "flags": []
+    },
+    {
+      "segment_id": "s2",
+      "type": "table",
+      "page": 3,
+      "artifact_id": "p3-t1",
+      "source": "| Benchmarks | Page | Table |\n| --- | --- | --- |\n| A | 1 | 2 |",
+      "translation": "| 基准测试 | 页数 | 表格 |\n| --- | --- | --- |\n| A | 1 | 2 |",
+      "notes": "表头按术语表翻译，数据保留。",
+      "flags": []
+    },
+    {
+      "segment_id": "s99",
+      "type": "reference",
+      "page": 10,
+      "block_id": "p10-b13",
+      "source": "[1] J. Doe et al., \"A survey of document AI,\" arXiv:2001.00000, 2020.",
+      "translation": null,
+      "notes": "参考文献条目按规则保留原文。",
+      "flags": ["保留原文"]
+    }
+  ],
+  "glossary": [
+    {
+      "term": "benchmark",
+      "translation": "基准测试",
+      "count": 12,
+      "first_page": 1,
+      "first_block_id": "p1-b20",
+      "confidence": "high",
+      "note": "全篇统一译名"
+    }
+  ],
+  "verification": {
+    "segments_total": 3,
+    "segments_translated": 2,
+    "coverage": 0.6667,
+    "problems_total": 0,
+    "needs_human_confirmation": false
+  },
+  "evidence": [
+    {
+      "field": "translated_segments",
+      "page": 1,
+      "block_id": "p1-b0",
+      "segment_id": "s1",
+      "quote": "This paper introduces a benchmark for document parsing."
+    }
+  ],
+  "status": "success",
+  "uncertainty": [],
+  "sources": [
+    {"path": "/input/paper.pdf", "sha256": "示例SHA256", "pages": 16}
+  ],
+  "change_log": [
+    {"action": "parse", "tool": "pdf_structure", "at": "示例时间"},
+    {"action": "apply_patch", "keys": ["translated_segments", "glossary"], "at": "示例时间"}
+  ]
+}

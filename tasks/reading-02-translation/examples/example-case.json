@@ -1,0 +1,13 @@
+{
+  "case_id": "example-tr-001",
+  "input_files": ["paper.pdf"],
+  "source_language": "english",
+  "target_language": "chinese",
+  "output_contract": {
+    "title": "论文标题",
+    "language_direction": "翻译方向（如 en→zh）",
+    "translated_segments": "段落级双语对照（segment_id/page/block_id/原文/译文/依据/标注）",
+    "glossary": "术语表（术语/译名/出现次数/首次位置）",
+    "verification": "译文核验报告（数字/引用/否定/术语一致性）"
+  }
+}

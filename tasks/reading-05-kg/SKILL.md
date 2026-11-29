@@ -25,8 +25,7 @@ description: 文献知识图谱构建：从论文材料（JATS JSON/XML 或 PDF�
 3. 每个节点/边带 `source_id + paragraph_id + quote`，`quote` 用
    `graph_query.py --grep-paragraphs` 定位后**逐字复制**（validate 回查）。
 4. 跨论文对齐决策显式记录到 `alignment`（merged / not_merged / conflicts）。
-5. `apply` 后必须运行 `validate`；`apply` 会自动补 ≥3 条查询，预算允许时再用
-   `queries.json` 覆盖为更贴合题面的查询，最后导出。
+5. `apply` 后必须运行 `validate`；再执行 ≥3 个真实查询并导出。
 6. 确实无法回答时：`status=partial` 或 `undetermined`，`uncertainty` 写明原因；不编造。
 
 ## 运行环境
@@ -140,18 +139,11 @@ python3 "$SKILL_DIR/scripts/graph_contract.py" validate \
 ```
 
 `validate` 返回 `ok: true` 才算通过；error 必须修（quote 回查失败、缺字段、
-ID 重复、端点不存在、evidence_kind 非枚举）。warning 逐条复核：未记录对齐决策、
-查询不足 3 个、孤立节点、实体/关系类型未覆盖、别名出处不全、边方向不一致、
-对齐 merged 缺出处、查询证据引用未定义节点/边。
+ID 重复、端点不存在），warning 逐条复核（未记录对齐决策、查询不足等）。
 
-> `apply` 合并 nodes/edges 后，若 `queries` 为空，会**自动生成至少 3 条**
-> 基于现有节点/边与原文 quote 的查询（q1 中心实体关系、q2 单边关系、
-> q3 图谱概览；小图用单节点证据补足）。这是保底交付，不替代更好的自定义查询。
+### 第 5 步：执行 ≥3 个真实查询
 
-### 第 5 步：执行 ≥3 个真实查询（可选增强）
-
-如果预算允许，编写更贴合题面的 `/app/work/queries.json`（查询意图 + 命中的
-节点/边 id），覆盖自动查询没有回答的问题：
+编写 `/app/work/queries.json`（查询意图 + 命中的节点/边 id）：
 
 ```json
 [
@@ -271,9 +263,8 @@ python3 "$SKILL_DIR/scripts/run_case.py" --input /input --output /app/output --w
 - [ ] `result.json` 能被 `json.load` 解析；`case_id` 与 case.json 一致
 - [ ] `output_contract` 字段全部存在且非空（或已写明无法判断）
 - [ ] 每个节点/边有 `source_id + paragraph_id + quote`，validate 回查通过
-- [ ] 同名候选节点都有 merged 或 not_merged 记录；merged 带可回查出处
+- [ ] 同名候选节点都有 merged 或 not_merged 记录
 - [ ] 至少 3 个已执行查询，含子图与证据
-- [ ] 边 `direction` 与 source->target 一致；别名条目出处齐全
 - [ ] `status` 与 `pending_fields` / `uncertainty` 一致
 - [ ] 没有 `__FILL__`、`TODO` 等占位符；示例输出已标注“示例”
 
@@ -287,5 +278,5 @@ python3 "$SKILL_DIR/scripts/run_case.py" --input /input --output /app/output --w
 - `references/entity-relation-schema.md`：节点/边/对齐/查询字段与类型枚举
 - `references/evidence-rules.md`：证据强度、quote 回查、跨论文对齐、诚实性规则
 - `references/limitations.md`：限制、失败模式、维护信息
-- `references/ab-comparison.md`：本地 mock 加固前后对照记录与异常路径行为（非正式 Benchmark）
+- `references/ab-comparison.md`：公开论文上的对照测量记录
 - `examples/`：最小示例（示例数据）

@@ -72,22 +72,6 @@ def _pick(obj, keys):
     return None
 
 
-def _coerce_authors(raw):
-    """把 authors 归一为字符串列表；dict 取 name，其余转 str；空则 None。"""
-    if raw is None:
-        return None
-    if isinstance(raw, str):
-        raw = [raw]
-    if not isinstance(raw, list):
-        return None
-    out = []
-    for a in raw:
-        if a is None:
-            continue
-        out.append(a.get("name") if isinstance(a, dict) else str(a))
-    return out or None
-
-
 def _looks_like_paragraph(obj):
     """判断一个 dict 是否像段落记录：有文本键，且不是纯元数据对象。"""
     if not isinstance(obj, dict):
@@ -200,16 +184,10 @@ def extract_paragraphs_from_pdf(path, work_dir):
     段落 ID 使用解析器的 block id（p{页}-b{序号}），section 为最近章节标题。
     PDF 的块 ID 是“解析器自建 ID”，在 uncertainty 中如实说明。
     """
-    try:
-        import pdf_structure
-    except Exception as exc:
-        return [], ["PDF 解析模块不可用（%s）；PDF 材料降级跳过，不伪造正文" % exc]
+    import pdf_structure
     parses_dir = Path(work_dir) / "parses"
-    try:
-        doc, paths = pdf_structure.parse_one(str(path), str(parses_dir),
-                                             ocr_mode="auto", max_pages=None)
-    except Exception as exc:
-        return [], ["PDF 解析失败（%s）；该材料降级跳过，不伪造正文" % exc]
+    doc, paths = pdf_structure.parse_one(str(path), str(parses_dir),
+                                         ocr_mode="auto", max_pages=None)
     records = []
     warnings = list(doc.get("warnings") or [])
     section_blocks = {s.get("block_id"): s.get("title", "")
@@ -247,12 +225,12 @@ def discover_material_files(input_dir):
         elif low.endswith(".json"):
             if any(k in low for k in MANIFEST_PATTERNS):
                 found["manifest"].append(p)
+            elif any(k in low for k in MATERIAL_INDEX_PATTERNS):
+                found["index"].append(p)
             elif any(k in low for k in PRIMARY_PATTERNS):
                 found["primary"].append(p)
             elif any(k in low for k in SECONDARY_PATTERNS):
                 found["secondary"].append(p)
-            elif any(k in low for k in MATERIAL_INDEX_PATTERNS):
-                found["index"].append(p)
             elif low not in ("case.json", "config.json"):
                 found["other_json"].append(p)
     return found
@@ -277,7 +255,9 @@ def parse_manifest(path):
             "source_id": _pick(p, ("source_id", "paper_id", "doc_id", "id")),
             "doi": _pick(p, ("doi", "DOI")),
             "title": _pick(p, ("title", "article_title")),
-            "authors": _coerce_authors(p.get("authors")),
+            "authors": p.get("authors") if isinstance(p.get("authors"), list)
+                       else ([p.get("authors")] if isinstance(p.get("authors"), str)
+                             else None),
             "license": _pick(p, ("license", "licence", "copyright")),
             "sha256": _pick(p, ("sha256", "hash", "source_hash", "file_sha256")),
             "file": _pick(p, ("file", "material_file", "filename")),
@@ -351,18 +331,15 @@ def build_corpus(input_dir, work_dir):
             "paragraphs": [], "stats": {},
         }
         pw = []
-        try:
-            if path.suffix.lower() == ".pdf":
-                paper["kind"] = "pdf"
-                records, pw = extract_paragraphs_from_pdf(str(path), work_dir)
-            elif path.suffix.lower() == ".xml":
-                paper["kind"] = "jats-xml"
-                records, pw = extract_paragraphs_from_xml(str(path))
-            else:
-                paper["kind"] = "jats-json"
-                records, pw = extract_paragraphs_from_json(str(path))
-        except Exception as exc:
-            records, pw = [], ["材料解析异常（%s）；该篇降级为空段落，不伪造正文" % exc]
+        if path.suffix.lower() == ".pdf":
+            paper["kind"] = "pdf"
+            records, pw = extract_paragraphs_from_pdf(str(path), work_dir)
+        elif path.suffix.lower() == ".xml":
+            paper["kind"] = "jats-xml"
+            records, pw = extract_paragraphs_from_xml(str(path))
+        else:
+            paper["kind"] = "jats-json"
+            records, pw = extract_paragraphs_from_json(str(path))
         paper["paragraphs"] = records
         paper["stats"] = {
             "paragraphs": len(records),
@@ -417,9 +394,8 @@ def write_brief(path, corpus):
             lines.append("- DOI：%s" % p["doi"])
         if p.get("title"):
             lines.append("- 标题：%s" % p["title"])
-        authors = _coerce_authors(p.get("authors"))
-        if authors:
-            lines.append("- 作者：%s" % ", ".join(authors))
+        if p.get("authors"):
+            lines.append("- 作者：%s" % ", ".join(p["authors"]))
         st = p["stats"]
         lines.append("- 段落：%d 段，共 %d 字符，%d 段带章节信息"
                      % (st["paragraphs"], st["chars"], st["with_section"]))

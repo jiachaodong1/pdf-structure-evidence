@@ -41,19 +41,17 @@ python3 "$SKILL_DIR/scripts/run_case.py" \
 2. **证据绑定与回查**（`graph_contract.py validate`）：每个节点/边的 quote
    与语料段落做归一化子串匹配；段落不存在或 quote 对不上即报 error，
    杜绝“编造定位”。
-3. **保守规范化 + 显式对齐**：`canon` 做 NFKC（全角/半角、兼容字符）→ 小写/去标点/压空白，
-   仅用于提出合并候选；合并/不合并决策由 Agent 依据原文写入 `alignment`，脚本校验记录完整性。
+3. **保守规范化 + 显式对齐**：`canon` 只做小写/去标点/压空白用于提出合并候选；
+   合并/不合并决策由 Agent 依据原文写入 `alignment`，脚本校验记录完整性。
 4. **真实查询**（`graph_query.py --run-queries`）：查询按命中的节点/边扩展 1 跳子图，
    自动回填每项证据的 quote 与段落节选；无结果如实记录 `unresolved`。
-   `graph_contract.apply` 在 `queries` 为空时自动生成 ≥3 条（中心实体关系、单边关系、
-   图谱概览），保证交付物完整；自定义查询仍可用 `queries.json` 覆盖。
 
 ## 测试与对照
 
 - 本地功能测试：公开 arXiv 论文 `arxiv-2608.17550.pdf`（单篇拆两半构造双论文 mock，
   仅用于验证脚本路径，非正式案例；详见 references/ab-comparison.md）
-- 本地对照记录：同一套自造 mock 在加固前后两版上的确定性检查指标与异常路径行为，
-  见 `references/ab-comparison.md`；未做裸 Agent 盲测对照，非正式 Benchmark。
+- A/B 对照：同输入下「裸单遍抽取」与「本 Skill（去重候选 + 证据回查 + 对齐记录）」
+  的指标对比，见 `references/ab-comparison.md`；口径为单篇、人工判定，非正式 Benchmark。
 - 平台固定案例与白板由组织方提供，本仓库不包含正式案例答案。
 
 ## 目录

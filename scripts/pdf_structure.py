@@ -39,7 +39,7 @@ except ImportError:  # 兼容旧版本
         fitz = None
 
 SCHEMA_VERSION = "1.0"
-TOOL_VERSION = "1.0.0"
+TOOL_VERSION = "1.1.0"
 
 # 常见连字与特殊空格，仅用于生成可检索的归一化文本，不覆盖原始文本
 LIGATURE_MAP = {
@@ -64,13 +64,18 @@ HEADING_NAME_RE = re.compile(
     r"lead\s+contact|highlights|graphical\s+abstract|in\s+brief|缩\s*略\s*语|缩\s*写)\b",
     re.IGNORECASE,
 )
-EQ_NUM_RE = re.compile(r"\((\d{1,3}[a-zA-Z]?)\)\s*$")
+EQ_NUM_RE = re.compile(r"(?:\(|（)\s*(\d{1,3}[a-zA-Z]?)\s*(?:\)|）)\s*$")
+EQ_ALT_RE = re.compile(
+    r"(?:^|\s)(?:eq(?:uation)?\.?)\s*\(?(\d{1,3}[a-zA-Z]?)\)?\s*$", re.IGNORECASE)
 PAGE_NUM_RE = re.compile(
     r"^(?:page\s*)?[\(\[]?\d{1,4}[\)\]]?(?:\s*(?:/|of|of\s+)\s*\d{1,4})?$",
     re.IGNORECASE,
 )
 DOI_RE = re.compile(r"\b10\.\d{4,9}/[-._;()/:A-Za-z0-9]+\b")
 MATH_CHARS = set("=∑∫∏√±×÷≤≥≠≈∞∂∇αβγδεζηθικλμνξοπρστυφχψωΓΔΘΛΞΠΣΦΨΩ→←↔⇒⇔∈∉⊂⊃∪∩")
+INSTITUTION_RE = re.compile(
+    r"(universit|institut|department|laborator|school|college|hospital|academy|"
+    r"cent(?:er|re)|大学|学院|研究所|实验室|医院|中心|系)", re.IGNORECASE)
 REF_NUM_RE = re.compile(r"^\s*\[?(\d{1,3})\]?[\.\)]?\s+(?=\S)")
 REF_YEAR_RE = re.compile(r"^\s*[A-Z][A-Za-z'\-]+.{0,120}\((?:19|20)\d{2}[a-z]?\)")
 
@@ -416,7 +421,7 @@ def is_formula_line(text):
     if not t:
         return False
     math_hits = sum(1 for ch in t if ch in MATH_CHARS)
-    has_eq_num = bool(EQ_NUM_RE.search(t))
+    has_eq_num = bool(EQ_NUM_RE.search(t) or EQ_ALT_RE.search(t))
     if has_eq_num and (math_hits >= 1 or len(t) < 80):
         return True
     if math_hits >= 3 and "=" in t:
@@ -508,6 +513,76 @@ def extract_tables(page, pno, body_size):
     return tables
 
 
+def attach_table_metadata(tables, blocks):
+    """给表格配题注，并建立跨页续表关联（只关联，不物理合并单元格）。"""
+    captions = []
+    for b in blocks:
+        text = norm_ws(b.get("text"))
+        if len(text) > 400:
+            continue
+        if (re.match(r"^(table|表)\s*\.?\s*[A-Z]?\d+", text, re.IGNORECASE)
+                or re.match(r"^(key\s+resources\s+table|resource\s+table)$",
+                            text, re.IGNORECASE)):
+            captions.append(b)
+    for t in tables:
+        best = None
+        best_dist = 1e9
+        tb = t.get("bbox")
+        if not tb:
+            continue
+        for c in captions:
+            if c.get("page") != t.get("page"):
+                continue
+            cb = c.get("bbox")
+            if not cb:
+                continue
+            if cb[1] >= tb[3]:
+                dist = cb[1] - tb[3]
+                pos = "below"
+            elif cb[3] <= tb[1]:
+                dist = tb[1] - cb[3]
+                pos = "above"
+            else:
+                dist = 0
+                pos = "overlap"
+            if dist < best_dist and dist <= 150:
+                best_dist = dist
+                best = (c, pos)
+        if best:
+            c, pos = best
+            t["caption"] = norm_ws(c.get("text"))
+            t["caption_block"] = c.get("id")
+            t["caption_position"] = pos
+
+    by_number = {}
+    for t in sorted(tables, key=lambda x: (x.get("page", 0),
+                                           (x.get("bbox") or [0, 0, 0, 0])[1])):
+        caption = t.get("caption") or ""
+        m = re.match(r"^(?:table|表)\s*\.?\s*(\d+)", caption, re.IGNORECASE)
+        if not m:
+            continue
+        number = m.group(1)
+        prev = by_number.get(number)
+        if prev and (t.get("page") == prev.get("page", 0) + 1
+                     or re.search(r"continued|续", caption, re.IGNORECASE)):
+            t["continued_from"] = prev.get("id")
+        by_number[number] = t
+
+    # Cell STAR Methods 的 KEY RESOURCES TABLE 常跨多页且后续页无题注
+    anchor = None
+    for t in tables:
+        if re.match(r"^(key\s+resources\s+table|resource\s+table)$",
+                    t.get("caption") or "", re.IGNORECASE):
+            anchor = t
+            break
+    if anchor:
+        for t in tables:
+            page_gap = t.get("page", 0) - anchor.get("page", 0)
+            if (t is not anchor and not t.get("continued_from")
+                    and 1 <= page_gap <= 2):
+                t["continued_from"] = anchor.get("id")
+
+
 def extract_figures(page, pno, blocks, page_height):
     """图片 bbox + 题注配对；没有图片但有题注时也输出图位置。"""
     figures = []
@@ -590,7 +665,7 @@ def extract_formulas(blocks, pno):
             text = norm_ws(ln["text"])
             if not text:
                 continue
-            m = EQ_NUM_RE.search(text)
+            m = EQ_NUM_RE.search(text) or EQ_ALT_RE.search(text)
             if not m:
                 continue
             hits = sum(1 for ch in text if ch in MATH_CHARS)
@@ -687,6 +762,77 @@ def choose_ocr_langs():
     if "eng" in langs:
         return "eng"
     return "eng"
+
+
+def extract_authors_affiliations(blocks, body_size):
+    """从首页/次页摘要之前的块中启发式提取作者与单位；不确定时返回空列表。"""
+    region = []
+    for b in blocks:
+        if b.get("page", 0) > 2:
+            continue
+        text = norm_ws(b.get("text"))
+        if re.match(r"^(abstract|summary|摘\s*要)\b", text, re.IGNORECASE):
+            break
+        if b.get("type") in ("body", "heading"):
+            region.append(b)
+
+    def looks_like_person_line(text):
+        """粗略判断一行是否主要是人名列表，避免把机构/地名碎片当作者。"""
+        parts = [p.strip() for p in re.split(r"[,;]|\band\b", text) if p.strip()]
+        if not parts:
+            return False
+        location_re = re.compile(
+            r"(China|USA|United States|Singapore|Australia|Japan|Germany|France|UK|"
+            r"Jiangsu|Nanjing|Beijing|Shanghai|Clayton|Victoria)", re.IGNORECASE)
+        good = 0
+        for part in parts:
+            if len(part) > 60 or INSTITUTION_RE.search(part) or location_re.search(part):
+                continue
+            words = part.split()
+            if 1 <= len(words) <= 4 and words[0][:1].isupper():
+                good += 1
+        return good >= max(1, int(len(parts) * 0.5))
+
+    authors = []
+    affiliations = []
+    for b in region:
+        text = norm_ws(b.get("text"))
+        if not text or len(text) < 6:
+            continue
+        if CAPTION_RE.match(text):
+            continue
+        if INSTITUTION_RE.search(text) or "@" in text:
+            if len(text) > 800 and b.get("lines"):
+                # 长块（作者+单位混排）按行拆，只保留机构/邮箱行
+                for ln in b["lines"]:
+                    lt = norm_ws(ln.get("text"))
+                    if lt and (INSTITUTION_RE.search(lt) or "@" in lt):
+                        affiliations.append(lt)
+            else:
+                affiliations.append(text)
+            continue
+        if re.match(r"^(keywords?|关\s*键\s*词|introduction|引\s*言)", text, re.IGNORECASE):
+            continue
+        if ((text.count(",") >= 1 or re.search(r"\band\b", text, re.IGNORECASE))
+                and not text.endswith((".", "。"))
+                and looks_like_person_line(text)):
+            # 去掉姓名后的上标数字/符号，保留原始顺序
+            cleaned = re.sub(r"(?<=\w)[\d\*†‡§¶]+", "", text)
+            cleaned = re.sub(r"\s+", " ", cleaned).strip()
+            if len(cleaned) >= 4:
+                authors.append(cleaned)
+
+    def uniq(items):
+        out = []
+        seen = set()
+        for item in items:
+            key = re.sub(r"\s+", " ", item).strip().lower()
+            if key and key not in seen:
+                seen.add(key)
+                out.append(item)
+        return out
+
+    return uniq(authors), uniq(affiliations)
 
 
 def build_document(pdf_path, outdir, ocr_mode="auto", max_pages=None):
@@ -855,6 +1001,9 @@ def build_document(pdf_path, outdir, ocr_mode="auto", max_pages=None):
             "figures": [f["id"] for f in figures],
         })
 
+    # 表格题注与跨页续表关联
+    attach_table_metadata(all_tables, all_blocks_ordered)
+
     # 章节层级
     heading_blocks = [b for b in all_blocks_ordered if b["type"] == "heading"]
     size_counts = {}
@@ -950,6 +1099,8 @@ def build_document(pdf_path, outdir, ocr_mode="auto", max_pages=None):
             keywords = [k.strip() for k in re.split(r"[;；,，]\s*", m.group(1)) if k.strip()]
             break
 
+    authors, affiliations = extract_authors_affiliations(all_blocks_ordered, body_size)
+
     references = []
     ref_heading_idx = None
     for i, b in enumerate(all_blocks_ordered):
@@ -990,6 +1141,12 @@ def build_document(pdf_path, outdir, ocr_mode="auto", max_pages=None):
             "abstract": abstract,
             "abstract_block": abstract_block,
             "keywords": keywords,
+            "authors": authors,
+            "affiliations": affiliations,
+            "authors_method": "heuristic-first-pages" if authors else None,
+            "affiliations_method": "heuristic-first-pages" if affiliations else None,
+            "authors_confidence": 0.6 if authors else 0.0,
+            "affiliations_confidence": 0.5 if affiliations else 0.0,
             "body_font_size": body_size,
             "sections": sections,
             "references": references,
@@ -1073,6 +1230,8 @@ def render_markdown(doc):
             lines.append("### `%s`（第 %d 页）" % (t["id"], t["page"]))
             if t.get("caption"):
                 lines.append("题注：%s" % t["caption"])
+            if t.get("continued_from"):
+                lines.append("（续表：接 `%s`）" % t["continued_from"])
             lines.append("")
             lines.append(t["markdown"])
             lines.append("")

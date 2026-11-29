@@ -20,6 +20,12 @@
     "abstract": "...",
     "abstract_block": "p1-b5",
     "keywords": ["..."],
+    "authors": ["..."],
+    "affiliations": ["..."],
+    "authors_method": "heuristic-first-pages",
+    "affiliations_method": "heuristic-first-pages",
+    "authors_confidence": 0.6,
+    "affiliations_confidence": 0.5,
     "body_font_size": 9.0,
     "sections": [
       {"title": "1 Introduction", "level": 1, "page": 2,
@@ -58,6 +64,8 @@
   "tables": [
     {"id": "p3-t1", "page": 3, "bbox": [...], "rows": 5, "cols": 4,
      "cells": [["..."]], "markdown": "| ... |", "fill_ratio": 0.95,
+     "caption": "Table 1. ...", "caption_block": "p3-b2",
+     "continued_from": null,
      "method": "pymupdf-find_tables-lines", "confidence": 0.98}
   ],
   "figures": [

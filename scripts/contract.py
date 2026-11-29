@@ -27,7 +27,7 @@ import re
 import sys
 from pathlib import Path
 
-TOOL_VERSION = "1.0.0"
+TOOL_VERSION = "1.1.0"
 STATUS_VALUES = {"success", "partial", "undetermined", "refused", "failed"}
 
 CONTRACT_KEYS = [
@@ -327,6 +327,13 @@ def _all_dois(docs):
     return out
 
 
+def _name_count(value):
+    """粗略估计作者数量（用于比较元数据与启发式名单的完整度）。"""
+    if isinstance(value, list):
+        value = ", ".join(str(v) for v in value)
+    return max(1, len([p for p in re.split(r"[,;]", str(value)) if p.strip()]))
+
+
 def derive_value(std_field, docs, case):
     """从解析结果中取得标准字段值；无法确定时返回 None。"""
     if not docs:
@@ -338,13 +345,26 @@ def derive_value(std_field, docs, case):
                 return t
         return None
     if std_field == "authors":
+        # 元数据作者通常更可靠，但可能只有第一作者；启发式名单更全时用启发式
+        meta_author = None
+        heuristic = None
         for doc in docs:
             meta = _doc_field(doc, "source", "metadata") or {}
-            if meta.get("author"):
-                return meta["author"]
-        return None
+            if meta.get("author") and not meta_author:
+                meta_author = meta["author"]
+            authors = _doc_field(doc, "document", "authors") or []
+            if authors and not heuristic:
+                heuristic = authors
+        if heuristic:
+            if not meta_author or _name_count(heuristic) > _name_count(meta_author):
+                return heuristic
+        return meta_author
     if std_field == "affiliations":
-        return None  # 解析器只做尽力而为的单位识别，默认不臆测
+        for doc in docs:
+            affiliations = _doc_field(doc, "document", "affiliations") or []
+            if affiliations:
+                return affiliations
+        return None
     if std_field == "abstract":
         parts = [_doc_field(d, "document", "abstract") for d in docs]
         parts = [p for p in parts if p]
@@ -438,6 +458,24 @@ def find_block(doc, block_id):
     return None, None
 
 
+def find_block_full(doc, block_id):
+    """按 block_id 找到页码、bbox 与原文文本（用于证据 quote 校验）。"""
+    for pg in doc.get("pages", []):
+        for b in pg.get("blocks", []):
+            if b.get("id") == block_id:
+                return pg.get("page"), b.get("bbox"), b.get("text", "")
+    return None, None, None
+
+
+def _norm_quote(text):
+    """证据比对用的归一化：去掉空白、省略号与常见标点。"""
+    if not text:
+        return ""
+    text = re.sub(r"[…\.]{2,}", "", str(text))
+    text = re.sub(r"[\s\"'“”‘’`]+", "", text)
+    return text.lower()
+
+
 def build_result(case, case_path, docs, fields_spec, contract_path=None):
     """生成结果草稿：契约字段 + evidence/status/uncertainty/sources。"""
     cid = case_id_of(case, case_path)
@@ -504,6 +542,13 @@ def build_result(case, case_path, docs, fields_spec, contract_path=None):
         if low:
             uncertainty.append({"source": d.get("source", {}).get("path"),
                                 "note": "低文本页（可能为扫描/图片页）：%s" % low})
+        meta = _doc_field(d, "source", "metadata") or {}
+        if _doc_field(d, "document", "authors_method") and not meta.get("author"):
+            uncertainty.append({"source": d.get("source", {}).get("path"),
+                                "note": "作者为启发式提取，建议核对原文"})
+        if _doc_field(d, "document", "affiliations_method"):
+            uncertainty.append({"source": d.get("source", {}).get("path"),
+                                "note": "单位为启发式提取，建议核对原文"})
     if not fields_spec:
         uncertainty.append({"note": "未在 case.json 中发现 output_contract；已按默认结构化字段输出。"
                                     "若 task.md 另有问题或字段要求，请用 contract.py apply 补充，"
@@ -561,6 +606,8 @@ def contract_key_names(case):
 def apply_patch(result, patch, case=None):
     """把 Agent 的答案补丁合并到结果；返回更新后的结果。"""
     for key, value in patch.items():
+        if key.startswith("_"):
+            continue  # 模板里的说明/字段描述/提示不属于结果字段
         if key in ("evidence", "sources", "uncertainty") and isinstance(value, list):
             existing = result.get(key)
             if isinstance(existing, list):
@@ -655,6 +702,35 @@ def validate(result, case=None, docs=None):
             bad.append(aid)
     if bad:
         warnings.append("证据指向不存在的 block/artifact：%s" % bad[:10])
+    # quote 落地校验：证据引文必须能在对应 block 的原文中找到
+    unverified = []
+    if docs:
+        for e in evidence:
+            bid = e.get("block_id")
+            quote = e.get("quote")
+            if not bid or not quote:
+                continue
+            found = None
+            for d in docs:
+                if e.get("field") == "references":
+                    for ref in (_doc_field(d, "document", "references") or []):
+                        if ref.get("block_id") == bid:
+                            found = ref.get("text") or ""
+                            break
+                if found:
+                    break
+                _, _, text = find_block_full(d, bid)
+                if text:
+                    found = text
+                    break
+            if found is None:
+                continue
+            nq = _norm_quote(quote)
+            if nq and nq not in _norm_quote(found):
+                unverified.append({"block_id": bid, "quote": str(quote)[:80]})
+    if unverified:
+        warnings.append("以下证据 quote 未能在对应 block 原文中找到（可能跨块或需人工复核）：%s"
+                        % unverified[:5])
     # 覆盖报告
     coverage = {}
     if docs:
@@ -670,8 +746,35 @@ def validate(result, case=None, docs=None):
         }
     report = {"ok": not errors, "errors": errors, "warnings": warnings,
               "missing_fields": missing, "empty_fields": empty,
+              "evidence_unverified": len(unverified),
               "coverage": coverage}
     return report
+
+
+def build_answer_template(case, result):
+    """为 pending_fields 生成 answers.template.json（含字段说明与检索提示）。"""
+    names = contract_key_names(case) if case else []
+    if not names:
+        names = list(result.get("pending_fields") or [])
+    pending = [n for n in names if _is_empty(result.get(n))]
+    descriptions = {}
+    if case:
+        spec, _, _ = find_contract(case)
+        descriptions = {f["name"]: f.get("description")
+                        for f in contract_fields(spec)}
+    template = {
+        "_instructions": "为每个待补答字段填写答案；evidence 中给出 page + block_id + quote，"
+                         "quote 必须从该 block 的原文复制。完成后运行："
+                         "python3 scripts/contract.py apply --result <result.json> "
+                         "--patch <本文件> --case <case.json>",
+        "_field_descriptions": {n: descriptions.get(n) for n in pending},
+        "_hints": {n: "python3 scripts/query.py --parse <parse.json> --grep \"关键词\""
+                   for n in pending},
+        "evidence": [],
+    }
+    for n in pending:
+        template[n] = None
+    return template
 
 
 def discover(case_path):
@@ -705,6 +808,11 @@ def main():
     p.add_argument("--patch", required=True)
     p.add_argument("--case", default=None)
 
+    p = sub.add_parser("answer-template", help="为 pending_fields 生成补答模板")
+    p.add_argument("--case", required=True)
+    p.add_argument("--result", required=True)
+    p.add_argument("--out", required=True)
+
     p = sub.add_parser("validate", help="校验 result.json")
     p.add_argument("--result", required=True)
     p.add_argument("--case", default=None)
@@ -734,6 +842,15 @@ def main():
         save_json(args.result, result)
         print(json.dumps({"ok": True, "status": result.get("status"),
                           "pending_fields": result.get("pending_fields")},
+                         ensure_ascii=False, indent=1))
+        return 0
+    if args.cmd == "answer-template":
+        result = load_json(args.result)
+        case = load_json(args.case)
+        template = build_answer_template(case, result)
+        save_json(args.out, template)
+        print(json.dumps({"ok": True, "out": args.out,
+                          "pending_fields": list(template.keys())},
                          ensure_ascii=False, indent=1))
         return 0
     if args.cmd == "validate":

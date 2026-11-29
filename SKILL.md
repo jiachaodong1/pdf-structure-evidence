@@ -18,6 +18,14 @@ description: 科研 PDF 结构化解析与证据回查。把论文 PDF 解析成
 
 不适用：纯图片理解（图表科学含义）、需要训练模型的版面识别、无 PDF 的纯文本写作。
 
+## 必须执行（否则结果会停在 partial）
+
+1. 先运行 `run_case.py`，不要跳过确定性解析。
+2. 读 `/app/work/case_brief.md`。若 `pending_fields` 非空，**必须逐字段回答，不能留 null**；补答模板已生成在 `/app/work/answers.template.json`。
+3. 用 `query.py` 找证据；`evidence.quote` 必须从对应 block 的原文复制（`validate` 会检查 quote 是否真的出现在该 block 中）。
+4. `apply` 后必须运行 `validate`；`status=success` 才算完成。
+5. 确实无法回答时，保持 `status=partial` 或 `undetermined`，并在 `uncertainty` 写明原因；不要编造。
+
 ## 运行环境
 
 - Python 3.8+
@@ -74,7 +82,7 @@ python3 "$SKILL_DIR/scripts/run_case.py" \
 
 ### 第 2 步：补答契约字段（只有 pending_fields 非空时）
 
-先读 `/app/work/case_brief.md`，再按需检索解析结果：
+先读 `/app/work/case_brief.md` 和 `/app/work/answers.template.json`（模板里已列出所有待补答字段与字段说明），再按需检索解析结果：
 
 ```bash
 P=/app/work/parses/<name>.parse.json
@@ -86,7 +94,7 @@ python3 "$SKILL_DIR/scripts/query.py" --parse "$P" --tables --limit 3
 python3 "$SKILL_DIR/scripts/query.py" --parse "$P" --block p3-b5
 ```
 
-把答案写入 `/app/work/answers.json`。键名必须与 `output_contract` 完全一致；每条结论附证据：
+把答案写入 `/app/work/answers.json`（可从 `answers.template.json` 复制后填写）。键名必须与 `output_contract` 完全一致；每条结论附证据，`quote` 必须从对应 block 的原文复制：
 
 ```json
 {
@@ -131,7 +139,7 @@ python3 "$SKILL_DIR/scripts/contract.py" validate \
 
 ## 证据与诚实性规则
 
-1. 每条关键结论给 `page` + `block_id`；表格/图给 `artifact_id`；引用原文片段放 `quote`
+1. 每条关键结论给 `page` + `block_id`；表格/图给 `artifact_id`；引用原文片段放 `quote`。`validate` 会检查 `quote` 是否真的出现在对应 block 原文中，不一致会给出 warning
 2. 原文未报告、无法判断、材料冲突要分别写明，不能把“无法判断”写成事实
 3. 扫描页没有 OCR 时，保留 `low_text_pages` 与 `uncertainty`，不猜文字
 4. 表格单元格为空就留空，不补数字；跨页续表只建立 `continued_from` 关联，不强行合并
@@ -144,6 +152,7 @@ python3 "$SKILL_DIR/scripts/contract.py" validate \
 - **阅读顺序**：递归 XY-cut，先按竖向空隙分栏（左→右），再按横向空隙分段（上→下）；跨栏的标题/图片会阻断竖向切分，避免串栏
 - **页眉页脚**：跨页重复文本、页码、期刊版权行、版式噪声从正文剔除，保留在 `pages[].margins`
 - **章节**：字号 + 粗体 + 编号 + 常见章节名；识别 Abstract、Introduction、Methods、Results、Discussion、References 等
+- **作者与单位**：优先 PDF 元数据作者；首页/次页摘要前按人名行与机构关键词启发式提取，置信度低时写入 `uncertainty`
 - **表格**：PyMuPDF `find_tables` 先线条策略、再文本策略；输出 `cells`、Markdown、bbox、填充率
 - **图**：图片 bbox 与最近题注配对；没有图片但有题注时也记录位置
 - **公式**：行尾 `(n)` + 数学符号判定，按编号输出原文
@@ -216,4 +225,5 @@ python3 "$SKILL_DIR/scripts/run_case.py" --input /input --output /app/output --w
 - `scripts/query.py`：按页/章节/关键词/block 检索，避免整份读取
 - `references/output-schema.md`：结果字段说明
 - `references/limitations.md`：失败模式与边界
+- `references/ab-comparison.md`：公开 arXiv 论文上的 A/B 对照（裸 PyMuPDF vs 本 Skill）
 - `examples/example-case.json`、`examples/example-output.json`：最小示例（示例数据）

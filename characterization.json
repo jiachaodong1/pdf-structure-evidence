@@ -1,6 +1,6 @@
 {
   "skill": "pdf-structure-evidence",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "deviations_from_paper": [],
   "notes": "本题是 Skill 任务，不存在“复现论文数值”的偏差指标；characterization 记录解析器的已知失败模式与边界。",
   "failure_modes": [

@@ -160,7 +160,8 @@ def write_brief(path, case_path, case, docs, parse_paths, result, task_text):
         for p in pending:
             lines.append("- `%s`" % p)
         lines.append("")
-        lines.append("补答方式：写一个 answers.json（键为字段名），然后运行：")
+        lines.append("已生成补答模板：`/app/work/answers.template.json`（字段已列出）。"
+                     "把每个 pending 字段填好（不要留 null），再运行：")
         lines.append("```bash")
         lines.append("python scripts/contract.py apply --result %s --patch answers.json --case %s"
                      % ("<输出 result.json>", case_path))
@@ -260,6 +261,11 @@ def main():
     output_result = output_dir / "result.json"
     contract_mod.save_json(output_result, result)
 
+    template_path = work_dir / "answers.template.json"
+    if result.get("pending_fields"):
+        template = contract_mod.build_answer_template(case or {}, result)
+        contract_mod.save_json(template_path, template)
+
     brief_path = work_dir / "case_brief.md"
     write_brief(brief_path, case_path, case, docs, parse_paths, result, task_text)
 
@@ -282,6 +288,7 @@ def main():
         "documents": len(docs),
         "result": str(output_result),
         "brief": str(brief_path),
+        "answers_template": str(template_path) if result.get("pending_fields") else None,
         "coverage": [{
             "path": d.get("source", {}).get("path"),
             "pages": d.get("coverage", {}).get("pages"),

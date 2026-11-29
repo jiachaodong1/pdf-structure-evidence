@@ -116,6 +116,8 @@ def main():
         page_start = target.get("page")
         started = False
         level = target.get("level", 1)
+        levels = {s.get("block_id"): s.get("level", 1)
+                  for s in docinfo.get("sections", [])}
         for pg in doc.get("pages", []):
             if pg.get("page", 0) < page_start:
                 continue
@@ -125,13 +127,14 @@ def main():
                         started = True
                     else:
                         continue
-                elif (b.get("type") == "heading"
-                      and len(norm(b.get("text"))) <= 120
-                      and b.get("id") != start_id):
-                    # 遇到同级或更高级标题即停止
-                    print("\n（下一节：%s，p.%s）" % (norm(b.get("text")), pg.get("page")))
-                    print("\n--- 本节结束 ---")
-                    return 0
+                elif b.get("type") == "heading" and b.get("id") != start_id:
+                    # 只在下级标题处继续；遇到同级或更高级标题才停止
+                    next_level = levels.get(b.get("id"))
+                    if next_level is None or next_level <= level:
+                        print("\n（下一节：%s，p.%s）"
+                              % (norm(b.get("text")), pg.get("page")))
+                        print("\n--- 本节结束 ---")
+                        return 0
                 print_block(b, pg.get("page"))
         return 0
 
@@ -171,6 +174,8 @@ def main():
                      t.get("method")))
             if t.get("caption"):
                 print("题注：%s" % t["caption"])
+            if t.get("continued_from"):
+                print("续表：接 %s" % t["continued_from"])
             print(t.get("markdown", ""))
             print()
         return 0

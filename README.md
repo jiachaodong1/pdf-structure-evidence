@@ -17,7 +17,8 @@ skill-08/
 │   ├── output-schema.md        # parse.json / result.json 字段说明
 │   ├── limitations.md          # 失败模式与边界
 │   ├── local-test-run.md       # 本地真实运行日志（示例输入）
-│   └── coverage-summary.json   # 本地运行覆盖摘要
+│   ├── coverage-summary.json   # 本地运行覆盖摘要
+│   └── ab-comparison.md        # 裸 PyMuPDF vs 本 Skill 的公开 A/B 对照
 ├── examples/
 │   ├── example-case.json       # 最小输入示例（示例数据）
 │   └── example-output.json     # 最小输出示例（示例数据）
@@ -84,7 +85,7 @@ python3 scripts/query.py --parse ./parses/paper.parse.json --summary
 
 A、B、D 为本地私有测试材料，不在仓库中分发；这里只记录匿名化的运行指标。C 为公开 arXiv 论文。
 
-完整测试日志见 `references/local-test-run.md`，运行覆盖摘要见 `references/coverage-summary.json`。
+完整测试日志见 `references/local-test-run.md`，运行覆盖摘要见 `references/coverage-summary.json`，与裸 PyMuPDF 的公开对照见 `references/ab-comparison.md`。
 
 ## 已知限制
 
@@ -96,4 +97,5 @@ A、B、D 为本地私有测试材料，不在仓库中分发；这里只记录�
 
 ## 版本
 
+- 1.1.0（2026-11-29）：新增 evidence quote 落地校验、`answers.template.json` 补答模板、表格题注与跨页续表关联、作者/单位启发式提取；放宽公式编号正则（全角括号 / Eq. (n)）；修复 `query.py --section` 子章节被截断的问题。
 - 1.0.0（2026-11-29）：首个版本，覆盖正文、阅读顺序、章节、表格、图注、公式编号、参考文献、扫描页检测。

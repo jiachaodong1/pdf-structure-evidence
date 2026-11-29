@@ -1,0 +1,72 @@
+{
+  "_example": true,
+  "_note": "示例输出（节选），仅示意结构；quote 与条目均为合成示例，不是正式案例结果。",
+  "case_id": "example-001",
+  "style_used": "gbt7714",
+  "formatted_references": [
+    {
+      "index": 1,
+      "formatted": "SMITH J, DOE J. A Study of Citation Networks[J]. *Journal of Citation Science*, 2020, 12(3): 100–110, DOI:10.1000/xyz123.",
+      "style": "gbt7714",
+      "doi": "10.1000/xyz123",
+      "status": "merged",
+      "merged_from": [1],
+      "page": 1,
+      "block_id": null,
+      "source": "bibtex",
+      "confidence": {"authors": 0.9, "title": 0.7, "journal": 0.7, "doi": 1.0}
+    }
+  ],
+  "citation_issues": [
+    {
+      "id": "iss-01",
+      "type": "missing_reference",
+      "severity": "error",
+      "page": 1,
+      "block_id": null,
+      "quote": "A nonexistent reference [5] illustrates the missing-reference failure mode.",
+      "detail": "正文引用 [5]，但文献表只有 3 条，找不到对应条目",
+      "suggestion": "补入对应文献并重排编号，或修正正文编号。",
+      "marker": "[5]"
+    }
+  ],
+  "citation_map": [
+    {
+      "marker": "[1, 2]",
+      "kind": "numeric",
+      "page": 1,
+      "block_id": null,
+      "source": "manuscript.txt",
+      "sentence": "Recent surveys [1, 2] cover the main challenges.",
+      "maps_to": [
+        {"entry_index": 1, "authors": ["Smith, John", "Doe, Jane"], "year": "2020"}
+      ],
+      "status": "ok",
+      "matched_by": "number",
+      "confidence": 0.9
+    }
+  ],
+  "in_text_citations": [
+    {
+      "kind": "numeric",
+      "marker": "[1, 2]",
+      "numbers": [1, 2],
+      "page": 1,
+      "block_id": null,
+      "sentence": "Recent surveys [1, 2] cover the main challenges.",
+      "at_paragraph_end": false,
+      "confidence": 0.9
+    }
+  ],
+  "evidence": [
+    {
+      "field": "citation_issues",
+      "page": 1,
+      "block_id": null,
+      "quote": "A nonexistent reference [5] illustrates the missing-reference failure mode."
+    }
+  ],
+  "status": "success",
+  "pending_fields": [],
+  "uncertainty": ["示例输出：纯文本稿件输入，块级证据以稿件文件为来源"]
+}

@@ -1,0 +1,50 @@
+{
+  "skill": "citation-reference-manager",
+  "version": "1.0.0",
+  "deviations_from_paper": [],
+  "notes": "本题是 Skill 任务，不存在“复现论文数值”的偏差指标；characterization 记录引用分析器的已知失败模式与边界。",
+  "failure_modes": [
+    {
+      "mode": "标题/期刊切分错误（标题含期刊词、无卷期页的会议条目）",
+      "impact": "formatted 条目标题与期刊字段互换/混入",
+      "detection": "entry.confidence.title/journal 偏低或 formatted 明显异常",
+      "handling": "卷期页锚点优先 + 期刊提示词兜底；异常条目由 Agent 按原文人工修正并在 uncertainty 说明"
+    },
+    {
+      "mode": "纯作者-年份文献表（年份无括号）",
+      "impact": "条目拆分不完整或粘连",
+      "detection": "entry_count 明显少于预期，或条目含多个年份",
+      "handling": "按 block/page 引用原文，不编造条目"
+    },
+    {
+      "mode": "上标数字引用依赖 PDF superscript 排版位",
+      "impact": "缩小字号实现的上标可能漏检；反之单位幂次可能误报",
+      "detection": "in_text_citations 中 kind=superscript（置信 0.5）",
+      "handling": "给 superscript_uncertain 提示，要求人工复核"
+    },
+    {
+      "mode": "DOI 真实性未经联网核验",
+      "impact": "编造 DOI 或元数据错配无法检出",
+      "detection": "无法自动检测",
+      "handling": "只做 DOI 字符串提取与格式检查；来源核验留待 Agent 用数据库检索（题目允许的联网步骤）"
+    },
+    {
+      "mode": "扫描件且无 OCR",
+      "impact": "页面文本为空，引用与文献表均无法提取",
+      "detection": "coverage.low_text_pages",
+      "handling": "如实标记 low_text_pages 与 uncertainty，不猜文字"
+    },
+    {
+      "mode": "同名作者同年的多条文献（a/b 后缀缺失）",
+      "impact": "citation_map 无法唯一定位",
+      "detection": "year_suffix_ambiguity issue",
+      "handling": "映射标 ambiguous 并给出候选条目列表"
+    },
+    {
+      "mode": "超大 PDF / 超时",
+      "impact": "900 秒预算内无法解析全部页面",
+      "detection": "运行时耗时接近上限",
+      "handling": "run_case.py --max-pages 限制并在 uncertainty 说明"
+    }
+  ]
+}

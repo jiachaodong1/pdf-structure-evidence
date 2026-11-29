@@ -1,0 +1,19 @@
+{
+  "_example": true,
+  "_note": "示例输入，仅用于说明接口与字段；不是平台正式案例，也不含正式答案。",
+  "case_id": "example-001",
+  "task": "把稿件与文献库整理为 GB/T 7714 顺序编码制，并检测一致性问题。",
+  "input_files": ["manuscript.txt", "refs.bib"],
+  "citation_style": "GB/T 7714",
+  "output_contract": {
+    "formatted_references": "按目标样式格式化的文献表",
+    "citation_issues": "正文引用与文献表的一致性问题清单",
+    "citation_map": "正文引用到文献条目的映射",
+    "in_text_citations": "正文引用标记及其位置",
+    "dedup_report": "文献去重报告",
+    "style_used": "实际使用的目标样式",
+    "manuscript": "可编辑稿件",
+    "evidence": "证据列表",
+    "deduplication_decision": "对自动合并判据的人工复核意见（需回答）"
+  }
+}

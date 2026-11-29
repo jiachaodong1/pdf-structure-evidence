@@ -18,7 +18,7 @@
  "answers_template": "../work/v11log-work/answers.template.json",
  "coverage": [
   {
-   "path": "/home/jbio/Bio-A/bohrium-zzu/work/mock-q/paper.pdf",
+   "path": "../work/mock-q/paper.pdf",
    "pages": 16,
    "tables": 5,
    "figures": 7,

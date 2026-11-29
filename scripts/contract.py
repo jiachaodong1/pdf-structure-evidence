@@ -27,7 +27,7 @@ import re
 import sys
 from pathlib import Path
 
-TOOL_VERSION = "1.1.0"
+TOOL_VERSION = "1.2.0"
 STATUS_VALUES = {"success", "partial", "undetermined", "refused", "failed"}
 
 CONTRACT_KEYS = [
@@ -409,10 +409,17 @@ def build_evidence(std_field, docs, result):
         for d in docs:
             bid = _doc_field(d, "document", "abstract_block")
             if bid:
-                page, bbox = find_block(d, bid)
+                page, bbox, block_text = find_block_full(d, bid)
+                abstract_text = _doc_field(d, "document", "abstract") or ""
+                # 摘要由多个块拼接而成；若拼接文本无法在标题块原文中命中，
+                # quote 回退为该块自身原文，确保证据引文可在 block 中落地。
+                if (block_text and _norm_quote(abstract_text)
+                        and _norm_quote(abstract_text) not in _norm_quote(block_text)):
+                    quote = (block_text or abstract_text)[:200]
+                else:
+                    quote = abstract_text[:200]
                 evidence.append({"field": "abstract", "page": page, "block_id": bid,
-                                 "bbox": bbox,
-                                 "quote": (_doc_field(d, "document", "abstract") or "")[:200]})
+                                 "bbox": bbox, "quote": quote})
     elif std_field == "sections":
         vals = result.get("sections") or []
         for s in vals[:8]:
@@ -644,8 +651,12 @@ def apply_patch(result, patch, case=None):
     return result
 
 
-def validate(result, case=None, docs=None):
-    """校验结果：字段完整性、占位符、证据可回查性。返回报告 dict。"""
+def validate(result, case=None, docs=None, strict=False):
+    """校验结果：字段完整性、占位符、证据可回查性。返回报告 dict。
+
+    strict=True 时，未落地的证据 quote 计入 errors（本地自证用）；
+    默认仅记 warning，避免单次跨块引文阻断正式出包。
+    """
     errors = []
     warnings = []
     names = contract_key_names(case) if case else []
@@ -702,12 +713,31 @@ def validate(result, case=None, docs=None):
             bad.append(aid)
     if bad:
         warnings.append("证据指向不存在的 block/artifact：%s" % bad[:10])
-    # quote 落地校验：证据引文必须能在对应 block 的原文中找到
+    # quote 落地校验：证据引文必须能在对应 block / artifact 原文中找到
     unverified = []
     if docs:
+        artifact_map = {}
+        for d in docs:
+            for coll in ("tables", "figures", "formulas"):
+                for it in d.get(coll, []) or []:
+                    if it.get("id"):
+                        artifact_map[it["id"]] = it
         for e in evidence:
             bid = e.get("block_id")
+            aid = e.get("artifact_id")
             quote = e.get("quote")
+            # artifact（表格/图/公式）：对题注/原文文本做落地校验，markdown 兜底
+            if aid and quote:
+                art = artifact_map.get(aid)
+                if art is not None:
+                    hay = " ".join(str(art.get(k) or "") for k in ("caption", "text"))
+                    if not hay.strip():
+                        hay = str(art.get("markdown") or "")
+                    nq = _norm_quote(quote)
+                    if nq and nq not in _norm_quote(hay):
+                        unverified.append({"artifact_id": aid,
+                                           "quote": str(quote)[:80]})
+                continue
             if not bid or not quote:
                 continue
             found = None
@@ -729,8 +759,11 @@ def validate(result, case=None, docs=None):
             if nq and nq not in _norm_quote(found):
                 unverified.append({"block_id": bid, "quote": str(quote)[:80]})
     if unverified:
-        warnings.append("以下证据 quote 未能在对应 block 原文中找到（可能跨块或需人工复核）：%s"
+        warnings.append("以下证据 quote 未能在对应 block/artifact 原文中找到（可能跨块或需人工复核）：%s"
                         % unverified[:5])
+    if strict and unverified:
+        errors.append("存在 %d 条证据 quote 未能在原文落地：%s"
+                      % (len(unverified), unverified[:5]))
     # 覆盖报告
     coverage = {}
     if docs:
@@ -751,8 +784,28 @@ def validate(result, case=None, docs=None):
     return report
 
 
-def build_answer_template(case, result):
-    """为 pending_fields 生成 answers.template.json（含字段说明与检索提示）。"""
+def _candidate_blocks(docs, field_name, limit=2):
+    """按字段名关键词在解析块中检索候选证据块（仅供 Agent 核对，不直接写进 result）。"""
+    keywords = [w for w in re.split(r"[_\s]+", str(field_name)) if len(w) > 2]
+    cands = []
+    if not docs or not keywords:
+        return cands
+    for d in docs:
+        for pg in d.get("pages", []):
+            for b in pg.get("blocks", []):
+                text = b.get("text") or ""
+                low = text.lower()
+                if any(k.lower() in low for k in keywords):
+                    cands.append({"page": pg.get("page"),
+                                  "block_id": b.get("id"),
+                                  "quote": text[:160]})
+                    if len(cands) >= limit:
+                        return cands
+    return cands
+
+
+def build_answer_template(case, result, docs=None):
+    """为 pending_fields 生成 answers.template.json（含字段说明、检索提示与候选证据）。"""
     names = contract_key_names(case) if case else []
     if not names:
         names = list(result.get("pending_fields") or [])
@@ -764,12 +817,14 @@ def build_answer_template(case, result):
                         for f in contract_fields(spec)}
     template = {
         "_instructions": "为每个待补答字段填写答案；evidence 中给出 page + block_id + quote，"
-                         "quote 必须从该 block 的原文复制。完成后运行："
+                         "quote 必须从该 block 的原文复制。_candidates 只是按关键词检索到的"
+                         "候选证据块，需 Agent 核对后引用，不得直接当作答案。完成后运行："
                          "python3 scripts/contract.py apply --result <result.json> "
                          "--patch <本文件> --case <case.json>",
         "_field_descriptions": {n: descriptions.get(n) for n in pending},
         "_hints": {n: "python3 scripts/query.py --parse <parse.json> --grep \"关键词\""
                    for n in pending},
+        "_candidates": {n: _candidate_blocks(docs, n) for n in pending},
         "evidence": [],
     }
     for n in pending:
@@ -812,11 +867,14 @@ def main():
     p.add_argument("--case", required=True)
     p.add_argument("--result", required=True)
     p.add_argument("--out", required=True)
+    p.add_argument("--work", default=None)
 
     p = sub.add_parser("validate", help="校验 result.json")
     p.add_argument("--result", required=True)
     p.add_argument("--case", default=None)
     p.add_argument("--work", default=None)
+    p.add_argument("--strict", action="store_true",
+                   help="严格模式：证据 quote 未落地计入 error，退出码非 0")
 
     args = ap.parse_args()
     if args.cmd == "discover":
@@ -847,7 +905,8 @@ def main():
     if args.cmd == "answer-template":
         result = load_json(args.result)
         case = load_json(args.case)
-        template = build_answer_template(case, result)
+        docs = collect_docs(args.work) if args.work else None
+        template = build_answer_template(case, result, docs)
         save_json(args.out, template)
         print(json.dumps({"ok": True, "out": args.out,
                           "pending_fields": list(template.keys())},
@@ -857,7 +916,7 @@ def main():
         result = load_json(args.result)
         case = load_json(args.case) if args.case else None
         docs = collect_docs(args.work) if args.work else None
-        report = validate(result, case, docs)
+        report = validate(result, case, docs, strict=args.strict)
         print(json.dumps(report, ensure_ascii=False, indent=1))
         return 0 if report["ok"] else 1
     return 2

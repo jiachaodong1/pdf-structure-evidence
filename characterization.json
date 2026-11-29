@@ -1,6 +1,6 @@
 {
   "skill": "pdf-structure-evidence",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "deviations_from_paper": [],
   "notes": "本题是 Skill 任务，不存在“复现论文数值”的偏差指标；characterization 记录解析器的已知失败模式与边界。",
   "failure_modes": [
@@ -45,6 +45,18 @@
       "impact": "900 秒预算内无法解析全部页面",
       "detection": "运行时耗时接近上限",
       "handling": "用 --max-pages 限制并在 uncertainty 说明仅解析部分页"
+    },
+    {
+      "mode": "输入目录无 PDF（材料缺失）",
+      "impact": "无可解析对象，不产出结构化字段",
+      "detection": "递归扫描未发现 .pdf 且无解析错误",
+      "handling": "result.status=undetermined，uncertainty 写明材料缺失；退出码 0"
+    },
+    {
+      "mode": "PDF 存在但全部解析失败",
+      "impact": "无可用解析文档",
+      "detection": "parse_errors 非空且 docs 为空",
+      "handling": "result.status=failed，错误路径与原因写入 uncertainty；退出码 0，兜底 result.json 已落盘"
     }
   ]
 }

@@ -118,9 +118,13 @@ python3 "$SKILL_DIR/scripts/contract.py" apply \
 
 python3 "$SKILL_DIR/scripts/contract.py" validate \
   --result /app/output/result.json --case /input/case.json --work /app/work
+
+# 本地自证：strict 模式下未落地的证据 quote 计入 error，退出码非 0
+python3 "$SKILL_DIR/scripts/contract.py" validate --strict \
+  --result /app/output/result.json --case /input/case.json --work /app/work
 ```
 
-`validate` 返回 `ok: true` 才算完成；若报字段缺失或占位符，继续补答或把 status 改为 `partial` 并写明原因。
+`validate` 返回 `ok: true` 才算完成；`evidence_unverified` 必须为 0 才允许 `status: success`。若报字段缺失或占位符，继续补答或把 status 改为 `partial` 并写明原因。
 
 ### 第 3 步：保存与降级
 
@@ -135,11 +139,11 @@ python3 "$SKILL_DIR/scripts/contract.py" validate \
 - 契约可以是字典（字段 → 说明）、列表（字段名或 `{name, description}`）或 JSON 字符串
 - 找不到契约时，使用默认结构字段：`title, abstract, sections, tables, figures, formulas, references, full_text, page_count`
 - 契约字段名不做改名；`contract.py` 会把常见别名映射到解析器的标准字段（如 `paper_title` → title、`section_hierarchy` → sections）
-- 若契约字段是题目问题（如 `main_contribution`），脚本会留空并列入 `pending_fields`，由 Agent 依据原文补答
+- 若契约字段是题目问题（如 `main_contribution`），脚本会留空并列入 `pending_fields`；`answers.template.json` 的 `_candidates` 只放按关键词检索到的候选证据块，需 Agent 核对后引用，不得直接当作答案
 
 ## 证据与诚实性规则
 
-1. 每条关键结论给 `page` + `block_id`；表格/图给 `artifact_id`；引用原文片段放 `quote`。`validate` 会检查 `quote` 是否真的出现在对应 block 原文中，不一致会给出 warning
+1. 每条关键结论给 `page` + `block_id`；表格/图给 `artifact_id`；引用原文片段放 `quote`。`validate` 会检查 `quote` 是否真的出现在对应 block 或 artifact（题注/原文文本）中，不一致会给出 warning；`--strict` 下计为 error
 2. 原文未报告、无法判断、材料冲突要分别写明，不能把“无法判断”写成事实
 3. 扫描页没有 OCR 时，保留 `low_text_pages` 与 `uncertainty`，不猜文字
 4. 表格单元格为空就留空，不补数字；跨页续表只建立 `continued_from` 关联，不强行合并

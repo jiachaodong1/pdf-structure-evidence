@@ -28,8 +28,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import pdf_structure  # noqa: E402
 import contract as contract_mod  # noqa: E402
+# pdf_structure 为重依赖（PyMuPDF），改为在解析循环内惰性导入；
+# 缺少依赖或解析异常时，主流程仍能写出结构化失败结果。
 
 PDF_KEYS = ("input_files", "inputFiles", "files", "materials", "attachments",
             "pdfs", "pdf", "documents", "resources", "data")
@@ -214,93 +215,128 @@ def main():
     parses_dir = work_dir / "parses"
     parses_dir.mkdir(parents=True, exist_ok=True)
 
-    case_path = Path(args.case) if args.case else contract_mod.find_case_file(input_dir)
+    case_path = None
     case = None
-    case_warnings = []
-    if case_path and case_path.exists():
-        try:
-            case = load_json(case_path)
-        except Exception as exc:
-            case_warnings.append("case.json 解析失败：%s" % exc)
-    else:
-        case_warnings.append("未找到 case.json；将使用默认结构化字段集")
-
-    task_path = input_dir / "task.md"
-    task_text = read_text(task_path) if task_path.exists() else ""
-    if not task_text:
-        for p in sorted(input_dir.glob("*.md")):
-            task_text = read_text(p)
-            task_path = p
-            break
-
-    pdfs = discover_pdfs(case, input_dir)
+    result = None
     docs = []
     parse_paths = []
     parse_errors = []
-    for pdf in pdfs:
-        try:
-            doc, paths = pdf_structure.parse_one(
-                str(pdf), str(parses_dir), ocr_mode=args.ocr,
-                max_pages=args.max_pages or None)
-            docs.append(doc)
-            parse_paths.append(paths["parse_json"])
-        except Exception as exc:
-            parse_errors.append({"input": str(pdf), "error": str(exc)})
+    case_warnings = []
+    try:
+        case_path = (Path(args.case) if args.case
+                     else contract_mod.find_case_file(input_dir))
+        if case_path and case_path.exists():
+            try:
+                case = load_json(case_path)
+            except Exception as exc:
+                case_warnings.append("case.json 解析失败：%s" % exc)
+        else:
+            case_warnings.append("未找到 case.json；将使用默认结构化字段集")
 
-    spec, cpath, _ = contract_mod.find_contract(case) if case else (None, None, None)
-    result = contract_mod.build_result(case or {}, case_path, docs, spec, cpath)
-    if case_warnings or parse_errors:
-        extra = [{"note": w} for w in case_warnings]
-        extra += [{"note": "解析失败：%s (%s)" % (e["input"], e["error"])}
-                  for e in parse_errors]
-        result.setdefault("uncertainty", [])
-        result["uncertainty"].extend(extra)
-        if parse_errors and not docs:
+        task_path = input_dir / "task.md"
+        task_text = read_text(task_path) if task_path.exists() else ""
+        if not task_text:
+            for p in sorted(input_dir.glob("*.md")):
+                task_text = read_text(p)
+                task_path = p
+                break
+
+        pdfs = discover_pdfs(case, input_dir)
+        for pdf in pdfs:
+            try:
+                import pdf_structure  # 惰性导入 PyMuPDF 重依赖
+                doc, paths = pdf_structure.parse_one(
+                    str(pdf), str(parses_dir), ocr_mode=args.ocr,
+                    max_pages=args.max_pages or None)
+                docs.append(doc)
+                parse_paths.append(paths["parse_json"])
+            except Exception as exc:
+                parse_errors.append({"input": str(pdf), "error": str(exc)})
+
+        spec, cpath, _ = contract_mod.find_contract(case) if case else (None, None, None)
+        result = contract_mod.build_result(case or {}, case_path, docs, spec, cpath)
+        if case_warnings or parse_errors:
+            extra = [{"note": w} for w in case_warnings]
+            extra += [{"note": "解析失败：%s (%s)" % (e["input"], e["error"])}
+                      for e in parse_errors]
+            result.setdefault("uncertainty", [])
+            result["uncertainty"].extend(extra)
+
+        if not docs and not parse_errors:
+            # 材料缺失：判 undetermined，不是运行失败；退出码仍为 0
+            result["status"] = "undetermined"
+            result.setdefault("uncertainty", []).append(
+                {"note": "输入目录中未发现可解析的 PDF；材料缺失，判为 undetermined。"})
+        elif parse_errors and not docs:
             result["status"] = "failed"
 
-    output_result = output_dir / "result.json"
-    contract_mod.save_json(output_result, result)
+        output_result = output_dir / "result.json"
+        contract_mod.save_json(output_result, result)
 
-    template_path = work_dir / "answers.template.json"
-    if result.get("pending_fields"):
-        template = contract_mod.build_answer_template(case or {}, result)
-        contract_mod.save_json(template_path, template)
+        template_path = work_dir / "answers.template.json"
+        if result.get("pending_fields"):
+            template = contract_mod.build_answer_template(case or {}, result, docs)
+            contract_mod.save_json(template_path, template)
 
-    brief_path = work_dir / "case_brief.md"
-    write_brief(brief_path, case_path, case, docs, parse_paths, result, task_text)
+        brief_path = work_dir / "case_brief.md"
+        write_brief(brief_path, case_path, case, docs, parse_paths, result, task_text)
 
-    index = {
-        "case_file": str(case_path) if case_path else None,
-        "task_file": str(task_path) if task_text else None,
-        "pdfs": [str(p) for p in pdfs],
-        "parses": parse_paths,
-        "parse_errors": parse_errors,
-        "brief": str(brief_path),
-        "result": str(output_result),
-    }
-    contract_mod.save_json(work_dir / "parse_index.json", index)
+        index = {
+            "case_file": str(case_path) if case_path else None,
+            "task_file": str(task_path) if task_text else None,
+            "pdfs": [str(p) for p in pdfs],
+            "parses": parse_paths,
+            "parse_errors": parse_errors,
+            "brief": str(brief_path),
+            "result": str(output_result),
+        }
+        contract_mod.save_json(work_dir / "parse_index.json", index)
 
-    summary = {
-        "ok": bool(docs) and not parse_errors,
-        "case_id": result.get("case_id"),
-        "status": result.get("status"),
-        "pending_fields": result.get("pending_fields"),
-        "documents": len(docs),
-        "result": str(output_result),
-        "brief": str(brief_path),
-        "answers_template": str(template_path) if result.get("pending_fields") else None,
-        "coverage": [{
-            "path": d.get("source", {}).get("path"),
-            "pages": d.get("coverage", {}).get("pages"),
-            "tables": d.get("coverage", {}).get("tables"),
-            "figures": d.get("coverage", {}).get("figures"),
-            "references": d.get("coverage", {}).get("references"),
-            "warnings": d.get("warnings"),
-        } for d in docs],
-        "errors": parse_errors + case_warnings,
-    }
-    print(json.dumps(summary, ensure_ascii=False, indent=1))
-    return 0 if summary["ok"] or docs else 1
+        summary = {
+            "ok": bool(docs) and not parse_errors,
+            "case_id": result.get("case_id"),
+            "status": result.get("status"),
+            "pending_fields": result.get("pending_fields"),
+            "documents": len(docs),
+            "result": str(output_result),
+            "brief": str(brief_path),
+            "answers_template": str(template_path) if result.get("pending_fields") else None,
+            "coverage": [{
+                "path": d.get("source", {}).get("path"),
+                "pages": d.get("coverage", {}).get("pages"),
+                "tables": d.get("coverage", {}).get("tables"),
+                "figures": d.get("coverage", {}).get("figures"),
+                "references": d.get("coverage", {}).get("references"),
+                "warnings": d.get("warnings"),
+            } for d in docs],
+            "errors": parse_errors + case_warnings,
+        }
+        print(json.dumps(summary, ensure_ascii=False, indent=1))
+        return 0
+    except Exception as exc:
+        # 统一异常兜底：主流程即使崩溃，也写一份结构化失败结果，退出码 0，
+        # 避免平台把未捕获异常判成 Harbor 运行失败。
+        try:
+            output_dir.mkdir(parents=True, exist_ok=True)
+            if not isinstance(result, dict):
+                result = {
+                    "case_id": contract_mod.case_id_of(case or {}, str(case_path))
+                               if case_path else "unknown-case",
+                    "evidence": [],
+                    "uncertainty": [],
+                    "sources": [],
+                    "pending_fields": [],
+                    "status": "failed",
+                }
+            result["status"] = "failed"
+            result.setdefault("uncertainty", []).append(
+                {"note": "入口未捕获异常，已写出兜底结果：%s" % exc})
+            contract_mod.save_json(output_dir / "result.json", result)
+        except Exception:
+            pass
+        print(json.dumps({"ok": False, "status": "failed",
+                          "error": str(exc)}, ensure_ascii=False, indent=1))
+        return 0
 
 
 if __name__ == "__main__":

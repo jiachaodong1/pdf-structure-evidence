@@ -39,7 +39,7 @@ except ImportError:  # 兼容旧版本
         fitz = None
 
 SCHEMA_VERSION = "1.0"
-TOOL_VERSION = "1.1.0"
+TOOL_VERSION = "1.2.0"
 
 # 常见连字与特殊空格，仅用于生成可检索的归一化文本，不覆盖原始文本
 LIGATURE_MAP = {
@@ -1266,6 +1266,7 @@ def parse_one(pdf_path, outdir, ocr_mode="auto", max_pages=None):
     doc = build_document(pdf_path, outdir, ocr_mode=ocr_mode, max_pages=max_pages)
     stem = Path(pdf_path).stem
     outdir = Path(outdir)
+    outdir.mkdir(parents=True, exist_ok=True)
     json_path = outdir / (stem + ".parse.json")
     md_path = outdir / (stem + ".parse.md")
     report_path = outdir / (stem + ".report.json")

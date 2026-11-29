@@ -8,8 +8,12 @@
 |----------|----------|------|
 | 加密 PDF | `doc.needs_pass` 为真且空密码失败 | 解析器抛错；result 写 `failed`，说明需要密码 |
 | 损坏 PDF | `fitz.open` 抛异常 | 记录错误与文件路径，不产出伪结构 |
-| 无 PDF | 递归扫描未发现 `.pdf` | `status: failed`，`uncertainty` 写明 |
+| 无 PDF（材料缺失） | 递归扫描未发现 `.pdf` | `status: undetermined`，`uncertainty` 写明；退出码 0，按“无法判断”处理 |
+| PDF 存在但全部解析失败 | `parse_errors` 非空且 `docs` 为空 | `status: failed`，原因写入 `uncertainty`；退出码仍为 0，结构化失败结果落盘 |
 | PDF 路径含中文/空格 | 文件系统路径 | 脚本使用 `Path` 与 `str()`，已验证中文路径 |
+
+> 退出码约定：入口在任何失败路径都会先写出 `result.json` 兜底，再以退出码 0 结束；
+> 材料缺失、无法判断、运行失败的区别由 `result.status` 与 `uncertainty` 表达，不靠非零退出码。
 
 ## 2. 文本层
 

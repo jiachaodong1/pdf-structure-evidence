@@ -1,0 +1,14 @@
+{
+ "_note": "示例输入（示例，不是正式案例）。实际运行时 paper.pdf 由平台提供；本包不附带 PDF。",
+ "case_id": "example-nanopub-001",
+ "input_files": ["paper.pdf"],
+ "task": "从论文中提取可验证的科学断言，组织为 nanopublication 结构（assertion/provenance/pubinfo/evidence），关键结论回到原文证据（页码 + block/表格/图 + quote）。",
+ "output_contract": {
+  "nanopublications": "按 nanopublication 结构组织的断言列表：assertion（主张/三元组/文本）、provenance（来源、方法、页码/block）、pubinfo（生成者/时间/来源文献）、evidence（最小证据片段与位置）",
+  "assertions": "断言列表（与 nanopublications 对应，含 np_id 与三元组）",
+  "evidence": "证据列表（每条含 np_id、type、page、block_id 或 artifact_id、quote）",
+  "provenance": "来源元数据（来源文献、源文件、方法）",
+  "pubinfo": "生成者与生成时间信息",
+  "publication": "来源文献元数据（标题、作者、年份、版本、标识符）"
+ }
+}

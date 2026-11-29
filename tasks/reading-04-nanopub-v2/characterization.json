@@ -1,0 +1,183 @@
+{
+  "skill": "pdf-nanopub-evidence",
+  "version": "2.0.0",
+  "goal": "从科研 PDF 确定性生成可核验的 nanopublication 断言，自动填满契约字段，标准契约下 status=success、pending_fields=[]、validate ok=true。",
+  "deviations_from_paper": [],
+  "notes": "本题是 Skill 任务，不存在“复现论文数值”的偏差指标；characterization 记录断言管线与解析器的已知失败模式与边界。测试材料均为公开论文（arXiv:2608.17550、arXiv:1706.03762）或构造样例，不含私有材料。",
+  "auto_filled_fields": [
+    "nanopublications",
+    "assertions",
+    "evidence",
+    "provenance",
+    "pubinfo",
+    "publication",
+    "quality_report"
+  ],
+  "pending_fields_standard_contract": [],
+  "quality_gate": {
+    "hard_reject": [
+      "quote_not_grounded (C4)",
+      "incomplete_triple (C2)",
+      "predicate_direction (C9)",
+      "duplicate_id (C10)",
+      "duplicate (C11)",
+      "too_broad (C1 warn)",
+      "subject_missing_from_evidence (C5 warn)",
+      "quote_not_minimal (C8 warn)"
+    ],
+    "keep_with_low_confidence": [
+      "free predicate (C3 warn)",
+      "incomplete provenance (C6 warn)",
+      "non-standard evidence type (C7 warn)"
+    ],
+    "rejected_recorded_in": "quality_report.documents[].rejected"
+  },
+  "local_tests": [
+    {
+      "name": "public paper A (arXiv:2608.17550, 16 pages)",
+      "command": "python3 scripts/run_case.py --input <case> --output <out> --work <work> --max-claims 16",
+      "result": {
+        "status": "success",
+        "pending_fields": [],
+        "nanopublications": 16,
+        "validation_ok": true,
+        "validation_errors": 0,
+        "validation_warnings": 0,
+        "evidence_unverified": 0,
+        "elapsed_seconds_approx": 17.6
+      }
+    },
+    {
+      "name": "public paper B (arXiv:1706.03762 Attention Is All You Need, 15 pages)",
+      "result": {
+        "status": "success",
+        "pending_fields": [],
+        "nanopublications": 11,
+        "validation_ok": true,
+        "validation_errors": 0,
+        "validation_warnings": 0,
+        "evidence_unverified": 0,
+        "authors_recovered": 8,
+        "authors_source": "front_page_heuristic",
+        "elapsed_seconds_approx": 11.9
+      }
+    },
+    {
+      "name": "Chinese constructed parse (1 page)",
+      "result": {"status": "success", "accepted": 4, "pending_fields": []}
+    },
+    {
+      "name": "Chinese contract field aliases (断言集/证据/来源/生成信息/来源文献)",
+      "result": {"status": "success", "pending_fields": [], "validation_ok": true}
+    },
+    {
+      "name": "two PDFs in one case",
+      "result": {"status": "success", "nanopublications": 27, "validation_ok": true,
+                 "evidence_unverified": 0}
+    },
+    {
+      "name": "no output_contract",
+      "result": {"status": "success", "nanopublications": 11, "pending_fields": []}
+    },
+    {
+      "name": "missing input PDF",
+      "result": {"status": "failed", "nanopublications": 0,
+                 "note": "不编造断言，uncertainty 说明输入缺失"}
+    },
+    {
+      "name": "blank/no-text document",
+      "result": {"nanopublications": 0, "gaps": 3,
+                 "note": "不猜文字，记录缺口"}
+    },
+    {
+      "name": "extract.py --selftest negative cases",
+      "result": {"ok": true, "tests": 8,
+                 "covered": ["valid_assertion", "fabricated_quote",
+                             "missing_subject", "predicate_direction",
+                             "too_broad", "incomplete_triple",
+                             "extract_from_text", "duplicate_candidate"]}
+    }
+  ],
+  "failure_modes": [
+    {
+      "mode": "谓词词表未覆盖的有效主张",
+      "impact": "漏抽该条断言",
+      "detection": "quality_report 候选数/缺口",
+      "handling": "记录 gap，不编造；扩展词表后重跑"
+    },
+    {
+      "mode": "回指主语不在 quote 中",
+      "impact": "主体与证据对应关系存疑",
+      "detection": "C5 主体落地警告",
+      "handling": "输出前拒绝；不猜前文主体"
+    },
+    {
+      "mode": "断言过宽（复合句未拆）",
+      "impact": "一条断言含多条主张",
+      "detection": "C1：连接词 ≥2 或长度 >600",
+      "handling": "按分号/对照从句/编号列表拆分；仍过宽则拒绝"
+    },
+    {
+      "mode": "quote 编造或跨块拼合",
+      "impact": "证据无法回查",
+      "detection": "C4：quote 归一化后不在对应 block/artifact 原文",
+      "handling": "输出前拒绝；quality_report 记录"
+    },
+    {
+      "mode": "近重复断言（摘要与结论复述）",
+      "impact": "断言集冗余",
+      "detection": "文本相似度≥0.82 / 同主谓宾 object 相似≥0.60 / 三元组相同",
+      "handling": "候选级去重；跨文档相似度≥0.90 去重"
+    },
+    {
+      "mode": "谓词方向错误",
+      "impact": "主体/客体倒置",
+      "detection": "C9：非对称谓词 subject=object",
+      "handling": "输出前拒绝"
+    },
+    {
+      "mode": "多 PDF 的 block_id 重名",
+      "impact": "quote 回查到错误文档",
+      "detection": "validate evidence_unverified 升高",
+      "handling": "evidence/provenance 带 document 路径，校验时限定来源"
+    },
+    {
+      "mode": "扫描页且环境无 Tesseract",
+      "impact": "该页无正文块",
+      "detection": "coverage.low_text_pages",
+      "handling": "uncertainty 如实标注，不猜文字"
+    },
+    {
+      "mode": "首页跨栏导致阅读顺序局部串栏",
+      "impact": "候选句子顺序不连续",
+      "detection": "人工抽查 parse.md 首页",
+      "handling": "断言定位按 block_id 仍可回查；不依赖顺序拼接"
+    },
+    {
+      "mode": "作者元数据缺失",
+      "impact": "publication.authors 为空",
+      "detection": "doc authors 与 PDF metadata 均为空",
+      "handling": "首页启发式补全并标注 authors_source / uncertainty"
+    },
+    {
+      "mode": "契约字段名变体（中文/别名）",
+      "impact": "字段错名导致 judge 判缺失",
+      "detection": "contract.py 别名映射",
+      "handling": "按契约原名回填，同时补齐标准字段"
+    },
+    {
+      "mode": "预算不足（64 请求 / 900 秒）",
+      "impact": "人工精修不完整",
+      "detection": "剩余请求/时间预算",
+      "handling": "run_case 已提前落盘完整结果；低置信度标注，不阻塞主交付"
+    }
+  ],
+  "reproducibility": {
+    "public_materials": ["arXiv:2608.17550", "arXiv:1706.03762"],
+    "commands": [
+      "python3 scripts/extract.py --selftest",
+      "python3 scripts/run_case.py --input <case_dir> --output <out_dir> --work <work_dir>"
+    ],
+    "network": "不联网"
+  }
+}

@@ -1,0 +1,630 @@
+{
+ "_note": "20 条真实断言样例，来自公开论文 arXiv:2608.17550 与 arXiv:1706.03762 的本地实际运行片段；仅作接口与规则示例，不是平台正式案例结果，也不代表官方评分。",
+ "_source_materials": [
+  "arXiv:2608.17550",
+  "arXiv:1706.03762"
+ ],
+ "_count": 20,
+ "samples": [
+  {
+   "sample_id": "sample-01",
+   "source": "arXiv:2608.17550",
+   "publication_title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+   "np_id": "np-1",
+   "assertion": {
+    "text": "we introduce CADP-Bench",
+    "triple": {
+     "subject": "this paper",
+     "predicate": "introduces",
+     "object": "CADP-Bench"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "evidence": {
+    "type": "direct_quote",
+    "page": 1,
+    "block_id": "p1-b27",
+    "quote": "we introduce CADP-Bench"
+   },
+   "location": {
+    "page": 1,
+    "block_id": "p1-b27",
+    "section": "Abstract"
+   },
+   "confidence": {
+    "level": "high",
+    "score": 0.95
+   }
+  },
+  {
+   "sample_id": "sample-02",
+   "source": "arXiv:2608.17550",
+   "publication_title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+   "np_id": "np-2",
+   "assertion": {
+    "text": "Results show that even frontier models still struggle to produce high-fidelity executable reconstructions",
+    "triple": {
+     "subject": "Results",
+     "predicate": "shows",
+     "object": "even frontier models still struggle to produce high-fidelity executable reconstructions"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "evidence": {
+    "type": "direct_quote",
+    "page": 1,
+    "block_id": "p1-b27",
+    "quote": "Results show that even frontier models still struggle to produce high-fidelity executable reconstructions"
+   },
+   "location": {
+    "page": 1,
+    "block_id": "p1-b27",
+    "section": "Abstract"
+   },
+   "confidence": {
+    "level": "high",
+    "score": 0.95
+   }
+  },
+  {
+   "sample_id": "sample-03",
+   "source": "arXiv:2608.17550",
+   "publication_title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+   "np_id": "np-3",
+   "assertion": {
+    "text": "We therefore propose Compilable Academic Document Parsing (CADP)",
+    "triple": {
+     "subject": "this paper",
+     "predicate": "proposes",
+     "object": "Compilable Academic Document Parsing (CADP)"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "evidence": {
+    "type": "direct_quote",
+    "page": 1,
+    "block_id": "p1-b27",
+    "quote": "We therefore propose Compilable Academic Document Parsing (CADP)"
+   },
+   "location": {
+    "page": 1,
+    "block_id": "p1-b27",
+    "section": "Abstract"
+   },
+   "confidence": {
+    "level": "high",
+    "score": 0.95
+   }
+  },
+  {
+   "sample_id": "sample-04",
+   "source": "arXiv:2608.17550",
+   "publication_title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+   "np_id": "np-4",
+   "assertion": {
+    "text": "We present CADP",
+    "triple": {
+     "subject": "this paper",
+     "predicate": "presents",
+     "object": "CADP"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "evidence": {
+    "type": "direct_quote",
+    "page": 9,
+    "block_id": "p9-b3",
+    "quote": "We present CADP"
+   },
+   "location": {
+    "page": 9,
+    "block_id": "p9-b3",
+    "section": "6 Conclusion"
+   },
+   "confidence": {
+    "level": "high",
+    "score": 0.95
+   }
+  },
+  {
+   "sample_id": "sample-05",
+   "source": "arXiv:2608.17550",
+   "publication_title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+   "np_id": "np-5",
+   "assertion": {
+    "text": "Experiments on SOTA MLLMs and an exploratory multi-agent baseline show that high-fidelity executable reconstruction remains challenging",
+    "triple": {
+     "subject": "Experiments on SOTA MLLMs and an exploratory multi-agent baseline",
+     "predicate": "shows",
+     "object": "high-fidelity executable reconstruction remains challenging"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "evidence": {
+    "type": "direct_quote",
+    "page": 9,
+    "block_id": "p9-b3",
+    "quote": "Experiments on SOTA MLLMs and an exploratory multi-agent baseline show that high-fidelity executable reconstruction remains challenging"
+   },
+   "location": {
+    "page": 9,
+    "block_id": "p9-b3",
+    "section": "6 Conclusion"
+   },
+   "confidence": {
+    "level": "high",
+    "score": 0.95
+   }
+  },
+  {
+   "sample_id": "sample-06",
+   "source": "arXiv:2608.17550",
+   "publication_title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+   "np_id": "np-6",
+   "assertion": {
+    "text": "structured LATEX+Python improves downstream comprehension, particularly for mediumtier models",
+    "triple": {
+     "subject": "structured LATEX+Python",
+     "predicate": "improves",
+     "object": "downstream comprehension, particularly for mediumtier models"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "evidence": {
+    "type": "direct_quote",
+    "page": 9,
+    "block_id": "p9-b3",
+    "quote": "structured LATEX+Python improves downstream comprehension, particularly for mediumtier models"
+   },
+   "location": {
+    "page": 9,
+    "block_id": "p9-b3",
+    "section": "6 Conclusion"
+   },
+   "confidence": {
+    "level": "high",
+    "score": 0.95
+   }
+  },
+  {
+   "sample_id": "sample-07",
+   "source": "arXiv:2608.17550",
+   "publication_title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+   "np_id": "np-7",
+   "assertion": {
+    "text": "we employ a strict variant, VRF-S, for tables and pseudocode",
+    "triple": {
+     "subject": "this paper",
+     "predicate": "uses",
+     "object": "a strict variant, VRF-S, for tables and pseudocode"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "evidence": {
+    "type": "direct_quote",
+    "page": 5,
+    "block_id": "p5-b32",
+    "quote": "we employ a strict variant, VRF-S, for tables and pseudocode"
+   },
+   "location": {
+    "page": 5,
+    "block_id": "p5-b32",
+    "section": "3.5 Evaluation Metrics"
+   },
+   "confidence": {
+    "level": "high",
+    "score": 0.95
+   }
+  },
+  {
+   "sample_id": "sample-08",
+   "source": "arXiv:2608.17550",
+   "publication_title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+   "np_id": "np-8",
+   "assertion": {
+    "text": "The final benchmark score for a given category is obtained by averaging either VRF-S(𝑥) or VRF-A(𝑥) over all samples in the dataset, effectively guaranteeing precise evaluation",
+    "triple": {
+     "subject": "The final benchmark score for a given category",
+     "predicate": "is_obtained",
+     "object": "by averaging either VRF-S(𝑥) or VRF-A(𝑥) over all samples in the dataset, effectively guaranteeing precise evaluation"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "evidence": {
+    "type": "direct_quote",
+    "page": 5,
+    "block_id": "p5-b43",
+    "quote": "The final benchmark score for a given category is obtained by averaging either VRF-S(𝑥) or VRF-A(𝑥) over all samples in the dataset, effectively guaranteeing precise evaluation"
+   },
+   "location": {
+    "page": 5,
+    "block_id": "p5-b43",
+    "section": "3.5 Evaluation Metrics"
+   },
+   "confidence": {
+    "level": "high",
+    "score": 0.95
+   }
+  },
+  {
+   "sample_id": "sample-09",
+   "source": "arXiv:2608.17550",
+   "publication_title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+   "np_id": "np-9",
+   "assertion": {
+    "text": "Frontier models achieve exceptionally high execution rates",
+    "triple": {
+     "subject": "Frontier models",
+     "predicate": "achieves",
+     "object": "exceptionally high execution rates"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "evidence": {
+    "type": "direct_quote",
+    "page": 6,
+    "block_id": "p6-b27",
+    "quote": "Frontier models achieve exceptionally high execution rates"
+   },
+   "location": {
+    "page": 6,
+    "block_id": "p6-b27",
+    "section": "4.3 Main Results (RQ1 & RQ2)"
+   },
+   "confidence": {
+    "level": "high",
+    "score": 0.95
+   }
+  },
+  {
+   "sample_id": "sample-10",
+   "source": "arXiv:2608.17550",
+   "publication_title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+   "np_id": "np-10",
+   "assertion": {
+    "text": "The proposed CADP paradigm extends beyond benchmark performance",
+    "triple": {
+     "subject": "The proposed CADP paradigm",
+     "predicate": "extends",
+     "object": "beyond benchmark performance"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "evidence": {
+    "type": "direct_quote",
+    "page": 8,
+    "block_id": "p8-b47",
+    "quote": "The proposed CADP paradigm extends beyond benchmark performance"
+   },
+   "location": {
+    "page": 8,
+    "block_id": "p8-b47",
+    "section": "5 Discussion"
+   },
+   "confidence": {
+    "level": "high",
+    "score": 0.94
+   }
+  },
+  {
+   "sample_id": "sample-11",
+   "source": "arXiv:1706.03762",
+   "publication_title": "Attention Is All You Need",
+   "np_id": "np-1",
+   "assertion": {
+    "text": "Our model achieves 28.4 BLEU on the WMT 2014 Englishto-German translation task",
+    "triple": {
+     "subject": "this paper",
+     "predicate": "achieves",
+     "object": "28.4 BLEU on the WMT 2014 Englishto-German translation task"
+    },
+    "scope": "on the WMT 2014 Englishto-German translation task",
+    "modality": "reported"
+   },
+   "evidence": {
+    "type": "direct_quote",
+    "page": 1,
+    "block_id": "p1-b15",
+    "quote": "Our model achieves 28.4 BLEU on the WMT 2014 Englishto-German translation task"
+   },
+   "location": {
+    "page": 1,
+    "block_id": "p1-b15",
+    "section": "Abstract"
+   },
+   "confidence": {
+    "level": "high",
+    "score": 0.95
+   }
+  },
+  {
+   "sample_id": "sample-12",
+   "source": "arXiv:1706.03762",
+   "publication_title": "Attention Is All You Need",
+   "np_id": "np-2",
+   "assertion": {
+    "text": "We propose a new simple network architecture, the Transformer",
+    "triple": {
+     "subject": "this paper",
+     "predicate": "proposes",
+     "object": "a new simple network architecture, the Transformer"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "evidence": {
+    "type": "direct_quote",
+    "page": 1,
+    "block_id": "p1-b15",
+    "quote": "We propose a new simple network architecture, the Transformer"
+   },
+   "location": {
+    "page": 1,
+    "block_id": "p1-b15",
+    "section": "Abstract"
+   },
+   "confidence": {
+    "level": "high",
+    "score": 0.95
+   }
+  },
+  {
+   "sample_id": "sample-13",
+   "source": "arXiv:1706.03762",
+   "publication_title": "Attention Is All You Need",
+   "np_id": "np-3",
+   "assertion": {
+    "text": "We show that the Transformer generalizes well to other tasks by applying it successfully to English constituency parsing both with large and limited training data",
+    "triple": {
+     "subject": "this paper",
+     "predicate": "shows",
+     "object": "the Transformer generalizes well to other tasks by applying it successfully to English constituency parsing both with large and limited training data"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "evidence": {
+    "type": "direct_quote",
+    "page": 1,
+    "block_id": "p1-b15",
+    "quote": "We show that the Transformer generalizes well to other tasks by applying it successfully to English constituency parsing both with large and limited training data"
+   },
+   "location": {
+    "page": 1,
+    "block_id": "p1-b15",
+    "section": "Abstract"
+   },
+   "confidence": {
+    "level": "high",
+    "score": 0.95
+   }
+  },
+  {
+   "sample_id": "sample-14",
+   "source": "arXiv:1706.03762",
+   "publication_title": "Attention Is All You Need",
+   "np_id": "np-4",
+   "assertion": {
+    "text": "Experiments on two machine translation tasks show these models to be superior in quality",
+    "triple": {
+     "subject": "Experiments on two machine translation tasks",
+     "predicate": "shows",
+     "object": "these models to be superior in quality"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "evidence": {
+    "type": "direct_quote",
+    "page": 1,
+    "block_id": "p1-b15",
+    "quote": "Experiments on two machine translation tasks show these models to be superior in quality"
+   },
+   "location": {
+    "page": 1,
+    "block_id": "p1-b15",
+    "section": "Abstract"
+   },
+   "confidence": {
+    "level": "high",
+    "score": 0.95
+   }
+  },
+  {
+   "sample_id": "sample-15",
+   "source": "arXiv:1706.03762",
+   "publication_title": "Attention Is All You Need",
+   "np_id": "np-5",
+   "assertion": {
+    "text": "we presented the Transformer",
+    "triple": {
+     "subject": "this paper",
+     "predicate": "presents",
+     "object": "the Transformer"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "evidence": {
+    "type": "direct_quote",
+    "page": 10,
+    "block_id": "p10-b5",
+    "quote": "we presented the Transformer"
+   },
+   "location": {
+    "page": 10,
+    "block_id": "p10-b5",
+    "section": "7 Conclusion"
+   },
+   "confidence": {
+    "level": "high",
+    "score": 0.95
+   }
+  },
+  {
+   "sample_id": "sample-16",
+   "source": "arXiv:1706.03762",
+   "publication_title": "Attention Is All You Need",
+   "np_id": "np-6",
+   "assertion": {
+    "text": "we achieve a new state of the art",
+    "triple": {
+     "subject": "this paper",
+     "predicate": "achieves",
+     "object": "a new state of the art"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "evidence": {
+    "type": "direct_quote",
+    "page": 10,
+    "block_id": "p10-b6",
+    "quote": "we achieve a new state of the art"
+   },
+   "location": {
+    "page": 10,
+    "block_id": "p10-b6",
+    "section": "7 Conclusion"
+   },
+   "confidence": {
+    "level": "high",
+    "score": 0.95
+   }
+  },
+  {
+   "sample_id": "sample-17",
+   "source": "arXiv:1706.03762",
+   "publication_title": "Attention Is All You Need",
+   "np_id": "np-7",
+   "assertion": {
+    "text": "our best model outperforms even all previously reported ensembles",
+    "triple": {
+     "subject": "our best model",
+     "predicate": "outperforms",
+     "object": "even all previously reported ensembles"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "evidence": {
+    "type": "direct_quote",
+    "page": 10,
+    "block_id": "p10-b6",
+    "quote": "our best model outperforms even all previously reported ensembles"
+   },
+   "location": {
+    "page": 10,
+    "block_id": "p10-b6",
+    "section": "7 Conclusion"
+   },
+   "confidence": {
+    "level": "high",
+    "score": 0.95
+   }
+  },
+  {
+   "sample_id": "sample-18",
+   "source": "arXiv:1706.03762",
+   "publication_title": "Attention Is All You Need",
+   "np_id": "np-8",
+   "assertion": {
+    "text": "the Transformer can be trained significantly faster than architectures based on recurrent or convolutional layers",
+    "triple": {
+     "subject": "the Transformer",
+     "predicate": "is_trained",
+     "object": "significantly faster than architectures based on recurrent or convolutional layers"
+    },
+    "scope": null,
+    "modality": "possible"
+   },
+   "evidence": {
+    "type": "direct_quote",
+    "page": 10,
+    "block_id": "p10-b6",
+    "quote": "the Transformer can be trained significantly faster than architectures based on recurrent or convolutional layers"
+   },
+   "location": {
+    "page": 10,
+    "block_id": "p10-b6",
+    "section": "7 Conclusion"
+   },
+   "confidence": {
+    "level": "high",
+    "score": 0.95
+   }
+  },
+  {
+   "sample_id": "sample-19",
+   "source": "arXiv:1706.03762",
+   "publication_title": "Attention Is All You Need",
+   "np_id": "np-9",
+   "assertion": {
+    "text": "The Transformer allows for significantly more parallelization and can reach a new state of the art in translation quality after being trained for as little as twelve hours on eight P100 GPUs",
+    "triple": {
+     "subject": "The Transformer",
+     "predicate": "enables",
+     "object": "significantly more parallelization and can reach a new state of the art in translation quality after being trained for as little as twelve hours on eight P100 GPUs"
+    },
+    "scope": null,
+    "modality": "possible"
+   },
+   "evidence": {
+    "type": "direct_quote",
+    "page": 2,
+    "block_id": "p2-b4",
+    "quote": "The Transformer allows for significantly more parallelization and can reach a new state of the art in translation quality after being trained for as little as twelve hours on eight P100 GPUs"
+   },
+   "location": {
+    "page": 2,
+    "block_id": "p2-b4",
+    "section": "1 Introduction"
+   },
+   "confidence": {
+    "level": "high",
+    "score": 0.94
+   }
+  },
+  {
+   "sample_id": "sample-20",
+   "source": "arXiv:1706.03762",
+   "publication_title": "Attention Is All You Need",
+   "np_id": "np-10",
+   "assertion": {
+    "text": "We also experimented with using learned positional embeddings [9] instead",
+    "triple": {
+     "subject": "this paper",
+     "predicate": "uses",
+     "object": "learned positional embeddings [9] instead"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "evidence": {
+    "type": "direct_quote",
+    "page": 6,
+    "block_id": "p6-b6",
+    "quote": "We also experimented with using learned positional embeddings [9] instead"
+   },
+   "location": {
+    "page": 6,
+    "block_id": "p6-b6",
+    "section": "3.5 Positional Encoding"
+   },
+   "confidence": {
+    "level": "high",
+    "score": 0.94
+   }
+  }
+ ]
+}

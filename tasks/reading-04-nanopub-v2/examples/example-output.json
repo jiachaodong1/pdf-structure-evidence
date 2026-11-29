@@ -1,0 +1,591 @@
+{
+ "_example": true,
+ "_note": "示例输出：基于公开论文 arXiv:2608.17550 的实际运行片段（前 3 条断言），仅用于说明接口与字段，不是平台固定案例的正式结果。",
+ "case_id": "example-nanopub-001",
+ "publication": {
+  "title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+  "authors": [
+   "Rihui Jin",
+   "Jun Wang",
+   "chengyuan zhu",
+   "Liang Mingyu",
+   "Yue Gao",
+   "Li Yunxuan",
+   "Kuicai Dong",
+   "Guilin Qi",
+   "Lin Ren",
+   "Yongrui Chen",
+   "Xinbang Dai",
+   "Jiaqi Li",
+   "Tongtong Wu",
+   "Gholamreza Haffari"
+  ],
+  "authors_source": "pdf_metadata",
+  "year": 2026,
+  "year_source": "arxiv_id",
+  "arxiv_id": "2608.17550",
+  "version": "v1",
+  "doi": "10.1145/3767308.3836397",
+  "extraction_method": "pdf_structure 确定性解析 + 元数据"
+ },
+ "pubinfo": {
+  "creator": "pdf-nanopub-evidence-v2 (extract.py) v2.0.0",
+  "created": "2026-11-29T12:03:31.946498+00:00",
+  "license": "CC0（仅断言文本）；quote 版权属原文，仅供定位引用"
+ },
+ "nanopublications": [
+  {
+   "id": "np-1",
+   "assertion": {
+    "text": "we introduce CADP-Bench",
+    "triple": {
+     "subject": "this paper",
+     "predicate": "introduces",
+     "object": "CADP-Bench"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "provenance": {
+    "publication": {
+     "title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+     "authors": [
+      "Rihui Jin",
+      "Jun Wang",
+      "chengyuan zhu",
+      "Liang Mingyu",
+      "Yue Gao",
+      "Li Yunxuan",
+      "Kuicai Dong",
+      "Guilin Qi",
+      "Lin Ren",
+      "Yongrui Chen",
+      "Xinbang Dai",
+      "Jiaqi Li",
+      "Tongtong Wu",
+      "Gholamreza Haffari"
+     ],
+     "authors_source": "pdf_metadata",
+     "year": 2026,
+     "year_source": "arxiv_id",
+     "arxiv_id": "2608.17550",
+     "version": "v1",
+     "doi": "10.1145/3767308.3836397",
+     "extraction_method": "pdf_structure 确定性解析 + 元数据"
+    },
+    "location": {
+     "page": 1,
+     "document": "/input/arxiv-2608.17550.pdf",
+     "block_id": "p1-b27",
+     "section": "Abstract"
+    },
+    "method": "deterministic claim extraction v2.0.0：句子切分 + 谓词词表 + 原文 quote 绑定"
+   },
+   "pubinfo": {
+    "creator": "pdf-nanopub-evidence-v2 (extract.py) v2.0.0",
+    "license": "CC0（仅断言文本）；quote 版权属原文，仅供定位引用",
+    "created": "2026-11-29T12:03:31.948829+00:00"
+   },
+   "evidence": [
+    {
+     "type": "direct_quote",
+     "page": 1,
+     "quote": "we introduce CADP-Bench",
+     "document": "/input/arxiv-2608.17550.pdf",
+     "block_id": "p1-b27",
+     "section": "Abstract"
+    }
+   ],
+   "extraction": {
+    "rule": "active",
+    "matched_span": [
+     28,
+     37
+    ],
+    "sentence_id": "p1-b27-s3",
+    "strength": 3.4,
+    "extractor_version": "2.0.0"
+   },
+   "checks": [
+    {
+     "check": "C1_granularity",
+     "status": "pass",
+     "detail": "单条断言（连接词 0 个）"
+    },
+    {
+     "check": "C2_triple",
+     "status": "pass",
+     "detail": "三元组完整"
+    },
+    {
+     "check": "C3_predicate_vocab",
+     "status": "pass",
+     "detail": "谓词 introduces 在受控词表内（asymmetric）"
+    },
+    {
+     "check": "C9_direction",
+     "status": "pass",
+     "detail": "方向正确（非对称谓词，主体≠对象）"
+    },
+    {
+     "check": "C6_provenance",
+     "status": "pass",
+     "detail": "来源元数据完整（文献 + 位置）"
+    },
+    {
+     "check": "C4_evidence",
+     "status": "pass",
+     "detail": "quote 在原文 block p1-b27（p.1） 中找到"
+    },
+    {
+     "check": "C5_subject_in_evidence",
+     "status": "pass",
+     "detail": "主语为代词/泛指（'this paper'），跳过主体落地检查"
+    },
+    {
+     "check": "C10_id",
+     "status": "pass",
+     "detail": "id 唯一"
+    }
+   ],
+   "confidence": {
+    "level": "high",
+    "basis": "质量检查：0 失败 / 0 警告（见 checks 字段，判定依据见 references/assertion-rules.md）",
+    "score": 0.95,
+    "signals": [
+     "triple_complete",
+     "controlled_predicate",
+     "subject_grounded",
+     "quote_grounded",
+     "section:abstract"
+    ],
+    "review_required": false
+   }
+  },
+  {
+   "id": "np-2",
+   "assertion": {
+    "text": "Results show that even frontier models still struggle to produce high-fidelity executable reconstructions",
+    "triple": {
+     "subject": "Results",
+     "predicate": "shows",
+     "object": "even frontier models still struggle to produce high-fidelity executable reconstructions"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "provenance": {
+    "publication": {
+     "title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+     "authors": [
+      "Rihui Jin",
+      "Jun Wang",
+      "chengyuan zhu",
+      "Liang Mingyu",
+      "Yue Gao",
+      "Li Yunxuan",
+      "Kuicai Dong",
+      "Guilin Qi",
+      "Lin Ren",
+      "Yongrui Chen",
+      "Xinbang Dai",
+      "Jiaqi Li",
+      "Tongtong Wu",
+      "Gholamreza Haffari"
+     ],
+     "authors_source": "pdf_metadata",
+     "year": 2026,
+     "year_source": "arxiv_id",
+     "arxiv_id": "2608.17550",
+     "version": "v1",
+     "doi": "10.1145/3767308.3836397",
+     "extraction_method": "pdf_structure 确定性解析 + 元数据"
+    },
+    "location": {
+     "page": 1,
+     "document": "/input/arxiv-2608.17550.pdf",
+     "block_id": "p1-b27",
+     "section": "Abstract"
+    },
+    "method": "deterministic claim extraction v2.0.0：句子切分 + 谓词词表 + 原文 quote 绑定"
+   },
+   "pubinfo": {
+    "creator": "pdf-nanopub-evidence-v2 (extract.py) v2.0.0",
+    "license": "CC0（仅断言文本）；quote 版权属原文，仅供定位引用",
+    "created": "2026-11-29T12:03:31.948829+00:00"
+   },
+   "evidence": [
+    {
+     "type": "direct_quote",
+     "page": 1,
+     "quote": "Results show that even frontier models still struggle to produce high-fidelity executable reconstructions",
+     "document": "/input/arxiv-2608.17550.pdf",
+     "block_id": "p1-b27",
+     "section": "Abstract"
+    }
+   ],
+   "extraction": {
+    "rule": "active",
+    "matched_span": [
+     8,
+     12
+    ],
+    "sentence_id": "p1-b27-s5",
+    "strength": 3.2,
+    "extractor_version": "2.0.0"
+   },
+   "checks": [
+    {
+     "check": "C1_granularity",
+     "status": "pass",
+     "detail": "单条断言（连接词 0 个）"
+    },
+    {
+     "check": "C2_triple",
+     "status": "pass",
+     "detail": "三元组完整"
+    },
+    {
+     "check": "C3_predicate_vocab",
+     "status": "pass",
+     "detail": "谓词 shows 在受控词表内（asymmetric）"
+    },
+    {
+     "check": "C9_direction",
+     "status": "pass",
+     "detail": "方向正确（非对称谓词，主体≠对象）"
+    },
+    {
+     "check": "C6_provenance",
+     "status": "pass",
+     "detail": "来源元数据完整（文献 + 位置）"
+    },
+    {
+     "check": "C4_evidence",
+     "status": "pass",
+     "detail": "quote 在原文 block p1-b27（p.1） 中找到"
+    },
+    {
+     "check": "C5_subject_in_evidence",
+     "status": "pass",
+     "detail": "主体 'Results' 出现在证据片段中"
+    },
+    {
+     "check": "C10_id",
+     "status": "pass",
+     "detail": "id 唯一"
+    }
+   ],
+   "confidence": {
+    "level": "high",
+    "basis": "质量检查：0 失败 / 0 警告（见 checks 字段，判定依据见 references/assertion-rules.md）",
+    "score": 0.95,
+    "signals": [
+     "triple_complete",
+     "controlled_predicate",
+     "subject_grounded",
+     "quote_grounded",
+     "section:abstract"
+    ],
+    "review_required": false
+   }
+  },
+  {
+   "id": "np-3",
+   "assertion": {
+    "text": "We therefore propose Compilable Academic Document Parsing (CADP)",
+    "triple": {
+     "subject": "this paper",
+     "predicate": "proposes",
+     "object": "Compilable Academic Document Parsing (CADP)"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "provenance": {
+    "publication": {
+     "title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+     "authors": [
+      "Rihui Jin",
+      "Jun Wang",
+      "chengyuan zhu",
+      "Liang Mingyu",
+      "Yue Gao",
+      "Li Yunxuan",
+      "Kuicai Dong",
+      "Guilin Qi",
+      "Lin Ren",
+      "Yongrui Chen",
+      "Xinbang Dai",
+      "Jiaqi Li",
+      "Tongtong Wu",
+      "Gholamreza Haffari"
+     ],
+     "authors_source": "pdf_metadata",
+     "year": 2026,
+     "year_source": "arxiv_id",
+     "arxiv_id": "2608.17550",
+     "version": "v1",
+     "doi": "10.1145/3767308.3836397",
+     "extraction_method": "pdf_structure 确定性解析 + 元数据"
+    },
+    "location": {
+     "page": 1,
+     "document": "/input/arxiv-2608.17550.pdf",
+     "block_id": "p1-b27",
+     "section": "Abstract"
+    },
+    "method": "deterministic claim extraction v2.0.0：句子切分 + 谓词词表 + 原文 quote 绑定"
+   },
+   "pubinfo": {
+    "creator": "pdf-nanopub-evidence-v2 (extract.py) v2.0.0",
+    "license": "CC0（仅断言文本）；quote 版权属原文，仅供定位引用",
+    "created": "2026-11-29T12:03:31.948829+00:00"
+   },
+   "evidence": [
+    {
+     "type": "direct_quote",
+     "page": 1,
+     "quote": "We therefore propose Compilable Academic Document Parsing (CADP)",
+     "document": "/input/arxiv-2608.17550.pdf",
+     "block_id": "p1-b27",
+     "section": "Abstract"
+    }
+   ],
+   "extraction": {
+    "rule": "active",
+    "matched_span": [
+     13,
+     20
+    ],
+    "sentence_id": "p1-b27-s2",
+    "strength": 2.2,
+    "extractor_version": "2.0.0"
+   },
+   "checks": [
+    {
+     "check": "C1_granularity",
+     "status": "pass",
+     "detail": "单条断言（连接词 1 个）"
+    },
+    {
+     "check": "C2_triple",
+     "status": "pass",
+     "detail": "三元组完整"
+    },
+    {
+     "check": "C3_predicate_vocab",
+     "status": "pass",
+     "detail": "谓词 proposes 在受控词表内（asymmetric）"
+    },
+    {
+     "check": "C9_direction",
+     "status": "pass",
+     "detail": "方向正确（非对称谓词，主体≠对象）"
+    },
+    {
+     "check": "C6_provenance",
+     "status": "pass",
+     "detail": "来源元数据完整（文献 + 位置）"
+    },
+    {
+     "check": "C4_evidence",
+     "status": "pass",
+     "detail": "quote 在原文 block p1-b27（p.1） 中找到"
+    },
+    {
+     "check": "C5_subject_in_evidence",
+     "status": "pass",
+     "detail": "主语为代词/泛指（'this paper'），跳过主体落地检查"
+    },
+    {
+     "check": "C10_id",
+     "status": "pass",
+     "detail": "id 唯一"
+    }
+   ],
+   "confidence": {
+    "level": "high",
+    "basis": "质量检查：0 失败 / 0 警告（见 checks 字段，判定依据见 references/assertion-rules.md）",
+    "score": 0.95,
+    "signals": [
+     "triple_complete",
+     "controlled_predicate",
+     "subject_grounded",
+     "quote_grounded",
+     "section:abstract"
+    ],
+    "review_required": false
+   }
+  }
+ ],
+ "assertions": [
+  {
+   "np_id": "np-1",
+   "text": "we introduce CADP-Bench",
+   "triple": {
+    "subject": "this paper",
+    "predicate": "introduces",
+    "object": "CADP-Bench"
+   },
+   "scope": null,
+   "modality": "reported",
+   "confidence": {
+    "level": "high",
+    "basis": "质量检查：0 失败 / 0 警告（见 checks 字段，判定依据见 references/assertion-rules.md）",
+    "score": 0.95,
+    "signals": [
+     "triple_complete",
+     "controlled_predicate",
+     "subject_grounded",
+     "quote_grounded",
+     "section:abstract"
+    ],
+    "review_required": false
+   }
+  },
+  {
+   "np_id": "np-2",
+   "text": "Results show that even frontier models still struggle to produce high-fidelity executable reconstructions",
+   "triple": {
+    "subject": "Results",
+    "predicate": "shows",
+    "object": "even frontier models still struggle to produce high-fidelity executable reconstructions"
+   },
+   "scope": null,
+   "modality": "reported",
+   "confidence": {
+    "level": "high",
+    "basis": "质量检查：0 失败 / 0 警告（见 checks 字段，判定依据见 references/assertion-rules.md）",
+    "score": 0.95,
+    "signals": [
+     "triple_complete",
+     "controlled_predicate",
+     "subject_grounded",
+     "quote_grounded",
+     "section:abstract"
+    ],
+    "review_required": false
+   }
+  },
+  {
+   "np_id": "np-3",
+   "text": "We therefore propose Compilable Academic Document Parsing (CADP)",
+   "triple": {
+    "subject": "this paper",
+    "predicate": "proposes",
+    "object": "Compilable Academic Document Parsing (CADP)"
+   },
+   "scope": null,
+   "modality": "reported",
+   "confidence": {
+    "level": "high",
+    "basis": "质量检查：0 失败 / 0 警告（见 checks 字段，判定依据见 references/assertion-rules.md）",
+    "score": 0.95,
+    "signals": [
+     "triple_complete",
+     "controlled_predicate",
+     "subject_grounded",
+     "quote_grounded",
+     "section:abstract"
+    ],
+    "review_required": false
+   }
+  }
+ ],
+ "evidence": [
+  {
+   "type": "direct_quote",
+   "page": 1,
+   "quote": "we introduce CADP-Bench",
+   "document": "/input/arxiv-2608.17550.pdf",
+   "block_id": "p1-b27",
+   "section": "Abstract",
+   "np_id": "np-1"
+  },
+  {
+   "type": "direct_quote",
+   "page": 1,
+   "quote": "Results show that even frontier models still struggle to produce high-fidelity executable reconstructions",
+   "document": "/input/arxiv-2608.17550.pdf",
+   "block_id": "p1-b27",
+   "section": "Abstract",
+   "np_id": "np-2"
+  },
+  {
+   "type": "direct_quote",
+   "page": 1,
+   "quote": "We therefore propose Compilable Academic Document Parsing (CADP)",
+   "document": "/input/arxiv-2608.17550.pdf",
+   "block_id": "p1-b27",
+   "section": "Abstract",
+   "np_id": "np-3"
+  }
+ ],
+ "provenance": [
+  {
+   "publication": {
+    "title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+    "authors": [
+     "Rihui Jin",
+     "Jun Wang",
+     "chengyuan zhu",
+     "Liang Mingyu",
+     "Yue Gao",
+     "Li Yunxuan",
+     "Kuicai Dong",
+     "Guilin Qi",
+     "Lin Ren",
+     "Yongrui Chen",
+     "Xinbang Dai",
+     "Jiaqi Li",
+     "Tongtong Wu",
+     "Gholamreza Haffari"
+    ],
+    "authors_source": "pdf_metadata",
+    "year": 2026,
+    "year_source": "arxiv_id",
+    "arxiv_id": "2608.17550",
+    "version": "v1",
+    "doi": "10.1145/3767308.3836397",
+    "extraction_method": "pdf_structure 确定性解析 + 元数据"
+   },
+   "source_file": {
+    "path": "/input/arxiv-2608.17550.pdf",
+    "sha256": "5fd0ea6dea3bce04674de5a523106e188d66f0304d24745c71c022d447080a58",
+    "pages": 16
+   },
+   "method": "pdf_structure 确定性解析 + extract.py v2.0.0 断言抽取"
+  }
+ ],
+ "quality_report": {
+  "totals": {
+   "accepted": 16,
+   "rejected": 5,
+   "cross_document_duplicates": 0,
+   "gaps": 0
+  },
+  "rules": {
+   "granularity": "按句/分号/对照从句/编号列表拆分；C1 连接词或长度超限即拒绝",
+   "subject": "subject 取自谓词前原文；裸代词/停用词/超长主体拒绝",
+   "direction": "subject 在谓词前、object 在谓词后；C9 主体=对象拒绝",
+   "grounding": "quote 为原文连续子串；C4 未落地拒绝",
+   "duplicate": "文本相似度≥0.82 或三元组相同即去重",
+   "confidence": "检查通过项累加；低分保留并标记 review_required"
+  }
+ },
+ "status": "success",
+ "pending_fields": [],
+ "uncertainty": [
+  {
+   "note": "示例输出，仅展示 3 条；完整运行见 case_brief.md 与 quality_report。"
+  }
+ ],
+ "sources": [
+  {
+   "path": "/input/arxiv-2608.17550.pdf",
+   "sha256": "5fd0ea6dea3bce04674de5a523106e188d66f0304d24745c71c022d447080a58",
+   "pages": 16
+  }
+ ]
+}

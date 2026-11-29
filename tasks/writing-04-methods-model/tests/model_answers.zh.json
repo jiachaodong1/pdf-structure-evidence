@@ -1,0 +1,212 @@
+{
+ "_note": "示例：这是为本地 mock 案例模拟的 Harness 模型 answers.json，用于验证 apply/validate 流程；不是平台正式案例结果，也不是运行时模板。所有数字均来自 tests/mock_case/input 的材料。",
+ "_case_id": "zh-model-001",
+ "methods_section": "# 方法与实验设置\n\n## 数据与预处理\n使用 WMT 2014 English-German 数据集（版本 WMT 2014），材料记录约 4.5 million sentence pairs。句子使用 byte-pair encoding（BPE）编码，共享 source-target 词表约 37,000 tokens；按近似句长分批，每个训练批次约 25,000 个 source token 与 25,000 个 target token。训练集为 WMT 2014 English-German training set，验证集为 newstest2013，测试集为 newstest2014；验证集用于模型选择，测试集用于最终评测。数据准备命令为 `python prepare_data.py --dataset wmt14_en_de --out data/wmt14`。数据说明记录 WMT 2014 shared task data license。\n\n## 模型\n模型为 transformer base，编码器与解码器各 6 层，隐藏维度 512，注意力头数 8，dropout 0.1，label smoothing 0.1。材料还报告了 big 模型配置：训练 300,000 步，平均最后 20 个 checkpoint；该配置与本文分析的 base 配置分开。\n\n## 训练设置\n使用 Adam 优化器，beta1 = 0.9，beta2 = 0.98，epsilon = 10−9，warmup 4,000 步，batch size 32，总训练步数 100,000，随机种子 42。训练在 8 张 NVIDIA P100 GPU 上进行，启用混合精度；材料报告每步约 0.4 秒，base 模型训练时长 12 小时。配置与主日志记录学习率为 0.0001，训练日志还记录了旧配置的 legacy 覆盖值 0.0007；这两个取值存在冲突，正文保留双方，实际使用值待作者确认。材料未报告框架、Python 与 CUDA 版本。\n\n## 评测协议\n模型选择使用验证集 newstest2013；base 模型平均最后 5 个 checkpoint。最终评测使用测试集 newstest2014，指标为 BLEU。推理使用 beam search，beam size 4，length penalty 0.6，最大输出长度为输入长度 + 50。本节不报告性能数值。\n\n## 基线与对照\n材料将模型与 WMT 2014 English-to-German 上已有模型（含 ensemble）比较。基线版本或年份未报告，材料未说明是否使用相同数据、算力或步数预算；指标为 BLEU。重复次数、方差、置信区间与显著性检验均未报告，因此该比较只能视为点估计。\n\n## 复现状态\n材料提供数据准备命令与训练入口 `python analyze.py --config config.json`，随机种子 42，硬件为 8 张 NVIDIA P100 GPU，数据获取说明为 WMT 2014 shared task data license。代码版本、软件版本与独立重复次数均未报告，列入作者确认项。\n\n## 限制条件\n当独立重复次数未报告时，newstest2014 上的 BLEU 比较只是单次运行的点估计，无法计算方差或置信区间。若框架、Python 与 CUDA 版本未报告，同一配置在其他环境中可能触发不同内核与数值，精确复现需要补齐版本。当基线版本与同预算条件未报告时，与已有模型的比较不能视为受控实验。学习率冲突 0.0001 与 0.0007 意味着在作者确认前，复现任一设置都不能保证与配置一致。该协议只针对 WMT 2014 English-German 记录，迁移到其他语言对或数据集需要重新核对分词、划分与批处理。未报告代码提交或发布标识时，流程可能与产生结果的版本漂移，精确复现需要固定代码版本。big 模型配置（300,000 步、最后 20 个 checkpoint）与 base 配置分开，跨配置结论需要匹配步数预算与 checkpoint 平均。",
+ "experimental_setup": {
+  "training": "WMT 2014 English-German 训练集；batch size 32；Adam（beta1 0.9，beta2 0.98，epsilon 10−9）；学习率 0.0001（主配置）；warmup 4,000 步；100,000 步；dropout 0.1；混合精度；8 张 NVIDIA P100；种子 42。",
+  "validation": "newstest2013；模型选择；base 模型平均最后 5 个 checkpoint。",
+  "test": "newstest2014；BLEU；beam size 4；length penalty 0.6；最大输出长度输入长度 + 50。",
+  "hardware": "8 张 NVIDIA P100 GPU",
+  "software": "未报告（材料没有框架、Python 与 CUDA 版本）",
+  "environment": "未报告（材料没有容器与操作系统信息）",
+  "seed": "42",
+  "repeats": "未报告；没有独立重复、方差或显著性检验"
+ },
+ "steps": [
+  {
+   "step": "准备训练数据",
+   "input": "WMT 2014 English-German 原始句对",
+   "operation": "使用 BPE（共享词表约 37,000 tokens）编码，按近似句长分批",
+   "output": "data/wmt14 数据目录与 train/validation/test 划分",
+   "condition": "train = WMT 2014 training set；validation = newstest2013；test = newstest2014",
+   "evidence_ids": [
+    "E006",
+    "E008",
+    "E047"
+   ]
+  },
+  {
+   "step": "配置模型",
+   "input": "config.json",
+   "operation": "设置 6 层、隐藏维度 512、8 个注意力头、dropout 0.1、label smoothing 0.1",
+   "output": "配置好的 transformer base 模型",
+   "condition": "按材料记录的配置；big 模型配置分开",
+   "evidence_ids": [
+    "E001",
+    "E005",
+    "E032"
+   ]
+  },
+  {
+   "step": "训练模型",
+   "input": "准备好的数据与配置好的模型",
+   "operation": "使用 Adam、学习率 0.0001、warmup 4,000 步、batch size 32，训练 100,000 步",
+   "output": "训练好的 checkpoint",
+   "condition": "8 张 NVIDIA P100，混合精度，种子 42；学习率冲突 0.0007 待确认",
+   "evidence_ids": [
+    "E019",
+    "E011",
+    "E036",
+    "E015"
+   ]
+  },
+  {
+   "step": "评测模型",
+   "input": "base 模型 checkpoint 与 newstest2014",
+   "operation": "平均最后 5 个 checkpoint，beam size 4，length penalty 0.6，最大输出长度输入长度 + 50，计算 BLEU",
+   "output": "newstest2014 评测分数",
+   "condition": "newstest2013 用于模型选择；方法节不写结果值",
+   "evidence_ids": [
+    "E051",
+    "E030",
+    "E046",
+    "E040"
+   ]
+  }
+ ],
+ "controls": [
+  {
+   "baseline": "WMT 2014 English-to-German 上已有模型（含 ensemble）",
+   "version": "未报告",
+   "same_budget": "未核实；材料未说明相同数据、算力或步数预算",
+   "metric": "BLEU",
+   "statistics": "未报告；没有重复、方差、置信区间或显著性检验",
+   "status": "partially_reported",
+   "evidence_ids": [
+    "E042",
+    "E040"
+   ]
+  }
+ ],
+ "reproducibility": {
+  "code_version": "未报告（材料没有 git commit 或 release）",
+  "environment": "未报告（材料没有框架、Python、CUDA 版本）",
+  "command": "python prepare_data.py --dataset wmt14_en_de --out data/wmt14；python analyze.py --config config.json",
+  "data_access": "WMT 2014 shared task data license",
+  "seed": "42",
+  "repeats": "未报告；需确认独立运行次数与方差",
+  "hardware": "8 张 NVIDIA P100 GPU"
+ },
+ "limitations": [
+  "当独立重复次数未报告时，newstest2014 上的 BLEU 比较只是单次运行的点估计，无法计算方差或置信区间。",
+  "若框架、Python 与 CUDA 版本未报告，同一配置在其他环境中可能触发不同内核与数值，精确复现需要补齐版本。",
+  "当基线版本与同预算条件未报告时，与已有模型的比较不能视为受控实验。",
+  "学习率冲突 0.0001 与 0.0007 意味着在作者确认前，复现任一设置都不能保证与配置一致。",
+  "该协议只针对 WMT 2014 English-German 记录，迁移到其他语言对或数据集需要重新核对分词、划分与批处理。"
+ ],
+ "evidence": [
+  {
+   "field": "methods_section",
+   "evidence_id": "E006"
+  },
+  {
+   "field": "methods_section",
+   "evidence_id": "E008"
+  },
+  {
+   "field": "methods_section",
+   "evidence_id": "E001"
+  },
+  {
+   "field": "methods_section",
+   "evidence_id": "E019"
+  },
+  {
+   "field": "methods_section",
+   "evidence_id": "E011"
+  },
+  {
+   "field": "methods_section",
+   "evidence_id": "E034"
+  },
+  {
+   "field": "methods_section",
+   "evidence_id": "E041"
+  },
+  {
+   "field": "methods_section",
+   "evidence_id": "E042"
+  },
+  {
+   "field": "methods_section",
+   "evidence_id": "E007"
+  },
+  {
+   "field": "experimental_setup",
+   "evidence_id": "E033"
+  },
+  {
+   "field": "experimental_setup",
+   "evidence_id": "E019"
+  },
+  {
+   "field": "experimental_setup",
+   "evidence_id": "E011"
+  },
+  {
+   "field": "experimental_setup",
+   "evidence_id": "E036"
+  },
+  {
+   "field": "experimental_setup",
+   "evidence_id": "E045"
+  },
+  {
+   "field": "experimental_setup",
+   "evidence_id": "E046"
+  },
+  {
+   "field": "steps",
+   "evidence_id": "E047"
+  },
+  {
+   "field": "steps",
+   "evidence_id": "E005"
+  },
+  {
+   "field": "steps",
+   "evidence_id": "E019"
+  },
+  {
+   "field": "steps",
+   "evidence_id": "E051"
+  },
+  {
+   "field": "steps",
+   "evidence_id": "E042"
+  },
+  {
+   "field": "controls",
+   "evidence_id": "E042"
+  },
+  {
+   "field": "controls",
+   "evidence_id": "E040"
+  },
+  {
+   "field": "reproducibility",
+   "evidence_id": "E047"
+  },
+  {
+   "field": "reproducibility",
+   "evidence_id": "E048"
+  },
+  {
+   "field": "reproducibility",
+   "evidence_id": "E036"
+  },
+  {
+   "field": "reproducibility",
+   "evidence_id": "E011"
+  },
+  {
+   "field": "limitations",
+   "evidence_id": "E041"
+  },
+  {
+   "field": "limitations",
+   "evidence_id": "E042"
+  }
+ ],
+ "status": "success"
+}

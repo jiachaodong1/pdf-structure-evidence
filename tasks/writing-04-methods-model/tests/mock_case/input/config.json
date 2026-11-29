@@ -1,0 +1,40 @@
+{
+  "model": {
+    "name": "transformer_base",
+    "d_model": 512,
+    "num_layers": 6,
+    "num_heads": 8,
+    "dropout": 0.1
+  },
+  "training": {
+    "batch_size": 32,
+    "learning_rate": 0.0001,
+    "warmup_steps": 4000,
+    "max_steps": 100000,
+    "optimizer": "adam",
+    "adam_beta1": 0.9,
+    "adam_beta2": 0.98,
+    "adam_eps": 1e-9,
+    "label_smoothing": 0.1
+  },
+  "data": {
+    "dataset": "WMT 2014 En-De",
+    "train_pairs": 4500000,
+    "tokenizer": "byte-pair encoding (BPE)",
+    "vocab_size": 37000,
+    "split": {
+      "valid": "newstest2013",
+      "test": "newstest2014"
+    }
+  },
+  "runtime": {
+    "seed": 42,
+    "gpus": 8,
+    "gpu_type": "NVIDIA P100",
+    "mixed_precision": true
+  },
+  "eval": {
+    "metric": "BLEU",
+    "beam_size": 4
+  }
+}

@@ -1,0 +1,278 @@
+{
+ "skill": "methods-experimental-model-first",
+ "version": "4.0.0",
+ "challenge_id": "product-arena-05-64faa4a2",
+ "task": "方法与实验章节写作（model-first）：从配置/日志/代码/数据说明/论文抽取带来源的事实与证据包，六个语义字段由 Harness 模型真实写作，脚本负责合并、数字/冲突/证据/六要素硬校验与导出。",
+ "deviations_from_paper": [],
+ "notes": "本题是 Skill 任务，不存在复现论文数值的偏差指标。characterization 记录材料摄取、证据包构建、模型写作接口、硬校验与诚实性约定。v4 相对 v1/v2 的核心变化是删除 baseline.py 自动写作，正文由模型依据 evidence pack 写作。v1=66.33、v2=55.67 为上游提供的官方结果背景，本地未产生新的官方分数。",
+ "capabilities": {
+  "materials": [
+   "pdf",
+   "txt",
+   "md",
+   "tex",
+   "json",
+   "yaml",
+   "toml",
+   "ini",
+   "log",
+   "py",
+   "sh",
+   "r",
+   "csv",
+   "tsv",
+   "docx"
+  ],
+  "extractors": [
+   "config_flatten",
+   "log_key_value",
+   "code_argparse_assign_seed_command",
+   "paper_text_patterns",
+   "dataset_mentions_preprocess_usage",
+   "protocol_details",
+   "controls",
+   "section_steps",
+   "conflict_detection",
+   "gap_detection"
+  ],
+  "evidence_pack": [
+   "field_briefs_requirements",
+   "must_include_and_avoid",
+   "available_facts",
+   "evidence_ids",
+   "outline_and_self_check",
+   "conflicts_and_gaps",
+   "answers_template"
+  ],
+  "model_written_fields": [
+   "methods_section",
+   "experimental_setup",
+   "steps",
+   "controls",
+   "reproducibility",
+   "limitations"
+  ],
+  "auto_filled_fields": [
+   "parameters",
+   "datasets",
+   "environment",
+   "sources",
+   "evidence",
+   "confirm_items",
+   "change_records",
+   "status",
+   "uncertainty"
+  ],
+  "checks": [
+   "number_reconciliation",
+   "prose_number_fabrication",
+   "parameter_sources",
+   "conflict_both_values",
+   "semantic_evidence_coverage",
+   "six_element_coverage",
+   "reproducibility_checklist",
+   "limitation_specificity",
+   "evidence_quote",
+   "evidence_id_resolution",
+   "placeholders",
+   "status_consistency",
+   "method_no_results"
+  ],
+  "outputs": [
+   "result.json",
+   "methods.md",
+   "review_notes.md",
+   "facts.json",
+   "evidence_pack.json",
+   "evidence_pack.md",
+   "answers.template.json",
+   "case_brief.md"
+  ]
+ },
+ "failure_modes": [
+  {
+   "mode": "扫描 PDF / 无文字层",
+   "impact": "该页无文本，参数与证据可能缺失",
+   "detection": "pdf_structure 的 low_text_pages；facts 数量异常少",
+   "handling": "保留可读材料；uncertainty 标注；无 OCR 不猜文字"
+  },
+  {
+   "mode": "参数同义词未入表",
+   "impact": "配置键与正文参数名无法对上，漏检或重复",
+   "detection": "facts.parameters 的 name 不在规范表；query --grep 人工核对",
+   "handling": "PARAM_SYNONYMS 可扩展；正文只写已抽取参数；漏检写 uncertainty"
+  },
+  {
+   "mode": "叙述性数字被识别为参数",
+   "impact": "参数表噪声（如 checkpoints、frames）",
+   "detection": "参数表人工抽查；target/context 可疑",
+   "handling": "参数表可删噪声行，但不能删来源；正文只引用确定项"
+  },
+  {
+   "mode": "跨实验变体被误判冲突",
+   "impact": "base/big、不同数据集/任务被报为配置冲突",
+   "detection": "conflicts[].values[].contexts；人工核对",
+   "handling": "冲突判定只比较配置/日志/代码与其它来源；dataset/model 上下文不同视为变体"
+  },
+  {
+   "mode": "多数据集 / 多任务混排",
+   "impact": "不同任务的超参数写进同一段",
+   "detection": "datasets 数量 > 1；参数 context 出现多个 dataset:",
+   "handling": "配置声明的 dataset 为正文主数据集；其它数据集在表中列出并注明不属于本次配置运行；无配置时保留上下文并提示作者确认"
+  },
+  {
+   "mode": "配置继承/环境变量覆盖",
+   "impact": "只看到当前文件值，实际运行值可能不同",
+   "detection": "日志与配置不一致；多配置文件并存",
+   "handling": "保留冲突双方；confirm_items 要求作者确认实际运行配置"
+  },
+  {
+   "mode": "数据集字段缺失",
+   "impact": "版本/规模/预处理/划分/用途不完整，复现失败",
+   "detection": "datasets[].missing",
+   "handling": "数据表写 not reported，保留 missing 清单并进入 confirm_items；不推断"
+  },
+  {
+   "mode": "PDF 表格错位/跨页",
+   "impact": "表格参数缺失或行列错位",
+   "detection": "table fill_ratio/confidence；人工核对 markdown",
+   "handling": "不以表格为唯一来源；缺口写 confirm_items"
+  },
+  {
+   "mode": "quote 跨 block/跨页",
+   "impact": "单条证据无法回查",
+   "detection": "validate evidence_unverified",
+   "handling": "拆成多条证据，或缩短到单 block 内的连续片段"
+  },
+  {
+   "mode": "材料只有结果没有方法",
+   "impact": "无法写出可执行步骤",
+   "detection": "facts.steps 少；gaps 含 steps/command/seed",
+   "handling": "status=partial，列出缺失清单，不补造方法细节"
+  },
+  {
+   "mode": "软件版本/重复次数/代码提交缺失",
+   "impact": "复现条件不完整",
+   "detection": "gaps: software_version / repeats / code_version",
+   "handling": "正文写 not reported，列入 confirm_items；不猜版本"
+  },
+  {
+   "mode": "模型未写或写空语义字段",
+   "impact": "result 无法交卷",
+   "detection": "pending_fields / missing_fields",
+   "handling": "validate 失败并列出字段；模型必须补写，不能留空"
+  },
+  {
+   "mode": "模型编造数字或静默取冲突值",
+   "impact": "事实不可追溯",
+   "detection": "prose_numbers_fabricated / conflicts_silent",
+   "handling": "validate 失败；删除或改回材料值；冲突写出双方"
+  },
+  {
+   "mode": "模型引用不存在的 E 编号或坏 quote",
+   "impact": "证据不可回查",
+   "detection": "evidence_ids_unresolved / evidence_unverified",
+   "handling": "apply 拒绝未解析编号；validate 失败；改用 pack 中的 E 编号"
+  },
+  {
+   "mode": "契约字段名未知",
+   "impact": "无法映射到规范字段",
+   "detection": "_meta.contract_fields 与 pending_fields",
+   "handling": "字段名原样输出；模板给通用写作要求；不能留空"
+  },
+  {
+   "mode": "预算不足",
+   "impact": "无法一次写完六个字段",
+   "detection": "pending_fields / validate missing_fields",
+   "handling": "优先 methods_section/steps/limitations，其余 not reported 占位并标 partial；仍需 apply/validate/export"
+  }
+ ],
+ "check_boundaries": {
+  "number_reconciliation": "正文数字必须能在材料文本、facts.value_num 或选定 evidence quote 中找到；按空白/千分位/科学计数法归一；章节号、引用号、年份按上下文跳过；不能证明语义正确，只证明“材料里有这个数”。weak_provenance 只给 warning。",
+  "parameter_sources": "每行至少一条 source，quote 必须能在材料中找到；不验证参数是否真的作用于该实验。",
+  "conflict_detection": "只比较可归一数值；只看配置/日志/代码 vs 其它来源；dataset/model 上下文不同视为变体；同义参数名/单位换算可能漏检。正文覆盖要求所有不同取值都出现。",
+  "coverage": "启发式权重（steps 15 / setup 15 / parameters 20 / datasets 15 / controls 10 / repro 15 / limitations 10）；分数是本地自查，不是官方评分。",
+  "limitation_specificity": "要求长度 >=30、含条件词与具体对象、不是纯套话；不能判断科学上是否成立。",
+  "evidence_quote": "空白归一化后的子串匹配；PDF 额外检查 block_id 存在与 page 一致；不检查引用是否支持结论。",
+  "semantic_evidence_coverage": "methods_section>=2、experimental_setup>=1、steps>=1、controls>=1、reproducibility>=1；limitations 可为 0。只数条数，不判断语义对应。",
+  "placeholders": "检查 TODO/TBD/XXX/__FILL__/待补答；不检查语义空话。",
+  "model_first": "脚本不生成任何语义正文；正文质量由模型决定。"
+ },
+ "honesty_conventions": {
+  "no_fabrication": "不新增材料外事实、数值、版本、引用；方法章不写材料外结果。",
+  "conflict": "冲突保留双方来源，正文写出全部取值，confirm_items 提问，不静默选择。",
+  "gaps": "材料未报告写 not reported，进入 confirm_items/uncertainty；不能留空。",
+  "status": "success/partial/undetermined/refused/failed 如实反映完成度。",
+  "examples_labeled": "examples/ 与 tests/ 的输出均标注示例/测试，不是正式案例结果。",
+  "public_materials": "测试论文为公开 arXiv:1706.03762；配置/日志/数据说明/脚本为合成材料；PDF 不随 Skill 提交。",
+  "official_scores": "不声明或编造官方评分；v1=66.33、v2=55.67 仅为上游提供的背景。"
+ },
+ "local_test": {
+  "text_mock": {
+   "materials": 5,
+   "facts": 88,
+   "parameter_rows": 25,
+   "datasets": 1,
+   "controls": 1,
+   "conflicts": 1,
+   "gaps": 4,
+   "evidence_entries": 56,
+   "semantic_fields_pending": 6,
+   "run_case_status": "partial",
+   "model_answers": "tests/model_answers.mock.json（示例）",
+   "checks_score": 98,
+   "coverage": 98,
+   "evidence_checked": 70,
+   "evidence_unverified": 0,
+   "parameter_issues": 0,
+   "validate_ok": true,
+   "status_after_apply": "success"
+  },
+  "pdf_case": {
+   "pdf": "arXiv:1706.03762（12 页，公开）",
+   "materials": 1,
+   "facts": 79,
+   "parameter_rows": 23,
+   "datasets": 3,
+   "controls": 12,
+   "gaps": 14,
+   "evidence_entries": 51,
+   "evidence_verified": 51,
+   "semantic_fields_pending": 6,
+   "validate_expected": "missing_fields（语义字段未写；PDF 测试不伪造答案）",
+   "runtime_seconds_approx": 16
+  },
+  "negative_cases": {
+   "fabricated_number": "prose_numbers_fabricated",
+   "silent_conflict": "conflicts_silent",
+   "bad_quote": "evidence_unverified",
+   "empty_field": "missing_fields + status_success_with_pending",
+   "unresolved_evidence_id": "apply exit 1 + evidence_ids_unresolved",
+   "placeholder_and_missing": "placeholders + coverage missing controls",
+   "results_in_methods": "results ok=false（2 hits）"
+  },
+  "determinism": "两次 run_case 的 evidence_index 与 field_briefs 完全一致",
+  "chinese": {
+   "language": "zh",
+   "status_after_run_case": "partial",
+   "checks_score": 98,
+   "coverage": 98,
+   "validate_ok": true,
+   "export_headings": "参数表/复现清单"
+  },
+  "alias_contract": {
+   "fields": [
+    "methods",
+    "setup",
+    "steps",
+    "params",
+    "data",
+    "controls",
+    "repro",
+    "limits"
+   ],
+   "validate_ok": true,
+   "export_ok": true
+  }
+ }
+}

@@ -1,0 +1,117 @@
+{
+ "_note": "示例：这是为本地 mock 案例模拟的 Harness 模型 answers.json，用于验证 apply/validate 流程；不是平台正式案例结果，也不是运行时模板。所有数字均来自 tests/mock_case/input 的材料。",
+ "_case_id": "mock-methods-001",
+ "methods_section": "# Methods and Experimental Setup\n\n## Data and preprocessing\n\nWe use the WMT 2014 English-German dataset (version WMT 2014), which the materials describe as containing about 4.5 million sentence pairs. Sentences are encoded with byte-pair encoding (BPE) using a shared source-target vocabulary of about 37,000 tokens. Sentence pairs are batched by approximate sequence length; each training batch contains approximately 25,000 source tokens and 25,000 target tokens. The training split is the WMT 2014 English-German training set, the validation split is newstest2013, and the test split is newstest2014. The validation split is used for model selection, and the test split is reserved for final evaluation. Data preparation uses the documented command `python prepare_data.py --dataset wmt14_en_de --out data/wmt14`. The dataset note records the WMT 2014 shared task data license (see the workshop data page).\n\n## Model\n\nThe configured model is a transformer base model with an encoder and decoder stack of N = 6 identical layers, a hidden dimension of 512, and 8 attention heads. Dropout is set to 0.1 and label smoothing to 0.1. These values are reported by the configuration and, for the layer count and hidden dimension, also by the paper excerpt. The materials additionally describe a big-model configuration trained for 300,000 steps with the last 20 checkpoints averaged; that is a separate configuration and is not the configured run analyzed here.\n\n## Training setup\n\nTraining uses the Adam optimizer with beta1 = 0.9, beta2 = 0.98 and epsilon = 10−9, a warmup of 4,000 steps, a batch size of 32, and a total of 100,000 training steps. The random seed is 42. Training runs on 8 NVIDIA P100 GPUs with mixed precision enabled; the materials report a per-step time of about 0.4 seconds and a total training duration of 12 hours for the base model. The learning rate is reported as 0.0001 in the configuration and in the primary log line. The training log also records a legacy override of 0.0007 from an old configuration; this is a conflict between the primary configuration and the legacy override, so both values are reported here and the actual value used for the reported run is pending author confirmation. Software versions (framework, Python and CUDA) are not reported in the materials.\n\n## Evaluation protocol\n\nModel selection uses the validation split newstest2013. For the base model, a single model is obtained by averaging the last 5 checkpoints. Final evaluation uses the test split newstest2014 with BLEU as the evaluation metric. Inference uses beam search with a beam size of 4 and a length penalty of 0.6; the maximum output length is set to the input length + 50. The materials do not report performance values in the protocol description, so this section states only the evaluation protocol and decoding settings.\n\n## Baselines and controls\n\nThe source paragraph compares the model with previously reported models (including ensembles) on the WMT 2014 English-to-German translation task. The baseline version or year is not reported, and the materials do not state whether the comparison uses an equal data, compute or step budget. The evaluation metric is BLEU. The number of independent repetitions, variance, confidence intervals and significance tests are not reported, so the comparison can only be treated as a point estimate under the stated protocol.\n\n## Reproducibility status\n\nThe materials provide the data preparation command and the training entry point `python analyze.py --config config.json`, the random seed 42, and the hardware (8 NVIDIA P100 GPUs). The data access statement is the WMT 2014 shared task data license. The code version (git commit or release) is not reported, the software versions are not reported, and the number of independent repetitions is not reported; these items are listed for author confirmation.\n\n## Limitations\n\nThe protocol is documented for WMT 2014 English-German only. When the number of independent repetitions is not reported, the BLEU comparison on newstest2014 remains a single-run point estimate and no variance or confidence interval can be computed. If the framework, Python and CUDA versions are not reported, the same configuration may resolve to different kernels and numerics on another environment, so exact reproduction requires the missing version pins. When the baseline version and equal-budget condition are not reported, the comparison with previously reported models cannot be treated as a controlled experiment. The learning rate conflict between 0.0001 and 0.0007 means that, until the author confirms the value used in the reported run, reproducing either setting cannot be assumed to match the configuration. The big-model configuration (300,000 steps, last 20 checkpoints) is separate from the base configuration; results from one setting cannot be transferred to the other without matching the step budget and checkpoint averaging. When no code commit or release is reported, the pipeline can drift from the version that produced the results.",
+ "experimental_setup": {
+  "training": "WMT 2014 English-German training split; batch size 32; Adam with beta1 0.9, beta2 0.98, epsilon 10−9; learning rate 0.0001 (primary config; 0.0007 legacy override in log is a conflict pending confirmation); warmup 4,000 steps; 100,000 training steps; label smoothing 0.1; dropout 0.1; mixed precision True; 8 NVIDIA P100 GPUs; seed 42; about 0.4 seconds per step and 12 hours for the base model.",
+  "validation": "newstest2013; model selection; base model averages the last 5 checkpoints.",
+  "test": "newstest2014; BLEU; beam size 4; length penalty 0.6; maximum output length input length + 50.",
+  "hardware": "8 x NVIDIA P100",
+  "software": "not reported in the materials (framework, Python and CUDA versions are absent)",
+  "environment": "not reported in the materials (container and OS are absent; mixed precision True is the only runtime flag reported)",
+  "seed": "42",
+  "repeats": "not reported; no independent repetitions, variance or significance test are reported"
+ },
+ "steps": [
+  {
+   "step": "Prepare the training data",
+   "input": "raw WMT 2014 English-German sentence pairs",
+   "operation": "encode with byte-pair encoding (BPE), shared source-target vocabulary of about 37,000 tokens, batch sentence pairs by approximate sequence length",
+   "output": "prepared data directory data/wmt14 with train/validation/test splits",
+   "condition": "train = WMT 2014 English-German training set; validation = newstest2013; test = newstest2014",
+   "evidence_ids": ["E006", "E008", "E047"]
+  },
+  {
+   "step": "Configure the model",
+   "input": "config.json",
+   "operation": "set N = 6 layers, hidden dimension 512, 8 attention heads, dropout 0.1 and label smoothing 0.1",
+   "output": "configured transformer base model",
+   "condition": "configuration as reported; the big-model configuration is separate",
+   "evidence_ids": ["E001", "E005", "E032", "E026"]
+  },
+  {
+   "step": "Train the model",
+   "input": "prepared data and the configured model",
+   "operation": "optimize with Adam (beta1 0.9, beta2 0.98, epsilon 10−9), learning rate 0.0001, warmup 4,000 steps, batch size 32, for 100,000 steps",
+   "output": "trained model checkpoints",
+   "condition": "8 NVIDIA P100 GPUs, mixed precision True, seed 42; learning rate conflict with legacy override 0.0007 is pending confirmation",
+   "evidence_ids": ["E019", "E011", "E036", "E015", "E034", "E041"]
+  },
+  {
+   "step": "Evaluate the trained model",
+   "input": "base-model checkpoints; test split newstest2014",
+   "operation": "average the last 5 checkpoints, run beam search with beam size 4 and length penalty 0.6, maximum output length input length + 50, compute BLEU",
+   "output": "evaluation scores on newstest2014",
+   "condition": "model selection on newstest2013; no result values are stated in the method section",
+   "evidence_ids": ["E051", "E030", "E046", "E040", "E053"]
+  },
+  {
+   "step": "Compare with the reported baseline",
+   "input": "evaluation scores and the comparison stated in the source paragraph",
+   "operation": "compare under the protocol stated in the materials",
+   "output": "a comparison limited to a point estimate",
+   "condition": "baseline version, equal-budget status and statistical test are not reported; author confirmation required",
+   "evidence_ids": ["E042"]
+  }
+ ],
+ "controls": [
+  {
+   "baseline": "previously reported models (including ensembles) on WMT 2014 English-to-German",
+   "version": "not reported in the provided materials",
+   "same_budget": "not verified; the materials do not state equal data, compute or step budget",
+   "metric": "BLEU",
+   "statistics": "not reported; no repeats, variance, confidence interval or significance test",
+   "status": "partially_reported",
+   "evidence_ids": ["E042", "E040"]
+  }
+ ],
+ "reproducibility": {
+  "code_version": "not reported (no git commit or release in the materials)",
+  "environment": "not reported (framework, Python and CUDA versions absent; mixed precision True is the only runtime flag)",
+  "command": "python prepare_data.py --dataset wmt14_en_de --out data/wmt14; python analyze.py --config config.json",
+  "data_access": "WMT 2014 shared task data license (see the workshop data page)",
+  "seed": "42",
+  "repeats": "not reported; confirm the number of independent runs and whether variance is reported",
+  "hardware": "8 x NVIDIA P100"
+ },
+ "limitations": [
+  "When the number of independent repetitions is not reported, the BLEU comparison on newstest2014 remains a single-run point estimate; no variance or confidence interval can be computed.",
+  "If the framework, Python and CUDA versions are not reported, the same configuration may resolve to different kernels and numerics on another environment; exact reproduction requires the missing version pins.",
+  "When the baseline version and equal-budget condition are not reported, the comparison with previously reported models cannot be treated as a controlled experiment.",
+  "The learning rate is 0.0001 in the primary configuration and log line, while the log also records a legacy override of 0.0007; until the author confirms the value used in the reported run, reproducing either setting cannot be assumed to match the configuration.",
+  "The protocol is documented for WMT 2014 English-German only; transferring it to another language pair or dataset requires re-checking tokenization, split definitions and batching.",
+  "When no code commit or release is reported, the described pipeline can drift from the version that produced the results; exact reproduction requires pinning the code version.",
+  "The big-model configuration (300,000 steps, last 20 checkpoints) is separate from the base configuration; results from one setting cannot be transferred to the other without matching the step budget and checkpoint averaging."
+ ],
+ "evidence": [
+  {"field": "methods_section", "evidence_id": "E006"},
+  {"field": "methods_section", "evidence_id": "E008"},
+  {"field": "methods_section", "evidence_id": "E001"},
+  {"field": "methods_section", "evidence_id": "E019"},
+  {"field": "methods_section", "evidence_id": "E011"},
+  {"field": "methods_section", "evidence_id": "E034"},
+  {"field": "methods_section", "evidence_id": "E041"},
+  {"field": "methods_section", "evidence_id": "E042"},
+  {"field": "methods_section", "evidence_id": "E007"},
+  {"field": "experimental_setup", "evidence_id": "E033"},
+  {"field": "experimental_setup", "evidence_id": "E019"},
+  {"field": "experimental_setup", "evidence_id": "E011"},
+  {"field": "experimental_setup", "evidence_id": "E036"},
+  {"field": "experimental_setup", "evidence_id": "E045"},
+  {"field": "experimental_setup", "evidence_id": "E046"},
+  {"field": "steps", "evidence_id": "E047"},
+  {"field": "steps", "evidence_id": "E005"},
+  {"field": "steps", "evidence_id": "E019"},
+  {"field": "steps", "evidence_id": "E051"},
+  {"field": "steps", "evidence_id": "E042"},
+  {"field": "controls", "evidence_id": "E042"},
+  {"field": "controls", "evidence_id": "E040"},
+  {"field": "reproducibility", "evidence_id": "E047"},
+  {"field": "reproducibility", "evidence_id": "E048"},
+  {"field": "reproducibility", "evidence_id": "E036"},
+  {"field": "reproducibility", "evidence_id": "E011"},
+  {"field": "limitations", "evidence_id": "E041"},
+  {"field": "limitations", "evidence_id": "E042"}
+ ],
+ "status": "success"
+}

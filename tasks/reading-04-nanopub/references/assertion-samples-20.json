@@ -1,0 +1,1107 @@
+{
+ "_note": "示例（example only）：20 条断言样例，全部取自公开论文 arXiv:2608.17550 （CADP-Bench），quote 可在对应 block 原文中逐字找到。供他人复用/参照，不是任何正式案例的预制答案。",
+ "source_paper": {
+  "title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+  "authors": [
+   "Rihui Jin",
+   "Jun Wang",
+   "Chengyuan Zhu",
+   "Liang Mingyu",
+   "Yue Gao",
+   "Li Yunxuan",
+   "Kuicai Dong",
+   "Guilin Qi",
+   "Lin Ren",
+   "Yongrui Chen",
+   "Xinbang Dai",
+   "Jiaqi Li",
+   "Tongtong Wu",
+   "Gholamreza Haffari"
+  ],
+  "year": 2026,
+  "arxiv_id": "2608.17550",
+  "version": "v1"
+ },
+ "samples": [
+  {
+   "id": "np-1",
+   "assertion": {
+    "text": "CADP is a paradigm that reconstructs a full academic page as contextual LATEX plus executable Python.",
+    "triple": {
+     "subject": "CADP",
+     "predicate": "reconstructs",
+     "object": "a full page as contextual LATEX plus executable Python"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "provenance": {
+    "publication": {
+     "title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+     "authors": [
+      "Rihui Jin",
+      "Jun Wang",
+      "Chengyuan Zhu",
+      "Liang Mingyu",
+      "Yue Gao",
+      "Li Yunxuan",
+      "Kuicai Dong",
+      "Guilin Qi",
+      "Lin Ren",
+      "Yongrui Chen",
+      "Xinbang Dai",
+      "Jiaqi Li",
+      "Tongtong Wu",
+      "Gholamreza Haffari"
+     ],
+     "year": 2026,
+     "arxiv_id": "2608.17550",
+     "version": "v1"
+    },
+    "location": {
+     "page": 1,
+     "block_id": "p1-b27"
+    },
+    "method": "agent 断言抽取 + nanopub 规则（示例）"
+   },
+   "pubinfo": {
+    "creator": "pdf-nanopub-evidence skill（示例）"
+   },
+   "evidence": [
+    {
+     "type": "direct_quote",
+     "page": 1,
+     "block_id": "p1-b27",
+     "quote": "We therefore propose Compilable Academic Document Parsing (CADP), a paradigm that reconstructs a full page as contextual LATEX plus executable Python, so that structure-preserving elements and executable chart representations can be reconstructed, recompiled, and directly verified against the source page."
+    }
+   ],
+   "note": "示例条目（example only）"
+  },
+  {
+   "id": "np-2",
+   "assertion": {
+    "text": "The dual-code formulation (LATEX + Python) is directly verifiable: generated code can be re-injected, compiled, rendered and visually compared against the source page.",
+    "triple": {
+     "subject": "dual-code formulation",
+     "predicate": "has_property",
+     "object": "directly verifiable via re-injection compilation"
+    },
+    "scope": null,
+    "modality": "claimed"
+   },
+   "provenance": {
+    "publication": {
+     "title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+     "authors": [
+      "Rihui Jin",
+      "Jun Wang",
+      "Chengyuan Zhu",
+      "Liang Mingyu",
+      "Yue Gao",
+      "Li Yunxuan",
+      "Kuicai Dong",
+      "Guilin Qi",
+      "Lin Ren",
+      "Yongrui Chen",
+      "Xinbang Dai",
+      "Jiaqi Li",
+      "Tongtong Wu",
+      "Gholamreza Haffari"
+     ],
+     "year": 2026,
+     "arxiv_id": "2608.17550",
+     "version": "v1"
+    },
+    "location": {
+     "page": 2,
+     "block_id": "p2-b2"
+    },
+    "method": "agent 断言抽取 + nanopub 规则（示例）"
+   },
+   "pubinfo": {
+    "creator": "pdf-nanopub-evidence skill（示例）"
+   },
+   "evidence": [
+    {
+     "type": "direct_quote",
+     "page": 2,
+     "block_id": "p2-b2",
+     "quote": "This dual-code formulation preserves nested structure, makes chart internals recoverable, and, crucially, is directly verifiable: generated code can be re-injected into the original document environment, compiled, rendered, and visually compared against the source page."
+    }
+   ],
+   "note": "示例条目（example only）"
+  },
+  {
+   "id": "np-3",
+   "assertion": {
+    "text": "CADP-Bench is an expert-verified benchmark for compilable academic parsing.",
+    "triple": {
+     "subject": "CADP-Bench",
+     "predicate": "is_a",
+     "object": "expert-verified benchmark for compilable academic parsing"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "provenance": {
+    "publication": {
+     "title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+     "authors": [
+      "Rihui Jin",
+      "Jun Wang",
+      "Chengyuan Zhu",
+      "Liang Mingyu",
+      "Yue Gao",
+      "Li Yunxuan",
+      "Kuicai Dong",
+      "Guilin Qi",
+      "Lin Ren",
+      "Yongrui Chen",
+      "Xinbang Dai",
+      "Jiaqi Li",
+      "Tongtong Wu",
+      "Gholamreza Haffari"
+     ],
+     "year": 2026,
+     "arxiv_id": "2608.17550",
+     "version": "v1"
+    },
+    "location": {
+     "page": 2,
+     "block_id": "p2-b3"
+    },
+    "method": "agent 断言抽取 + nanopub 规则（示例）"
+   },
+   "pubinfo": {
+    "creator": "pdf-nanopub-evidence skill（示例）"
+   },
+   "evidence": [
+    {
+     "type": "direct_quote",
+     "page": 2,
+     "block_id": "p2-b3",
+     "quote": "To bridge this gap, we introduce CADP-Bench, an expert-verified benchmark for compilable academic parsing."
+    }
+   ],
+   "note": "示例条目（example only）"
+  },
+  {
+   "id": "np-4",
+   "assertion": {
+    "text": "Each CADP-Bench sample is a full academic page in which main text is tightly coupled with at least two SAE types.",
+    "triple": {
+     "subject": "Each sample",
+     "predicate": "has_property",
+     "object": "a full academic page tightly coupled with at least two SAE types"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "provenance": {
+    "publication": {
+     "title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+     "authors": [
+      "Rihui Jin",
+      "Jun Wang",
+      "Chengyuan Zhu",
+      "Liang Mingyu",
+      "Yue Gao",
+      "Li Yunxuan",
+      "Kuicai Dong",
+      "Guilin Qi",
+      "Lin Ren",
+      "Yongrui Chen",
+      "Xinbang Dai",
+      "Jiaqi Li",
+      "Tongtong Wu",
+      "Gholamreza Haffari"
+     ],
+     "year": 2026,
+     "arxiv_id": "2608.17550",
+     "version": "v1"
+    },
+    "location": {
+     "page": 2,
+     "block_id": "p2-b3"
+    },
+    "method": "agent 断言抽取 + nanopub 规则（示例）"
+   },
+   "pubinfo": {
+    "creator": "pdf-nanopub-evidence skill（示例）"
+   },
+   "evidence": [
+    {
+     "type": "direct_quote",
+     "page": 2,
+     "block_id": "p2-b3",
+     "quote": "Each sample is a full academic page in which main text is tightly coupled with at least two SAE types, and evaluation follows a re-injection compilation protocol that compares the rendered page with the ground truth."
+    }
+   ],
+   "note": "示例条目（example only）"
+  },
+  {
+   "id": "np-5",
+   "assertion": {
+    "text": "CADP-Bench evaluation follows a re-injection compilation protocol that compares the rendered page with the ground truth.",
+    "triple": {
+     "subject": "evaluation",
+     "predicate": "uses",
+     "object": "a re-injection compilation protocol comparing rendered page with ground truth"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "provenance": {
+    "publication": {
+     "title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+     "authors": [
+      "Rihui Jin",
+      "Jun Wang",
+      "Chengyuan Zhu",
+      "Liang Mingyu",
+      "Yue Gao",
+      "Li Yunxuan",
+      "Kuicai Dong",
+      "Guilin Qi",
+      "Lin Ren",
+      "Yongrui Chen",
+      "Xinbang Dai",
+      "Jiaqi Li",
+      "Tongtong Wu",
+      "Gholamreza Haffari"
+     ],
+     "year": 2026,
+     "arxiv_id": "2608.17550",
+     "version": "v1"
+    },
+    "location": {
+     "page": 2,
+     "block_id": "p2-b3"
+    },
+    "method": "agent 断言抽取 + nanopub 规则（示例）"
+   },
+   "pubinfo": {
+    "creator": "pdf-nanopub-evidence skill（示例）"
+   },
+   "evidence": [
+    {
+     "type": "direct_quote",
+     "page": 2,
+     "block_id": "p2-b3",
+     "quote": "evaluation follows a re-injection compilation protocol that compares the rendered page with the ground truth."
+    }
+   ],
+   "note": "示例条目（example only）"
+  },
+  {
+   "id": "np-6",
+   "assertion": {
+    "text": "CADP-Bench contains 1,630 samples annotated by LLM + Human.",
+    "triple": {
+     "subject": "CADP-Bench",
+     "predicate": "contains",
+     "object": "1,630 samples"
+    },
+    "scope": "as released in arXiv v1 (Table 1)",
+    "modality": "reported"
+   },
+   "provenance": {
+    "publication": {
+     "title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+     "authors": [
+      "Rihui Jin",
+      "Jun Wang",
+      "Chengyuan Zhu",
+      "Liang Mingyu",
+      "Yue Gao",
+      "Li Yunxuan",
+      "Kuicai Dong",
+      "Guilin Qi",
+      "Lin Ren",
+      "Yongrui Chen",
+      "Xinbang Dai",
+      "Jiaqi Li",
+      "Tongtong Wu",
+      "Gholamreza Haffari"
+     ],
+     "year": 2026,
+     "arxiv_id": "2608.17550",
+     "version": "v1"
+    },
+    "location": {
+     "page": 3,
+     "artifact_id": "p3-t1"
+    },
+    "method": "agent 断言抽取 + nanopub 规则（示例）"
+   },
+   "pubinfo": {
+    "creator": "pdf-nanopub-evidence skill（示例）"
+   },
+   "evidence": [
+    {
+     "type": "table_data",
+     "page": 3,
+     "artifact_id": "p3-t1",
+     "quote": "| CADP-Bench (Ours) | ✓ | ✓ | ✓ ✓ | ✓ | ✗ | ✓ | ✓ | ✓ | 1,630 | LLM + Human |"
+    }
+   ],
+   "note": "示例条目（example only）"
+  },
+  {
+   "id": "np-7",
+   "assertion": {
+    "text": "CADP-Bench annotation achieves an overall reviewer agreement rate of 88%.",
+    "triple": {
+     "subject": "Annotation and quality control",
+     "predicate": "achieves",
+     "object": "an overall reviewer agreement rate of 88%"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "provenance": {
+    "publication": {
+     "title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+     "authors": [
+      "Rihui Jin",
+      "Jun Wang",
+      "Chengyuan Zhu",
+      "Liang Mingyu",
+      "Yue Gao",
+      "Li Yunxuan",
+      "Kuicai Dong",
+      "Guilin Qi",
+      "Lin Ren",
+      "Yongrui Chen",
+      "Xinbang Dai",
+      "Jiaqi Li",
+      "Tongtong Wu",
+      "Gholamreza Haffari"
+     ],
+     "year": 2026,
+     "arxiv_id": "2608.17550",
+     "version": "v1"
+    },
+    "location": {
+     "page": 6,
+     "block_id": "p6-b18"
+    },
+    "method": "agent 断言抽取 + nanopub 规则（示例）"
+   },
+   "pubinfo": {
+    "creator": "pdf-nanopub-evidence skill（示例）"
+   },
+   "evidence": [
+    {
+     "type": "direct_quote",
+     "page": 6,
+     "block_id": "p6-b18",
+     "quote": "To ensure high-fidelity ground truth, annotation and quality control were conducted by four CS undergraduate co-authors proficient in LaTeX and Python. Each sample was independently checked by two annotators, with disagreements adjudicated by a CS PhD candidate. For each element type, we report the reviewer agreement rate to reflect inter-annotator consistency; the overall agreement rate is 88%."
+    }
+   ],
+   "note": "示例条目（example only）"
+  },
+  {
+   "id": "np-8",
+   "assertion": {
+    "text": "Current models, even with agentic scaffolding, still struggle with high-fidelity executable reconstruction.",
+    "triple": {
+     "subject": "Current models",
+     "predicate": "shows",
+     "object": "substantial room for improvement in high-fidelity executable reconstruction"
+    },
+    "scope": "SOTA MLLMs evaluated on CADP-Bench",
+    "modality": "reported"
+   },
+   "provenance": {
+    "publication": {
+     "title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+     "authors": [
+      "Rihui Jin",
+      "Jun Wang",
+      "Chengyuan Zhu",
+      "Liang Mingyu",
+      "Yue Gao",
+      "Li Yunxuan",
+      "Kuicai Dong",
+      "Guilin Qi",
+      "Lin Ren",
+      "Yongrui Chen",
+      "Xinbang Dai",
+      "Jiaqi Li",
+      "Tongtong Wu",
+      "Gholamreza Haffari"
+     ],
+     "year": 2026,
+     "arxiv_id": "2608.17550",
+     "version": "v1"
+    },
+    "location": {
+     "page": 2,
+     "block_id": "p2-b4"
+    },
+    "method": "agent 断言抽取 + nanopub 规则（示例）"
+   },
+   "pubinfo": {
+    "creator": "pdf-nanopub-evidence skill（示例）"
+   },
+   "evidence": [
+    {
+     "type": "direct_quote",
+     "page": 2,
+     "block_id": "p2-b4",
+     "quote": "Results show that even with agentic scaffolding, current models still struggle with high-fidelity executable reconstruction, leaving substantial room for improvement."
+    }
+   ],
+   "note": "示例条目（example only）"
+  },
+  {
+   "id": "np-9",
+   "assertion": {
+    "text": "The stricter VRF-S criterion reveals a steep performance plunge in table parsing, whereas TEDS paints an overly optimistic picture.",
+    "triple": {
+     "subject": "VRF-S criterion",
+     "predicate": "reveals",
+     "object": "a steep performance plunge in table parsing"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "provenance": {
+    "publication": {
+     "title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+     "authors": [
+      "Rihui Jin",
+      "Jun Wang",
+      "Chengyuan Zhu",
+      "Liang Mingyu",
+      "Yue Gao",
+      "Li Yunxuan",
+      "Kuicai Dong",
+      "Guilin Qi",
+      "Lin Ren",
+      "Yongrui Chen",
+      "Xinbang Dai",
+      "Jiaqi Li",
+      "Tongtong Wu",
+      "Gholamreza Haffari"
+     ],
+     "year": 2026,
+     "arxiv_id": "2608.17550",
+     "version": "v1"
+    },
+    "location": {
+     "page": 7,
+     "block_id": "p7-b4"
+    },
+    "method": "agent 断言抽取 + nanopub 规则（示例）"
+   },
+   "pubinfo": {
+    "creator": "pdf-nanopub-evidence skill（示例）"
+   },
+   "evidence": [
+    {
+     "type": "direct_quote",
+     "page": 7,
+     "block_id": "p7-b4",
+     "quote": "conventional metrics like TEDS paint an overly optimistic picture of table parsing, while our stricter VRF-S criterion reveals a steep performance plunge."
+    }
+   ],
+   "note": "示例条目（example only）"
+  },
+  {
+   "id": "np-10",
+   "assertion": {
+    "text": "Chart and pseudocode reconstruction are the dominant bottlenecks under increasing structural complexity.",
+    "triple": {
+     "subject": "Chart and pseudocode reconstruction",
+     "predicate": "is_a",
+     "object": "dominant bottlenecks under increasing structural complexity"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "provenance": {
+    "publication": {
+     "title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+     "authors": [
+      "Rihui Jin",
+      "Jun Wang",
+      "Chengyuan Zhu",
+      "Liang Mingyu",
+      "Yue Gao",
+      "Li Yunxuan",
+      "Kuicai Dong",
+      "Guilin Qi",
+      "Lin Ren",
+      "Yongrui Chen",
+      "Xinbang Dai",
+      "Jiaqi Li",
+      "Tongtong Wu",
+      "Gholamreza Haffari"
+     ],
+     "year": 2026,
+     "arxiv_id": "2608.17550",
+     "version": "v1"
+    },
+    "location": {
+     "page": 7,
+     "block_id": "p7-b6"
+    },
+    "method": "agent 断言抽取 + nanopub 规则（示例）"
+   },
+   "pubinfo": {
+    "creator": "pdf-nanopub-evidence skill（示例）"
+   },
+   "evidence": [
+    {
+     "type": "direct_quote",
+     "page": 7,
+     "block_id": "p7-b6",
+     "quote": "chart and pseudocode reconstruction remain the dominant bottlenecks under increasing structural complexity."
+    }
+   ],
+   "note": "示例条目（example only）"
+  },
+  {
+   "id": "np-11",
+   "assertion": {
+    "text": "The Full MA System yields a consistent performance gain of roughly 3 to 7 points across all dimensions compared to the static Base model.",
+    "triple": {
+     "subject": "Full MA System",
+     "predicate": "achieves",
+     "object": "performance gain of roughly 3 to 7 points across all dimensions vs. static Base model"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "provenance": {
+    "publication": {
+     "title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+     "authors": [
+      "Rihui Jin",
+      "Jun Wang",
+      "Chengyuan Zhu",
+      "Liang Mingyu",
+      "Yue Gao",
+      "Li Yunxuan",
+      "Kuicai Dong",
+      "Guilin Qi",
+      "Lin Ren",
+      "Yongrui Chen",
+      "Xinbang Dai",
+      "Jiaqi Li",
+      "Tongtong Wu",
+      "Gholamreza Haffari"
+     ],
+     "year": 2026,
+     "arxiv_id": "2608.17550",
+     "version": "v1"
+    },
+    "location": {
+     "page": 7,
+     "block_id": "p7-b11"
+    },
+    "method": "agent 断言抽取 + nanopub 规则（示例）"
+   },
+   "pubinfo": {
+    "creator": "pdf-nanopub-evidence skill（示例）"
+   },
+   "evidence": [
+    {
+     "type": "direct_quote",
+     "page": 7,
+     "block_id": "p7-b11",
+     "quote": "First, the Full MA System yields a solid and consistent performance gain of roughly 3 to 7 points across all dimensions compared to the static Base model."
+    }
+   ],
+   "note": "示例条目（example only）"
+  },
+  {
+   "id": "np-12",
+   "assertion": {
+    "text": "In the Gemini-3-Pro case study, VRF-A scores are: Layout 75.00, Table 58.33, Chart 43.75, Pseudocode 100.",
+    "triple": {
+     "subject": "This case study",
+     "predicate": "achieves",
+     "object": "VRF-A scores Layout 75.00 / Table 58.33 / Chart 43.75 / Pseudocode 100"
+    },
+    "scope": "single case study (Fig. 5)",
+    "modality": "reported"
+   },
+   "provenance": {
+    "publication": {
+     "title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+     "authors": [
+      "Rihui Jin",
+      "Jun Wang",
+      "Chengyuan Zhu",
+      "Liang Mingyu",
+      "Yue Gao",
+      "Li Yunxuan",
+      "Kuicai Dong",
+      "Guilin Qi",
+      "Lin Ren",
+      "Yongrui Chen",
+      "Xinbang Dai",
+      "Jiaqi Li",
+      "Tongtong Wu",
+      "Gholamreza Haffari"
+     ],
+     "year": 2026,
+     "arxiv_id": "2608.17550",
+     "version": "v1"
+    },
+    "location": {
+     "page": 7,
+     "block_id": "p7-b8"
+    },
+    "method": "agent 断言抽取 + nanopub 规则（示例）"
+   },
+   "pubinfo": {
+    "creator": "pdf-nanopub-evidence skill（示例）"
+   },
+   "evidence": [
+    {
+     "type": "direct_quote",
+     "page": 7,
+     "block_id": "p7-b8",
+     "quote": "This trend is also reflected by the VRF-A scores in this case study: Layout 75.00, Table 58.33, Chart 43.75 and Pseudocode 100."
+    }
+   ],
+   "note": "示例条目（example only）"
+  },
+  {
+   "id": "np-13",
+   "assertion": {
+    "text": "This paper is released as arXiv preprint 2608.17550v1 (cs.CV, 18 Aug 2026).",
+    "triple": {
+     "subject": "arXiv:2608.17550v1",
+     "predicate": "published_as",
+     "object": "cs.CV preprint dated 18 Aug 2026"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "provenance": {
+    "publication": {
+     "title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+     "authors": [
+      "Rihui Jin",
+      "Jun Wang",
+      "Chengyuan Zhu",
+      "Liang Mingyu",
+      "Yue Gao",
+      "Li Yunxuan",
+      "Kuicai Dong",
+      "Guilin Qi",
+      "Lin Ren",
+      "Yongrui Chen",
+      "Xinbang Dai",
+      "Jiaqi Li",
+      "Tongtong Wu",
+      "Gholamreza Haffari"
+     ],
+     "year": 2026,
+     "arxiv_id": "2608.17550",
+     "version": "v1"
+    },
+    "location": {
+     "page": 1,
+     "block_id": "p1-b12"
+    },
+    "method": "agent 断言抽取 + nanopub 规则（示例）"
+   },
+   "pubinfo": {
+    "creator": "pdf-nanopub-evidence skill（示例）"
+   },
+   "evidence": [
+    {
+     "type": "direct_quote",
+     "page": 1,
+     "block_id": "p1-b12",
+     "quote": "arXiv:2608.17550v1  [cs.CV]  18 Aug 2026"
+    }
+   ],
+   "note": "示例条目（example only）"
+  },
+  {
+   "id": "np-14",
+   "assertion": {
+    "text": "Three representative models show difficulty-dependent degradation across all four element types on CADP-Bench.",
+    "triple": {
+     "subject": "Three representative models",
+     "predicate": "shows",
+     "object": "difficulty-dependent degradation across all four element types"
+    },
+    "scope": "RQ2, Fig. 4",
+    "modality": "reported"
+   },
+   "provenance": {
+    "publication": {
+     "title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+     "authors": [
+      "Rihui Jin",
+      "Jun Wang",
+      "Chengyuan Zhu",
+      "Liang Mingyu",
+      "Yue Gao",
+      "Li Yunxuan",
+      "Kuicai Dong",
+      "Guilin Qi",
+      "Lin Ren",
+      "Yongrui Chen",
+      "Xinbang Dai",
+      "Jiaqi Li",
+      "Tongtong Wu",
+      "Gholamreza Haffari"
+     ],
+     "year": 2026,
+     "arxiv_id": "2608.17550",
+     "version": "v1"
+    },
+    "location": {
+     "page": 7,
+     "block_id": "p7-b5"
+    },
+    "method": "agent 断言抽取 + nanopub 规则（示例）"
+   },
+   "pubinfo": {
+    "creator": "pdf-nanopub-evidence skill（示例）"
+   },
+   "evidence": [
+    {
+     "type": "direct_quote",
+     "page": 7,
+     "block_id": "p7-b5",
+     "quote": "Fig. 4 reveals a clear difficultydependent degradation across all four element types, but with markedly different failure profiles by model tier."
+    }
+   ],
+   "note": "示例条目（example only）"
+  },
+  {
+   "id": "np-15",
+   "assertion": {
+    "text": "Every CADP-Bench sample contains at least two co-occurring SAE types.",
+    "triple": {
+     "subject": "Every sample",
+     "predicate": "contains",
+     "object": "at least two co-occurring SAE types"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "provenance": {
+    "publication": {
+     "title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+     "authors": [
+      "Rihui Jin",
+      "Jun Wang",
+      "Chengyuan Zhu",
+      "Liang Mingyu",
+      "Yue Gao",
+      "Li Yunxuan",
+      "Kuicai Dong",
+      "Guilin Qi",
+      "Lin Ren",
+      "Yongrui Chen",
+      "Xinbang Dai",
+      "Jiaqi Li",
+      "Tongtong Wu",
+      "Gholamreza Haffari"
+     ],
+     "year": 2026,
+     "arxiv_id": "2608.17550",
+     "version": "v1"
+    },
+    "location": {
+     "page": 6,
+     "block_id": "p6-b17"
+    },
+    "method": "agent 断言抽取 + nanopub 规则（示例）"
+   },
+   "pubinfo": {
+    "creator": "pdf-nanopub-evidence skill（示例）"
+   },
+   "evidence": [
+    {
+     "type": "direct_quote",
+     "page": 6,
+     "block_id": "p6-b17",
+     "quote": "Every sample contains at least two co-occurring SAE types, ensuring consistent layout complexity across the benchmark."
+    }
+   ],
+   "note": "示例条目（example only）"
+  },
+  {
+   "id": "np-16",
+   "assertion": {
+    "text": "Specialized models translate isolated formulas into strict and compilable LATEX, reverse-engineer hierarchical tables into verifiable code, or transpose charts into programmatic Python scripts.",
+    "triple": {
+     "subject": "Specialized models",
+     "predicate": "uses",
+     "object": "executable code recovery for formulas, tables, and charts"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "provenance": {
+    "publication": {
+     "title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+     "authors": [
+      "Rihui Jin",
+      "Jun Wang",
+      "Chengyuan Zhu",
+      "Liang Mingyu",
+      "Yue Gao",
+      "Li Yunxuan",
+      "Kuicai Dong",
+      "Guilin Qi",
+      "Lin Ren",
+      "Yongrui Chen",
+      "Xinbang Dai",
+      "Jiaqi Li",
+      "Tongtong Wu",
+      "Gholamreza Haffari"
+     ],
+     "year": 2026,
+     "arxiv_id": "2608.17550",
+     "version": "v1"
+    },
+    "location": {
+     "page": 2,
+     "block_id": "p2-b9"
+    },
+    "method": "agent 断言抽取 + nanopub 规则（示例）"
+   },
+   "pubinfo": {
+    "creator": "pdf-nanopub-evidence skill（示例）"
+   },
+   "evidence": [
+    {
+     "type": "direct_quote",
+     "page": 2,
+     "block_id": "p2-b9",
+     "quote": "Specialized models now translate isolated mathematical formulas into strict and compilable LATEX [15, 22], reverse-engineer hierarchical tables into verifiable code [8, 17, 23], or transpose data charts into programmatic Python scripts [3, 4, 12, 37]."
+    }
+   ],
+   "note": "示例条目（example only）"
+  },
+  {
+   "id": "np-17",
+   "assertion": {
+    "text": "CADP-Bench spans five sub-domains with 1,630 total samples (CS 1047, Physics 251, Economics 45, Quantitative Statistics 222, Biology 65).",
+    "triple": {
+     "subject": "CADP-Bench",
+     "predicate": "contains",
+     "object": "1,630 samples across five sub-domains"
+    },
+    "scope": "Table 3",
+    "modality": "reported"
+   },
+   "provenance": {
+    "publication": {
+     "title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+     "authors": [
+      "Rihui Jin",
+      "Jun Wang",
+      "Chengyuan Zhu",
+      "Liang Mingyu",
+      "Yue Gao",
+      "Li Yunxuan",
+      "Kuicai Dong",
+      "Guilin Qi",
+      "Lin Ren",
+      "Yongrui Chen",
+      "Xinbang Dai",
+      "Jiaqi Li",
+      "Tongtong Wu",
+      "Gholamreza Haffari"
+     ],
+     "year": 2026,
+     "arxiv_id": "2608.17550",
+     "version": "v1"
+    },
+    "location": {
+     "page": 6,
+     "artifact_id": "p6-t1"
+    },
+    "method": "agent 断言抽取 + nanopub 规则（示例）"
+   },
+   "pubinfo": {
+    "creator": "pdf-nanopub-evidence skill（示例）"
+   },
+   "evidence": [
+    {
+     "type": "table_data",
+     "page": 6,
+     "artifact_id": "p6-t1",
+     "quote": "| Count | 1047 | 251 | 45 | 222 | 65 | 1630 |"
+    }
+   ],
+   "note": "示例条目（example only）"
+  },
+  {
+   "id": "np-18",
+   "assertion": {
+    "text": "CADP-Bench data acquisition starts from the arXiv repository, collecting both PDF documents and their corresponding LATEX source files.",
+    "triple": {
+     "subject": "CADP-Bench construction",
+     "predicate": "uses",
+     "object": "arXiv PDF and LATEX source collection"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "provenance": {
+    "publication": {
+     "title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+     "authors": [
+      "Rihui Jin",
+      "Jun Wang",
+      "Chengyuan Zhu",
+      "Liang Mingyu",
+      "Yue Gao",
+      "Li Yunxuan",
+      "Kuicai Dong",
+      "Guilin Qi",
+      "Lin Ren",
+      "Yongrui Chen",
+      "Xinbang Dai",
+      "Jiaqi Li",
+      "Tongtong Wu",
+      "Gholamreza Haffari"
+     ],
+     "year": 2026,
+     "arxiv_id": "2608.17550",
+     "version": "v1"
+    },
+    "location": {
+     "page": 4,
+     "block_id": "p4-b2"
+    },
+    "method": "agent 断言抽取 + nanopub 规则（示例）"
+   },
+   "pubinfo": {
+    "creator": "pdf-nanopub-evidence skill（示例）"
+   },
+   "evidence": [
+    {
+     "type": "direct_quote",
+     "page": 4,
+     "block_id": "p4-b2",
+     "quote": "As illustrated in Fig. 2, the construction of CADP-Bench begins with large-scale data acquisition from the arXiv repository, covering a diverse set of academic disciplines. Both PDF documents and their corresponding LATEX source files are collected to ensure comprehensive access to structural and textual information."
+    }
+   ],
+   "note": "示例条目（example only）"
+  },
+  {
+   "id": "np-19",
+   "assertion": {
+    "text": "The exploratory multi-agent baseline contains four agents: a Planner, a LATEX Coder, a Python Coder, and a Reviewer.",
+    "triple": {
+     "subject": "The system",
+     "predicate": "contains",
+     "object": "four agents: Planner, LATEX Coder, Python Coder, Reviewer"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "provenance": {
+    "publication": {
+     "title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+     "authors": [
+      "Rihui Jin",
+      "Jun Wang",
+      "Chengyuan Zhu",
+      "Liang Mingyu",
+      "Yue Gao",
+      "Li Yunxuan",
+      "Kuicai Dong",
+      "Guilin Qi",
+      "Lin Ren",
+      "Yongrui Chen",
+      "Xinbang Dai",
+      "Jiaqi Li",
+      "Tongtong Wu",
+      "Gholamreza Haffari"
+     ],
+     "year": 2026,
+     "arxiv_id": "2608.17550",
+     "version": "v1"
+    },
+    "location": {
+     "page": 6,
+     "block_id": "p6-b22"
+    },
+    "method": "agent 断言抽取 + nanopub 规则（示例）"
+   },
+   "pubinfo": {
+    "creator": "pdf-nanopub-evidence skill（示例）"
+   },
+   "evidence": [
+    {
+     "type": "direct_quote",
+     "page": 6,
+     "block_id": "p6-b22",
+     "quote": "The system contains four agents: a Planner, a LATEX Coder, a Python Coder, and a Reviewer."
+    }
+   ],
+   "note": "示例条目（example only）"
+  },
+  {
+   "id": "np-20",
+   "assertion": {
+    "text": "The multi-agent baseline combines four common ingredients in agentic workflows: task decomposition, role specialization, shared tools, and iterative feedback.",
+    "triple": {
+     "subject": "the multi-agent baseline",
+     "predicate": "consists_of",
+     "object": "task decomposition, role specialization, shared tools, and iterative feedback"
+    },
+    "scope": null,
+    "modality": "reported"
+   },
+   "provenance": {
+    "publication": {
+     "title": "Code as Representation: A Compilable Parsing Paradigm for Academic Documents",
+     "authors": [
+      "Rihui Jin",
+      "Jun Wang",
+      "Chengyuan Zhu",
+      "Liang Mingyu",
+      "Yue Gao",
+      "Li Yunxuan",
+      "Kuicai Dong",
+      "Guilin Qi",
+      "Lin Ren",
+      "Yongrui Chen",
+      "Xinbang Dai",
+      "Jiaqi Li",
+      "Tongtong Wu",
+      "Gholamreza Haffari"
+     ],
+     "year": 2026,
+     "arxiv_id": "2608.17550",
+     "version": "v1"
+    },
+    "location": {
+     "page": 6,
+     "block_id": "p6-b22"
+    },
+    "method": "agent 断言抽取 + nanopub 规则（示例）"
+   },
+   "pubinfo": {
+    "creator": "pdf-nanopub-evidence skill（示例）"
+   },
+   "evidence": [
+    {
+     "type": "direct_quote",
+     "page": 6,
+     "block_id": "p6-b22",
+     "quote": "it combines four common ingredients in agentic workflows: task decomposition, role specialization, shared tools, and iterative feedback."
+    }
+   ],
+   "note": "示例条目（example only）"
+  }
+ ]
+}

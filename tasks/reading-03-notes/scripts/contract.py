@@ -42,7 +42,16 @@ DEFAULT_FIELDS = [
 ]
 
 # 这些字段为空表示“材料中确实没有”，不是待补答；但要在 uncertainty 里说明
-STRUCTURAL_EMPTY_OK = {"tables", "figures", "formulas", "references", "keywords"}
+STRUCTURAL_EMPTY_OK = {"tables", "figures", "formulas", "references", "keywords",
+                       "sections"}
+
+# 列表类字段：缺省时给空列表，而不是 null 或“原文未报告”
+LIST_LIKE_FIELDS = {"sections", "tables", "figures", "formulas", "references",
+                    "terms", "keywords", "authors", "affiliations", "doi", "evidence"}
+
+# 论文卡片语义槽（与 notes.py SEMANTIC_SLOTS 对齐）
+CARD_SLOTS = ["research_question", "background", "methods", "data",
+              "key_results", "limitations", "conclusion"]
 
 # 字段别名（按优先级从高到低匹配；长别名优先）
 ALIASES = [
@@ -433,24 +442,26 @@ def build_evidence(std_field, docs, result):
             n = d.get("notes") or {}
             sources = n.get("card_slot_sources") or {}
             for slot, src in sources.items():
-                if not isinstance(src, dict):
-                    continue
-                bid = src.get("block_id")
-                page, bbox, text = find_block_full(d, bid) if bid else (None, None, None)
-                quote = (src.get("quote") or "")[:200]
-                # quote 必须是锚点 block 的真实子串；不匹配时回退到 block 原文
-                if text and quote and _norm_quote(quote) not in _norm_quote(text):
-                    quote = text[:200]
-                evidence.append({
-                    "field": std_field, "slot": slot,
-                    "page": page or src.get("page"),
-                    "block_id": bid,
-                    "bbox": bbox or src.get("bbox"),
-                    "quote": quote,
-                })
+                src_list = src if isinstance(src, list) else [src]
+                for one in src_list:
+                    if not isinstance(one, dict):
+                        continue
+                    bid = one.get("block_id")
+                    page, bbox, text = find_block_full(d, bid) if bid else (None, None, None)
+                    quote = (one.get("quote") or "")[:200]
+                    # quote 必须是锚点 block 的真实子串；不匹配时回退到 block 原文
+                    if text and quote and _norm_quote(quote) not in _norm_quote(text):
+                        quote = text[:200]
+                    evidence.append({
+                        "field": std_field, "slot": slot,
+                        "page": page or one.get("page"),
+                        "block_id": bid,
+                        "bbox": bbox or one.get("bbox"),
+                        "quote": quote,
+                    })
     if std_field in ("section_notes", "notes"):
         for d in docs:
-            for sn in (d.get("notes") or {}).get("section_notes", [])[:8]:
+            for sn in (d.get("notes") or {}).get("section_notes", [])[:30]:
                 bid = sn.get("purpose_block") or sn.get("block_id")
                 page, bbox, text = find_block_full(d, bid) if bid else (None, None, None)
                 quote = (sn.get("purpose") or "")[:200]
@@ -562,6 +573,13 @@ def build_result(case, case_path, docs, fields_spec, contract_path=None):
             continue
         if value is None:
             pending.append(name)
+            # 不留 null：列表类字段给空列表，其余给“原文未报告”，待 Agent 复核补答
+            if std in ("paper_card", "notes"):
+                value = {}
+            elif std in LIST_LIKE_FIELDS:
+                value = []
+            else:
+                value = "原文未报告"
         result[name] = value
         if std:
             evidence.extend(build_evidence(std, docs, result))
@@ -641,6 +659,15 @@ def build_result(case, case_path, docs, fields_spec, contract_path=None):
                 "note": "未在材料中发现 %s（已按空列表输出）" % name})
             continue
         pending.append(name)
+    # 论文卡片 dict 非空但内槽为空时，也要进 pending（否则绕过 run_case 直接 template 会漏判）
+    pc = result.get("paper_card")
+    if isinstance(pc, dict):
+        empty_slots = [s for s in CARD_SLOTS if _is_empty(pc.get(s))]
+        if empty_slots and "paper_card" not in pending:
+            pending.append("paper_card")
+            result["uncertainty"].append({
+                "note": "paper_card 语义槽为空：%s；需依据候选句补答或写“原文未报告”。"
+                        % empty_slots})
     result["pending_fields"] = pending
     if pending and docs:
         result["uncertainty"].append({
@@ -692,6 +719,12 @@ def apply_patch(result, patch, case=None):
     else:
         pending = [n for n in (result.get("pending_fields") or [])
                    if _is_empty(result.get(n))]
+    # paper_card dict 非空但内槽为空时，同样计入 pending
+    pc = result.get("paper_card")
+    if isinstance(pc, dict):
+        empty_slots = [s for s in CARD_SLOTS if _is_empty(pc.get(s))]
+        if empty_slots and "paper_card" not in pending:
+            pending.append("paper_card")
     result["pending_fields"] = pending
     if pending:
         if result.get("status") not in ("failed", "refused", "undetermined"):
@@ -737,6 +770,31 @@ def validate(result, case=None, docs=None):
                             % (status, empty))
     if status not in STATUS_VALUES:
         errors.append("status 非法：%r（允许：%s）" % (status, sorted(STATUS_VALUES)))
+    # status 与 pending_fields 一致性
+    pending = result.get("pending_fields") or []
+    if status == "success" and pending:
+        errors.append("status=success 但 pending_fields 非空：%s" % pending)
+    if status in ("partial", "undetermined") and not pending and not empty:
+        warnings.append("status=%s 但无 pending/空字段，请核对状态与待补答项是否一致" % status)
+    # null 叶子扫描：契约字段及其子结构不允许残留 None
+    null_leaves = []
+
+    def _scan_none(obj, path):
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                _scan_none(v, "%s/%s" % (path, k))
+        elif isinstance(obj, list):
+            for i, v in enumerate(obj):
+                _scan_none(v, "%s[%d]" % (path, i))
+        elif obj is None:
+            null_leaves.append(path)
+
+    for n in names:
+        if n in result:
+            _scan_none(result.get(n), n)
+    if null_leaves:
+        warnings.append("结果中存在 null 叶子（应填空列表/“原文未报告”/确定性兜底）：%s"
+                        % null_leaves[:10])
     # 占位符扫描
     blob = json.dumps(result, ensure_ascii=False)
     for placeholder in ("__FILL__", "TODO", "待填写", "PLACEHOLDER"):
@@ -748,14 +806,17 @@ def validate(result, case=None, docs=None):
         warnings.append("没有 evidence 记录，关键结论不可回查")
     block_ids = set()
     artifact_ids = set()
+    artifact_text = {}
     for d in (docs or []):
         for pg in d.get("pages", []):
             for b in pg.get("blocks", []):
                 block_ids.add(b.get("id"))
         for t in d.get("tables", []) or []:
             artifact_ids.add(t.get("id"))
+            artifact_text[t.get("id")] = t.get("caption") or t.get("markdown") or t.get("text") or ""
         for f in d.get("figures", []) or []:
             artifact_ids.add(f.get("id"))
+            artifact_text[f.get("id")] = f.get("caption") or ""
     bad = []
     for e in evidence:
         bid = e.get("block_id")
@@ -771,8 +832,16 @@ def validate(result, case=None, docs=None):
     if docs:
         for e in evidence:
             bid = e.get("block_id")
+            aid = e.get("artifact_id")
             quote = e.get("quote")
-            if not bid or not quote:
+            if not quote:
+                continue
+            if aid:
+                atext = artifact_text.get(aid)
+                if atext and _norm_quote(quote) not in _norm_quote(atext):
+                    unverified.append({"artifact_id": aid, "quote": str(quote)[:80]})
+                continue
+            if not bid:
                 continue
             found = None
             for d in docs:

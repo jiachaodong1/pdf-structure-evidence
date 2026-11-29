@@ -43,7 +43,9 @@
     }
   ],
   "terms": [
-    {"term": "示例术语", "count": 3, "first_page": 1, "first_block_id": "p1-b5"}
+    {"term": "示例术语", "expansion": "示例全称", "kind": "abbreviation",
+     "first_page": 1, "first_block": "p1-b5",
+     "definition_quote": "示例定义句", "occurrences": 3, "confidence": 0.5}
   ],
   "evidence": [
     {

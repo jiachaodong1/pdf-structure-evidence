@@ -19,7 +19,9 @@ skill/
 ├── references/
 │   ├── output-schema.md     # notes.json / result.json 字段
 │   ├── limitations.md       # 失败模式与边界
-│   └── local-test-run.md    # 本地真实运行日志
+│   ├── local-test-run.md    # 本地真实运行日志
+│   ├── ab-test.md           # 单篇样例客观 A/B 对照（非正式 Benchmark）
+│   └── runs/run-summary.json# 机器可读运行记录
 └── examples/
     ├── example-case.json    # 最小输入示例
     └── example-output.json  # 最小输出示例（示例数据）
@@ -50,19 +52,20 @@ python3 scripts/contract.py validate --result /app/output/result.json \
 - **对得上**：`section_notes` 与原文章节一一对应，含 `next_section`
 - **留得住**：`paper_card` 覆盖研究问题/背景/方法/数据/关键结果/局限/结论，值来自原文句
 - **找得回**：每条笔记带 page + block_id/artifact_id + quote；`validate` 校验 quote 落地
-- **不编造**：语义槽无原文时留空并强制 partial，由 Agent 用候选句补答或写“原文未报告”
+- **不编造**：无信号句时按相关章节首句确定性兜底（标注需人工复核）；确无内容写“原文未报告”，不留 null、不生成摘要
 - **可检索**：`notes.py search/compare` 支持按槽/章节/术语/关键词检索与多篇比较
+- **不崩**：入口异常/缺库/损坏材料均落部分结果并返回 0；纯文本/Markdown 走兜底解析
 
 ## 本地测试记录
 
 公开论文 arXiv:2608.17550（16 页，ACM 双栏）：
 
-- 解析：424 块、23 个章节、5 表格、7 图、23 参考文献
-- 笔记：23 条 `section_notes`、7 个 `paper_card` 槽（5 个自动填充，2 个空槽由候选/原文补答）
-- 补答后 `status=success`、`validate` 0 错误 0 警告、`evidence_unverified=0`
-- 空输入降级：`status=failed` + `uncertainty`
+- 解析：421 块、23 个章节、5 表格、7 图、23 参考文献
+- 笔记：23 条 `section_notes`、`paper_card` 7/7 槽填满（2 槽章节首句兜底，已标注复核）
+- `validate` 0 错误 0 警告、`evidence_unverified=0`；evidence 32 条全部命中原文；结果 null 叶子 0
+- 空输入 / 损坏 PDF / 纯文本：均落部分结果、退出码 0
 
-完整日志见 `references/local-test-run.md`。
+完整日志见 `references/local-test-run.md`；客观 A/B 对照见 `references/ab-test.md`。
 
 ## 限制
 
@@ -70,4 +73,5 @@ python3 scripts/contract.py validate --result /app/output/result.json \
 
 ## 版本
 
+- 1.1.0（2026-11-29）：槽位确定性兜底（章节首句/“原文未报告”），消除 null 残留；证据覆盖 list 型槽源与全部章节；入口异常/缺库/损坏材料降级为部分结果并返回 0；纯文本/Markdown 兜底解析；补本地 A/B 运行记录。
 - 1.0.0（2026-11-29）：首个版本；论文卡片 + 章节笔记 + 术语 + 证据；`notes.py` 修复 `key_results` 信号键；`run_case` 集成 notes 并强制空槽 partial。

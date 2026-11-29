@@ -175,7 +175,11 @@ def kind_of_sentence(text):
 
 
 def blocks_in_section(doc, section):
-    """收集属于某章节的正文块（按章节路径前缀匹配）。"""
+    """收集属于某章节的正文块（按章节路径前缀匹配）。
+
+    返回 [(page, block), ...]：block 字典本身不带页码，页码随块一起返回，
+    避免下游证据锚点的 page 字段为 null。
+    """
     sid = section.get("block_id")
     out = []
     started = False
@@ -195,7 +199,7 @@ def blocks_in_section(doc, section):
                 if lv is None or lv <= section.get("level", 1):
                     break
                 continue
-            out.append(b)
+            out.append((pg.get("page"), b))
     return out
 
 
@@ -210,10 +214,10 @@ def iter_body_blocks(doc):
 def first_sentence_of(doc, section):
     """章节内第一个正文句（作为章节目的句候选）。"""
     blocks = blocks_in_section(doc, section)
-    for b in blocks:
+    for pg_page, b in blocks:
         sents = split_sentences(b.get("text", ""))
         if sents:
-            return sents[0], section.get("page"), b.get("id"), b.get("bbox")
+            return sents[0], pg_page, b.get("id"), b.get("bbox")
     return None, None, None, None
 
 
@@ -278,12 +282,12 @@ def mine_terms(doc):
                     break
         terms.append({
             "term": abbr,
-            "expansion": info["expansion"],
+            "expansion": info["expansion"] or "",
             "kind": "abbreviation",
-            "first_page": info["page"],
-            "first_block": info["block_id"],
+            "first_page": info["page"] or "",
+            "first_block": info["block_id"] or "",
             "bbox": info["bbox"],
-            "definition_quote": definition,
+            "definition_quote": definition or "",
             "occurrences": counts.get(abbr, 0),
             "confidence": 0.9 if info["expansion"] else 0.5,
         })
@@ -307,20 +311,23 @@ def build_notes(doc):
     all_sentences = []  # {kind, sig_idx, quote, page, block_id, bbox, section, section_kind}
     for s in sections:
         sk = section_kind(s.get("title", ""))
-        for b in sec_blocks.get(s["block_id"], []):
+        for pg_page, b in sec_blocks.get(s["block_id"], []):
             for sent in split_sentences(b.get("text", "")):
                 kind, idx = kind_of_sentence(sent)
                 if kind:
                     all_sentences.append({
                         "kind": kind, "sig_idx": idx, "quote": sent,
-                        "page": b.get("page"), "block_id": b.get("id"),
+                        "page": pg_page, "block_id": b.get("id"),
                         "bbox": b.get("bbox"),
                         "section": s.get("title", ""), "section_kind": sk,
                     })
 
+    def _scope(slot):
+        return SLOT_SCOPE.get(slot) or SLOT_SCOPE.get(slot.rstrip("s")) or {}
+
     def pick(slot, top_n=1):
         """按章节范围优先级 + 信号优先级选句。"""
-        scope = SLOT_SCOPE.get(slot, {})
+        scope = _scope(slot)
         cands = []
         for it in all_sentences:
             if it["kind"] != slot:
@@ -333,16 +340,32 @@ def build_notes(doc):
         cands.sort(key=lambda x: (x[0], x[1], x[2], x[3]))
         return [c[4] for c in cands[:top_n]]
 
+    def fallback_for(slot):
+        """无信号句时的确定性兜底：取最相关章节的首句（仍为原文逐字句）。"""
+        scope = _scope(slot)
+        best, best_rank = None, 99
+        for s in sections:
+            rank = scope.get(section_kind(s.get("title", "")), 99)
+            if rank < best_rank:
+                best_rank, best = rank, s
+        if best is None:
+            return None
+        quote, pno, bid, bbox = first_sentence_of(doc, best)
+        if not quote:
+            return None
+        return {"quote": quote, "page": pno, "block_id": bid, "bbox": bbox,
+                "section": best.get("title", ""), "signal": "fallback"}
+
     # ---- 论文卡片 ----
     card = {
-        "title": d.get("title"),
-        "title_block": d.get("title_block"),
+        "title": d.get("title") or "",
+        "title_block": d.get("title_block") or "",
         "authors": d.get("authors") or [],
         "affiliations": d.get("affiliations") or [],
-        "venue": None,
-        "year": None,
-        "doi": None,
-        "arxiv_id": None,
+        "venue": "",
+        "year": "",
+        "doi": "",
+        "arxiv_id": "",
     }
     slot_sources = {}
     card_candidates = {}
@@ -352,32 +375,37 @@ def build_notes(doc):
             "quote": c["quote"], "page": c["page"], "block_id": c["block_id"],
             "section": c["section"], "signal": c["kind"],
         } for c in cands]
+        chosen = cands[0] if cands else None
+        src_kind = "signal" if cands else None
         if not cands:
-            if slot == "conclusion":
-                concl = [s for s in sections
-                         if section_kind(s.get("title", "")) == "conclusion"]
-                if concl:
-                    quote, pno, bid, bbox = first_sentence_of(doc, concl[0])
-                    if quote:
-                        card[slot] = [quote]
-                        slot_sources[slot] = [{"page": pno, "block_id": bid,
-                                               "bbox": bbox, "quote": quote}]
-                        continue
-            card[slot] = None
+            fb = fallback_for(slot)
+            if fb:
+                chosen, src_kind = fb, "fallback"
+        if not chosen:
+            # 材料确实没有可抽取内容：写明“原文未报告”，不留 null、不编造
+            card[slot] = "原文未报告"
             slot_sources[slot] = None
-            warnings.append("论文卡片槽 `%s` 未找到信号句，留空待人工确认" % slot)
+            warnings.append("论文卡片槽 `%s` 无原文信号句，已标注“原文未报告”，需人工确认" % slot)
             continue
         if slot in ("key_results", "conclusion"):
-            card[slot] = [c["quote"] for c in cands]
-            slot_sources[slot] = [{"page": c["page"], "block_id": c["block_id"],
-                                   "bbox": c["bbox"], "quote": c["quote"]}
-                                  for c in cands]
+            if cands:
+                card[slot] = [c["quote"] for c in cands]
+                slot_sources[slot] = [{"page": c["page"], "block_id": c["block_id"],
+                                       "bbox": c["bbox"], "quote": c["quote"]}
+                                      for c in cands]
+            else:
+                card[slot] = [chosen["quote"]]
+                slot_sources[slot] = [{"page": chosen["page"], "block_id": chosen["block_id"],
+                                       "bbox": chosen["bbox"], "quote": chosen["quote"]}]
         else:
-            card[slot] = cands[0]["quote"]
-            slot_sources[slot] = {"page": cands[0]["page"],
-                                  "block_id": cands[0]["block_id"],
-                                  "bbox": cands[0]["bbox"],
-                                  "quote": cands[0]["quote"]}
+            card[slot] = chosen["quote"]
+            slot_sources[slot] = {"page": chosen["page"],
+                                  "block_id": chosen["block_id"],
+                                  "bbox": chosen["bbox"],
+                                  "quote": chosen["quote"]}
+        if src_kind == "fallback":
+            warnings.append("论文卡片槽 `%s` 无信号句，已用相关章节首句兜底（`%s`），需人工复核"
+                            % (slot, chosen.get("section")))
 
     # 会议/年份/DOI/arXiv 编号（尽力而为，找不到留 null）
     meta = src.get("metadata") or {}
@@ -434,16 +462,16 @@ def build_notes(doc):
             "section_title": s.get("title", ""),
             "level": s.get("level"),
             "page": s.get("page"),
-            "block_id": s.get("block_id"),
-            "next_section": nxt,
+            "block_id": s.get("block_id") or "",
+            "next_section": nxt or "",
             "section_kind": sk,
-            "purpose": purpose,
-            "purpose_block": bid,
+            "purpose": purpose or "",
+            "purpose_block": bid or "",
             "key_sentences": [{
                 "kind": x["kind"], "quote": x["quote"], "page": x["page"],
                 "block_id": x["block_id"],
             } for x in key_sents][:8],
-            "note": None,
+            "note": purpose or "",
         })
 
     terms = mine_terms(doc)

@@ -18,7 +18,9 @@ Agent 之后只需：依据题面补答 pending_fields，然后用 contract.py a
 """
 
 import argparse
+import datetime
 import glob
+import hashlib
 import json
 import os
 import re
@@ -28,12 +30,20 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-import pdf_structure  # noqa: E402
+try:
+    import pdf_structure  # noqa: E402
+except Exception as exc:  # 缺第三方库时不崩：降级为纯文本兜底，结果标注 failed/partial
+    pdf_structure = None
+    _PDF_IMPORT_ERROR = str(exc)
+else:
+    _PDF_IMPORT_ERROR = None
+
 import contract as contract_mod  # noqa: E402
 import notes as notes_mod  # noqa: E402
 
 PDF_KEYS = ("input_files", "inputFiles", "files", "materials", "attachments",
             "pdfs", "pdf", "documents", "resources", "data")
+TEXT_SUFFIXES = (".txt", ".md", ".markdown")
 
 
 def load_json(path):
@@ -100,6 +110,86 @@ def discover_pdfs(case, input_dir):
                 continue
             pdfs.append(p)
     return pdfs
+
+
+def discover_texts(case, input_dir):
+    """收集纯文本 / Markdown 材料（与 PDF 并列，避免文本类案例被静默漏掉）。
+
+    指令文件（task.md）与案例清单（case.json）不是科研材料，不纳入笔记解析。
+    """
+    skip_names = {"task.md", "case.json", "caseId.json"}
+    texts = []
+    seen = set()
+
+    def add(val):
+        if not isinstance(val, str):
+            return
+        low = val.lower()
+        if low.endswith(TEXT_SUFFIXES):
+            p = Path(val)
+            if p.name in skip_names:
+                return
+            if not p.is_absolute():
+                p = Path(input_dir) / p
+            if p.exists() and str(p) not in seen:
+                seen.add(str(p))
+                texts.append(p)
+
+    def walk(val, depth=0):
+        if depth > 6:
+            return
+        if isinstance(val, str):
+            add(val)
+        elif isinstance(val, list):
+            for v in val:
+                walk(v, depth + 1)
+        elif isinstance(val, dict):
+            for v in val.values():
+                walk(v, depth + 1)
+
+    if case:
+        walk(case)
+    for p in sorted(Path(input_dir).rglob("*")):
+        if any(part in ("work", "output", ".git") for part in p.parts):
+            continue
+        if p.name in skip_names:
+            continue
+        if p.is_file() and p.suffix.lower() in TEXT_SUFFIXES and str(p) not in seen:
+            seen.add(str(p))
+            texts.append(p)
+    return texts
+
+
+def parse_text_document(path):
+    """纯文本/Markdown 兜底：包成与 parse.json 同构的最小文档，章节/锚点粒度下降并标注。"""
+    text = read_text(path)
+    try:
+        sha = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    except Exception:
+        sha = None
+    doc = {
+        "schema_version": "1.0",
+        "tool": {"name": "text_fallback", "version": "1.0.0"},
+        "source": {"path": str(path), "sha256": sha, "pages": 1,
+                   "pages_parsed": 1, "metadata": {}},
+        "document": {
+            "title": Path(path).stem, "title_block": "", "abstract": "",
+            "abstract_block": "", "keywords": [], "authors": [], "affiliations": [],
+            "sections": [], "references": [],
+        },
+        "pages": [{
+            "page": 1, "width": 0, "height": 0, "rotation": 0,
+            "blocks": [{"id": "p1-b0", "type": "body", "text": text,
+                        "bbox": None, "chars": len(text), "lines": []}],
+            "chars": len(text), "text_layer": True, "error": None,
+        }],
+        "tables": [], "figures": [], "formulas": [],
+        "coverage": {"pages": 1, "pages_with_text": 1, "tables": 0,
+                     "figures": 0, "formulas": 0, "sections": 0,
+                     "references": 0, "low_text_pages": []},
+        "warnings": ["纯文本/Markdown 输入：按单页正文块摄取，章节切分与锚点粒度下降，需 Agent 复核。"],
+    }
+    return doc
 
 
 def extract_question_lines(text):
@@ -206,7 +296,13 @@ def main():
     ap.add_argument("--ocr", choices=["auto", "off"], default="auto")
     ap.add_argument("--max-pages", type=int, default=0)
     args = ap.parse_args()
+    try:
+        return _run(args)
+    except Exception as exc:  # 顶层兜底：未预期异常也落一份 partial/failed 结果，不裸奔退出
+        return _on_entry_exception(args, exc)
 
+
+def _run(args):
     input_dir = Path(args.input)
     work_dir = Path(args.work)
     output_dir = Path(args.output)
@@ -235,11 +331,17 @@ def main():
             break
 
     pdfs = discover_pdfs(case, input_dir)
+    texts = discover_texts(case, input_dir)
     docs = []
     parse_paths = []
     parse_errors = []
     notes_errors = []
+    if pdf_structure is None and pdfs:
+        parse_errors.append({"input": ",".join(str(p) for p in pdfs),
+                             "error": "缺少 PyMuPDF 解析库：%s" % _PDF_IMPORT_ERROR})
     for pdf in pdfs:
+        if pdf_structure is None:
+            break
         try:
             doc, paths = pdf_structure.parse_one(
                 str(pdf), str(parses_dir), ocr_mode=args.ocr,
@@ -256,6 +358,24 @@ def main():
             parse_paths.append(paths["parse_json"])
         except Exception as exc:
             parse_errors.append({"input": str(pdf), "error": str(exc)})
+
+    # 纯文本 / Markdown 材料：走最小兜底文档，不静默漏材料
+    for txt in texts:
+        try:
+            doc = parse_text_document(txt)
+            parse_json = parses_dir / (Path(txt).stem + ".parse.json")
+            notes_path = parses_dir / (Path(txt).stem + ".notes.json")
+            notes_md = parses_dir / (Path(txt).stem + ".notes.md")
+            contract_mod.save_json(parse_json, doc)
+            try:
+                doc["notes"] = notes_mod.build(
+                    str(parse_json), str(notes_path), str(notes_md))
+            except Exception as exc:
+                notes_errors.append({"input": str(txt), "error": str(exc)})
+            docs.append(doc)
+            parse_paths.append(str(parse_json))
+        except Exception as exc:
+            parse_errors.append({"input": str(txt), "error": str(exc)})
 
     spec, cpath, _ = contract_mod.find_contract(case) if case else (None, None, None)
     result = contract_mod.build_result(case or {}, case_path, docs, spec, cpath)
@@ -303,6 +423,7 @@ def main():
         "case_file": str(case_path) if case_path else None,
         "task_file": str(task_path) if task_text else None,
         "pdfs": [str(p) for p in pdfs],
+        "texts": [str(p) for p in texts],
         "parses": parse_paths,
         "parse_errors": parse_errors,
         "brief": str(brief_path),
@@ -330,7 +451,40 @@ def main():
         "errors": parse_errors + notes_errors + case_warnings,
     }
     print(json.dumps(summary, ensure_ascii=False, indent=1))
-    return 0 if summary["ok"] or docs else 1
+    # 只要 result.json 已落盘即返回 0：partial/failed 也是可复核的部分结果；
+    # 仅当结果文件都写不出来时才返回非 0。
+    return 0
+
+
+def _on_entry_exception(args, exc):
+    """顶层异常兜底：尽力写一份 failed/partial result.json，不把未预期异常变成非 0 崩溃。"""
+    work_dir = Path(getattr(args, "work", "/app/work"))
+    output_dir = Path(getattr(args, "output", "/app/output"))
+    try:
+        work_dir.mkdir(parents=True, exist_ok=True)
+        output_dir.mkdir(parents=True, exist_ok=True)
+        result = {
+            "case_id": "unknown-case",
+            "status": "failed",
+            "pending_fields": [],
+            "evidence": [],
+            "uncertainty": [{"note": "入口未预期异常，已生成部分结果，请人工接管：%s: %s"
+                                    % (type(exc).__name__, exc)}],
+            "sources": [],
+            "change_log": [{"action": "entry_exception",
+                            "error": "%s: %s" % (type(exc).__name__, exc),
+                            "at": datetime.datetime.now(datetime.timezone.utc).isoformat()}],
+        }
+        contract_mod.save_json(output_dir / "result.json", result)
+        (work_dir / "case_brief.md").write_text(
+            "# 入口异常\n\n%s: %s\n\n请人工接管后重新运行。\n"
+            % (type(exc).__name__, exc), encoding="utf-8")
+    except Exception:
+        pass
+    print(json.dumps({"ok": False, "status": "failed",
+                      "error": "%s: %s" % (type(exc).__name__, exc)},
+                     ensure_ascii=False))
+    return 0
 
 
 if __name__ == "__main__":

@@ -1,14 +1,20 @@
 {
   "skill": "paper-notes-evidence",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "deviations_from_paper": [],
   "notes": "本题是 Skill 任务，不存在“复现论文数值”的偏差指标；characterization 记录笔记生成器的失败模式与边界。",
   "failure_modes": [
     {
       "mode": "paper_card 语义槽无信号句",
-      "impact": "key_results/limitations 等为空，status=partial",
-      "detection": "pending_fields 含 paper_card；notes.json 的 paper_card_candidates 为空",
-      "handling": "Agent 用 query.py 检索原文补答；原文确实没有就写“原文未报告”+ uncertainty"
+      "impact": "key_results/limitations 等无信号句；脚本先按相关章节首句兜底并标注复核，仍无内容写“原文未报告”",
+      "detection": "uncertainty 含“兜底/需人工复核”；pending_fields 含 paper_card；paper_card_candidates 为空",
+      "handling": "Agent 用 query.py 检索原文复核/补答；原文确实没有就写“原文未报告”+ uncertainty，不留 null"
+    },
+    {
+      "mode": "入口异常/缺第三方库/损坏材料",
+      "impact": "解析中断；不崩、不裸奔退出",
+      "detection": "result.json status=failed/partial，uncertainty 记录错误；退出码 0",
+      "handling": "保留已生成的部分结果与 brief；缺库降级为纯文本兜底，人工接管后重跑"
     },
     {
       "mode": "章节切分/层级异常",

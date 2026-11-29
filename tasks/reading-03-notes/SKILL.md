@@ -20,8 +20,8 @@ description: 论文结构化笔记 Skill。把科研 PDF 解析成与章节一�
 ## 必须执行（否则结果会停在 partial）
 
 1. 先运行 `run_case.py`，不要跳过解析与 notes 构建。
-2. 读 `/app/work/parses/<name>.notes.json` 与 `.notes.md`；`paper_card` 的空槽会强制 `status=partial` 并生成 `answers.template.json`。
-3. 用 `paper_card_candidates` 的空槽候选句、或 `query.py` 检索原文，**逐槽补答，不能留 null**；补不到就写“原文未报告”并在 `uncertainty` 说明，不能编造。
+2. 读 `/app/work/parses/<name>.notes.json` 与 `.notes.md`；脚本已对 `paper_card` 槽位做确定性兜底（相关章节首句），兜底槽位会在 `uncertainty` 标注“需人工复核”；仍为空时生成 `answers.template.json`。
+3. 用 `paper_card_candidates` 的候选句、或 `query.py` 检索原文，**逐槽复核/补答，不能留 null**；补不到就写“原文未报告”并在 `uncertainty` 说明，不能编造。
 4. `apply` 后必须 `validate`；`status=success` 且 `evidence_unverified=0` 才算完成。
 5. 每条关键笔记给 `page` + `block_id`/`artifact_id` + 原文 `quote`。
 
@@ -64,7 +64,7 @@ python3 "$SKILL_DIR/scripts/run_case.py" \
    - `paper_card`：title/authors/affiliations/venue/year/doi/arxiv_id + 7 个语义槽
    - `section_notes`：与原文章节一一对应（order/section_title/level/page/block_id/next_section/section_kind/purpose/purpose_block/key_sentences/note）
    - `terms`、`key_sentences`、`card_slot_sources`、`coverage`、`warnings`
-3. 生成 `result.json` 草稿：结构字段自动填；`paper_card` 空槽强制 partial + `answers.template.json`
+3. 生成 `result.json` 草稿：结构字段自动填；`paper_card` 槽位确定性兜底，仍为空时强制 partial + `answers.template.json`
 
 ### 第 2 步：补论文卡片空槽
 

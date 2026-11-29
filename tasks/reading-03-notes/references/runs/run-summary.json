@@ -1,0 +1,51 @@
+{
+  "run_id": "reading-03-local-mock-2026-11-29",
+  "date": "2026-11-29",
+  "scope": "本地样例单篇运行记录；不是正式 Benchmark，不构成对外性能承诺",
+  "paper": {
+    "source": "skill/examples 与 mock_input 内公开样例 arXiv:2608.17550（16 页 ACM 双栏）",
+    "pages": 16
+  },
+  "baseline_raw_pymupdf_get_text": {
+    "chars": 87668,
+    "lines": 2054,
+    "suspected_header_footer_lines": 370,
+    "elapsed_sec": 0.156,
+    "derived_outline": "无章节切分、无表格/图/参考文献结构、无可回查证据锚点"
+  },
+  "skill_pipeline": {
+    "blocks": 421,
+    "sections": 23,
+    "tables": 5,
+    "figures": 7,
+    "formulas": 0,
+    "references": 23,
+    "section_notes": 23,
+    "card_slots_filled": 7,
+    "card_slots_total": 7,
+    "terms": 21,
+    "key_sentences": 194,
+    "evidence_records": 32,
+    "evidence_quote_hit": 32,
+    "evidence_unverified": 0,
+    "null_leaves": 0,
+    "status": "success",
+    "pending_fields": []
+  },
+  "selfcheck": {
+    "script": "work/diag-notes/selfcheck.py（随包外工作目录留存，不进提交包）",
+    "paper_card_fill": "7/7",
+    "section_notes_field_fill": "115/115",
+    "contract_field_fill": "4/4"
+  },
+  "edge_cases": [
+    {"case": "空输入目录", "status": "failed", "result_written": true, "exit_code": 0},
+    {"case": "损坏/非 PDF 文件", "status": "failed", "result_written": true, "exit_code": 0}
+  ],
+  "caveats": [
+    "仅单篇样例、单次运行；样本量不足以做泛化结论",
+    "页眉/页脚噪声计数按短行重复出现阈值（>=3 页）启发式判定",
+    "卡片语义槽由信号句启发式抽取，兜底槽位已在 uncertainty 标注需人工复核",
+    "未与其他 Skill 或人工标注集做对照评分"
+  ]
+}

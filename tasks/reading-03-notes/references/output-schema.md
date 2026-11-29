@@ -48,7 +48,9 @@
       "note": "..."
     }
   ],
-  "terms": [{"term": "...", "count": 12, "first_page": 1, "first_block_id": "p1-b20"}],
+  "terms": [{"term": "...", "expansion": "...", "kind": "abbreviation",
+             "first_page": 1, "first_block": "p1-b20",
+             "definition_quote": "...", "occurrences": 12, "confidence": 0.9}],
   "key_sentences": [...],
   "coverage": {"sections": 23, "section_notes": 23, "paper_card_slots": 7},
   "warnings": ["..."]
@@ -71,8 +73,8 @@
 | `next_section` | 下一节标题（承接关系） |
 | `section_kind` | abstract/introduction/methods/results/discussion/conclusion/... |
 | `purpose` / `purpose_block` | 该节首句与所在块（证据锚点） |
-| `key_sentences` | 该节命中的信号句（带 kind/block_id） |
-| `note` | 备注（可为空） |
+| `key_sentences` | 该节命中的信号句：`{kind, quote, page, block_id}` |
+| `note` | 备注（抽取式拼接；无内容为空串） |
 
 ## 2. `result.json`（最终结果）
 

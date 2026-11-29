@@ -1,0 +1,26 @@
+{
+  "_note": "示例补丁，不是正式案例答案。old 必须在目标文件中唯一匹配；多匹配时用 occurrence 或 line 就近选择。",
+  "patches": [
+    {
+      "file": "main.tex",
+      "line": 7,
+      "old": "Text x_i is outside math mode.",
+      "new": "Text $x_i$ is inside math mode.",
+      "rationale": "文本模式下的 _ 会触发 Missing $ inserted；用 $...$ 包裹数学内容。"
+    },
+    {
+      "file": "main.tex",
+      "line": 12,
+      "old": "A & 1 & 2 & 3 \\\\",
+      "new": "A & 1 & 2 \\\\",
+      "rationale": "tabular 列格式为 {lcc}（3 列），该行有 4 个单元格；删除多余 &。"
+    },
+    {
+      "file": "main.tex",
+      "line": 2,
+      "old": "\\usepackage{amsmath}",
+      "new": "\\usepackage{amsmath}\n\\usepackage{booktabs}",
+      "rationale": "若表格改用 \\toprule/\\midrule/\\bottomrule，需要 booktabs；此示例仅演示插入补丁。"
+    }
+  ]
+}

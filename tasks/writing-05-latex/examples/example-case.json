@@ -1,0 +1,15 @@
+{
+  "_note": "示例输入，不是正式测试案例。latex_source/compile_log 为合成数据，用于说明接口与调用方式。",
+  "case_id": "example-latex-001",
+  "task": "修复合成 .tex 的编译错误，说明修复依据，并给出可回查证据。",
+  "output_contract": {
+    "latex_source": "主 .tex 源码（可编辑）",
+    "compile_errors": "编译错误：文件/行/包/根因/修复建议",
+    "preview": "预览文件信息（不可用时说明原因）",
+    "fix_rationale": "逐项说明修复依据、未解决问题与人工确认项",
+    "evidence": "关键结论的证据（path+line+quote）"
+  },
+  "latex_source": "\\documentclass{article}\n\\usepackage{amsmath}\n\\title{Example}\n\\author{A. Example}\n\\begin{document}\n\\maketitle\nText x_i is outside math mode.\n\\begin{table}[htbp]\n\\centering\n\\caption{Demo}\\label{tab:demo}\n\\begin{tabular}{lcc}\nA & 1 & 2 & 3 \\\\\n\\end{tabular}\n\\end{table}\n\\end{document}\n",
+  "compile_log": "This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023)\n(./main.tex\n! Missing $ inserted.\n<inserted text> \n                $\nl.7 Text x_i is outside math mode.\n! Extra alignment tab has been changed to \\cr.\n<recently read> \\cr \nl.12 A & 1 & 2 & 3 \\\\\nLaTeX Warning: Reference `fig:missing' on page 1 undefined on input line 7.\n)\n",
+  "preview": "preview/main.pdf"
+}

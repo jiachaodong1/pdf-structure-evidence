@@ -1,0 +1,73 @@
+{
+  "_example": true,
+  "_note": "最小输出示例；字段值为示例，不是正式案例结果。",
+  "case_id": "example-notes-001",
+  "paper_card": {
+    "title": "示例论文标题",
+    "authors": ["示例作者"],
+    "affiliations": ["示例单位"],
+    "research_question": "示例原文句：本文研究……",
+    "background": "示例原文句：已有工作……",
+    "methods": "示例原文句：我们提出……",
+    "data": "示例原文句：数据来自……",
+    "key_results": "示例原文句：结果显示……",
+    "limitations": "原文未报告",
+    "conclusion": "示例原文句：本文结论……"
+  },
+  "section_notes": [
+    {
+      "order": 1,
+      "section_title": "1 Introduction",
+      "level": 1,
+      "page": 1,
+      "block_id": "p1-b3",
+      "next_section": "2 Methods",
+      "section_kind": "introduction",
+      "purpose": "示例原文句：本节介绍研究背景与问题。",
+      "purpose_block": "p1-b3",
+      "key_sentences": [],
+      "note": ""
+    },
+    {
+      "order": 2,
+      "section_title": "2 Methods",
+      "level": 1,
+      "page": 2,
+      "block_id": "p2-b1",
+      "next_section": "3 Results",
+      "section_kind": "methods",
+      "purpose": "示例原文句：本节描述方法。",
+      "purpose_block": "p2-b1",
+      "key_sentences": [],
+      "note": ""
+    }
+  ],
+  "terms": [
+    {"term": "示例术语", "count": 3, "first_page": 1, "first_block_id": "p1-b5"}
+  ],
+  "evidence": [
+    {
+      "field": "paper_card",
+      "slot": "research_question",
+      "page": 1,
+      "block_id": "p1-b3",
+      "bbox": [72.0, 120.0, 540.0, 160.0],
+      "quote": "示例原文句：本文研究……"
+    },
+    {
+      "field": "section_notes",
+      "page": 2,
+      "block_id": "p2-b1",
+      "bbox": [72.0, 80.0, 540.0, 120.0],
+      "quote": "示例原文句：本节描述方法。"
+    }
+  ],
+  "status": "success",
+  "uncertainty": [
+    {"note": "limitations 为“原文未报告”，不是原文事实"}
+  ],
+  "sources": [
+    {"path": "/input/example-paper.pdf", "sha256": "示例值（非真实文件哈希）", "pages": 2}
+  ],
+  "pending_fields": []
+}

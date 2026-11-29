@@ -1,0 +1,13 @@
+{
+  "_example": true,
+  "_note": "最小输入示例；不是平台正式案例。",
+  "case_id": "example-notes-001",
+  "task": "把示例论文转成结构化笔记：论文卡片 + 章节笔记 + 术语。",
+  "input_files": ["example-paper.pdf"],
+  "output_contract": {
+    "paper_card": "论文卡片：研究问题/背景/方法/数据/关键结果/局限/结论",
+    "section_notes": "章节笔记：section_title/page/block_id/purpose/next_section",
+    "terms": "术语表",
+    "evidence": "关键笔记的页码/block/quote 证据"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "skill": "paper-notes-evidence",
+  "version": "1.0.0",
+  "deviations_from_paper": [],
+  "notes": "本题是 Skill 任务，不存在“复现论文数值”的偏差指标；characterization 记录笔记生成器的失败模式与边界。",
+  "failure_modes": [
+    {
+      "mode": "paper_card 语义槽无信号句",
+      "impact": "key_results/limitations 等为空，status=partial",
+      "detection": "pending_fields 含 paper_card；notes.json 的 paper_card_candidates 为空",
+      "handling": "Agent 用 query.py 检索原文补答；原文确实没有就写“原文未报告”+ uncertainty"
+    },
+    {
+      "mode": "章节切分/层级异常",
+      "impact": "section_notes 与实际章节不对应",
+      "detection": "section_title/level/next_section 异常",
+      "handling": "按 block_id/page 回查；uncertainty 说明；不强行套模板"
+    },
+    {
+      "mode": "双栏/多栏阅读顺序错误",
+      "impact": "purpose/key_sentences 串栏",
+      "detection": "句子跨栏/顺序异常",
+      "handling": "XY-cut 解析；仍异常时按 page/block 复核并标注"
+    },
+    {
+      "mode": "扫描件无文字层",
+      "impact": "该页无法出笔记",
+      "detection": "low_text_pages",
+      "handling": "标记，不猜文字；不处理 OCR"
+    },
+    {
+      "mode": "术语候选含作者名/标题词",
+      "impact": "terms 有噪声",
+      "detection": "terms 中 confidence 低/上下文不符",
+      "handling": "Agent 确认；limitations 已说明"
+    },
+    {
+      "mode": "证据 quote 跨块或锚错",
+      "impact": "evidence_unverified 增加",
+      "detection": "validate 的 quote 落地检查",
+      "handling": "回退到锚点 block 原文；或拆成多条证据"
+    },
+    {
+      "mode": "超长论文/900 秒预算",
+      "impact": "笔记只覆盖部分章节",
+      "detection": "coverage/warnings",
+      "handling": "--max-pages；保留已生成部分并标注未覆盖范围"
+    }
+  ]
+}

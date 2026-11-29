@@ -112,9 +112,13 @@ python3 "$SKILL_DIR/scripts/query.py" --parse /app/work/parses/<name>.parse.json
 ```bash
 S=/app/work/parses/<name>.segments.json
 python3 "$SKILL_DIR/scripts/segments.py" view --segments "$S" --from s1 --to s20
+# 导出待译模板（推荐：先导出，再逐段填 translation，避免手写 JSON 漏段/键名错）
+python3 "$SKILL_DIR/scripts/segments.py" export --segments "$S" \
+  --out /app/work/answers.segments.json
 ```
 
 - 按 `segment_id` 升序翻译，**不漏段、不重复、不错位**；每批记录最后已译的 segment_id
+- 推荐直接编辑 `answers.segments.json` 的 `translation` 字段；完成后交给 `segments.py merge`，它会按 segment_id 校验覆盖并标出未译段
 - 带 `continues_from` 的段要连同前段一起看上下文，但两段各自独立出译文
 - 译文写入 `/app/work/answers.json`，每项只需：
 

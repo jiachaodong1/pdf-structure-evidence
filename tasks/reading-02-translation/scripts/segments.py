@@ -297,6 +297,42 @@ def cmd_view(args):
     return 0
 
 
+def cmd_export(args):
+    """导出待译 JSON 模板：每个 segment 一行，translation 留空，供 Agent 批量填写。"""
+    data = load_json(args.segments)
+    segs = data.get("segments", [])
+    if args.frm or args.to:
+        start = int((args.frm or "s1")[1:]) - 1
+        end = int(args.to[1:]) if args.to else len(segs)
+        segs = segs[start:end]
+    items = []
+    for s in segs:
+        if args.only_untranslated and (s.get("translation") or "").strip():
+            continue
+        items.append({
+            "segment_id": s["segment_id"],
+            "type": s.get("type"),
+            "page": s.get("page"),
+            "block_id": s.get("block_id") or s.get("artifact_id"),
+            "source": s.get("source"),
+            "translation": None,
+            "notes": "",
+            "flags": [],
+        })
+    out = {
+        "_instructions": "为每个 segment 填写 translation；notes/flags 可选。"
+                         "完成后运行 segments.py merge，再 contract.py apply；"
+                         "不要改 segment_id，不要漏段。",
+        "translated_segments": items,
+        "glossary": [],
+        "verification": {},
+    }
+    save_json(args.out, out)
+    print(json.dumps({"ok": True, "out": args.out, "segments": len(items)},
+                     ensure_ascii=False, indent=1))
+    return 0
+
+
 def cmd_merge(args):
     """把 Agent 的补丁（segment_id + translation）按 segment_id 并入全量段落，
     生成 answers.json 可直接 apply 的完整 translated_segments。"""
@@ -383,6 +419,13 @@ def main():
     p.add_argument("--only-untranslated", action="store_true")
     p.add_argument("--grep", default=None)
 
+    p = sub.add_parser("export", help="导出待译 JSON 模板（translation 留空）")
+    p.add_argument("--segments", required=True)
+    p.add_argument("--out", required=True)
+    p.add_argument("--from", dest="frm", default=None, help="起始 segment_id（含）")
+    p.add_argument("--to", default=None, help="结束 segment_id（含）")
+    p.add_argument("--only-untranslated", action="store_true")
+
     p = sub.add_parser("merge", help="把译文补丁并入全量段落")
     p.add_argument("--segments", required=True)
     p.add_argument("--patch", required=True)
@@ -396,6 +439,8 @@ def main():
         return cmd_build(args)
     if args.cmd == "view":
         return cmd_view(args)
+    if args.cmd == "export":
+        return cmd_export(args)
     if args.cmd == "merge":
         return cmd_merge(args)
     if args.cmd == "coverage":

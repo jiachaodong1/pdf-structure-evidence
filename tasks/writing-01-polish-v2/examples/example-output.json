@@ -1,0 +1,128 @@
+{
+ "_note": "示例输出（example），由 v2 baseline 在 abstract.md 上实际运行生成，不是正式案例结果。",
+ "case_id": "example-001",
+ "revised_text": "## abstract.md\n\nThe results show that an effect may improve the outcome. 23.5% of cells were clustered incorrectly (Fig. 2).",
+ "changes": [
+  {
+   "id": "c1",
+   "position": {
+    "file": "abstract.md",
+    "paragraph": 1,
+    "sentence": 1
+   },
+   "original": "results shows",
+   "revised": "results show",
+   "type": "agreement",
+   "reason": "主语 results 为复数，谓语应为 show",
+   "severity": "error",
+   "rule": "plural_subject"
+  },
+  {
+   "id": "c2",
+   "position": {
+    "file": "abstract.md",
+    "paragraph": 1,
+    "sentence": 1
+   },
+   "original": "a effect",
+   "revised": "an effect",
+   "type": "article",
+   "reason": "冠词应与后接词首音一致：a effect → an effect",
+   "severity": "error",
+   "rule": "article_a_an"
+  },
+  {
+   "id": "c3",
+   "position": {
+    "file": "abstract.md",
+    "paragraph": 1,
+    "sentence": 2
+   },
+   "original": "cells was",
+   "revised": "cells were",
+   "type": "agreement",
+   "reason": "主语 cells 为复数，be/have 应为 were",
+   "severity": "error",
+   "rule": "be_plural_subject"
+  },
+  {
+   "id": "c4",
+   "position": {
+    "file": "abstract.md",
+    "paragraph": 1,
+    "sentence": 2
+   },
+   "original": "Fig.2",
+   "revised": "Fig. 2",
+   "type": "format",
+   "reason": "图编号格式统一为 Fig. + 空格 + 编号",
+   "severity": "style",
+   "rule": "fig_format"
+  }
+ ],
+ "evidence": [
+  {
+   "field": "changes",
+   "change_id": "c1",
+   "file": "abstract.md",
+   "paragraph": 1,
+   "sentence": 1,
+   "quote": "results shows"
+  },
+  {
+   "field": "changes",
+   "change_id": "c2",
+   "file": "abstract.md",
+   "paragraph": 1,
+   "sentence": 1,
+   "quote": "a effect"
+  },
+  {
+   "field": "changes",
+   "change_id": "c3",
+   "file": "abstract.md",
+   "paragraph": 1,
+   "sentence": 2,
+   "quote": "cells was"
+  },
+  {
+   "field": "changes",
+   "change_id": "c4",
+   "file": "abstract.md",
+   "paragraph": 1,
+   "sentence": 2,
+   "quote": "Fig.2"
+  }
+ ],
+ "uncertainty": [
+  {
+   "note": "case.json 未提供术语约束；术语表仅收录原文中带定义的缩写，未做术语改写。"
+  },
+  {
+   "note": "baseline 不覆盖语义级改写（句式重构、结论强度调整、学科用词选择）；此类候选列入 confirm_items，由执行 Agent/人工复核。"
+  }
+ ],
+ "tool_log": [
+  {
+   "action": "ingest+baseline",
+   "tool": "document+baseline",
+   "at": "2026-11-29T12:05:25.226103+00:00"
+  }
+ ],
+ "_meta": {
+  "tool_version": "2.0.0",
+  "contract_path": "/output_contract",
+  "contract_found": true,
+  "case_file": "example-case.json",
+  "field_count": 3,
+  "baseline_mode": true
+ },
+ "style_notes": [
+  "baseline 模式：确定性规则化最小编辑，只改可解释、可逐条回查的问题；不整段重写，不做结论强度与学科判断层面的改写。",
+  "本次共应用 4 条规则化修改，涉及 1/1 个文件；修改类型：{\"agreement\": 2, \"article\": 1, \"format\": 1}。",
+  "数字、单位、引用编号、图表指向在编辑前后守恒；逐条检查见 checks.py。",
+  "需要语义判断的候选见 confirm_items；未确认部分不写入 revised_text。"
+ ],
+ "pending_fields": [],
+ "status": "success"
+}

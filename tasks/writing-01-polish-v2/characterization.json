@@ -1,0 +1,105 @@
+{
+  "skill": "academic-polish-baseline",
+  "version": "2.0.0",
+  "v1_context": {
+    "official_score": 66,
+    "official_status": "partial",
+    "root_cause": "revised_text / changes 等核心契约字段依赖执行 Agent 补答；预算不足时字段不完整，完成度/完整性失分"
+  },
+  "v2_design": {
+    "primary": "确定性规则化 baseline 一次填满契约字段，status=success；Agent 精修为可选增量",
+    "contract_fill": "标准字段由 baseline/结构字段自动填充；仅无法识别的契约字段留 pending",
+    "no_fabrication": "baseline 只做可解释的安全编辑；语义候选写入 confirm_items，不冒充人工润色"
+  },
+  "deviations_from_paper": [],
+  "notes": "本题是 Skill 任务，不存在“复现论文数值”的偏差指标；characterization 记录润色管线的已知失败模式、检查边界与诚实性约定。",
+  "failure_modes": [
+    {
+      "mode": "规则覆盖不到语义级问题（句式重构、学科用词、语域）",
+      "impact": "revised_text 可能仍偏保守，质量增益依赖 Agent 精修",
+      "detection": "confirm_items 候选；人工通读",
+      "handling": "baseline 不强行改写；列为 confirm_items，Agent 精修后逐条记录"
+    },
+    {
+      "mode": "规则误报（固定搭配、专名、数量短语）",
+      "impact": "可能改错原文，违反“没改坏”",
+      "detection": "规则守卫 + tests/run_local_test.py 的 7 条误改样例 + 人工抽查",
+      "handling": "已知样例加入测试；发现误报即修规则；无法判断的不改"
+    },
+    {
+      "mode": "数字/引用/图表被规则误碰",
+      "impact": "语义守恒被破坏",
+      "detection": "_hard_tokens 守卫；checks.py conservation",
+      "handling": "编辑前后硬 token 签名不一致的候选直接丢弃"
+    },
+    {
+      "mode": "扫描 PDF / 无文本层",
+      "impact": "段落模型缺少该页文本，位置与证据回查受限",
+      "detection": "pdf_structure 的 low_text_pages；doc.pdf_info.warnings",
+      "handling": "保留可提取文本，uncertainty 标注；无 OCR 不猜文字"
+    },
+    {
+      "mode": "句子切分不完美（公式/缩写/跨行）",
+      "impact": "句子 id 边界与人工理解不一致，单句回查可能失配",
+      "detection": "query.py --para 人工核对；validate 报 original 不一致",
+      "handling": "位置以段落为准；句子级记录用段落+原句片段双重定位"
+    },
+    {
+      "mode": "受保护 token 正则漏报（化学式、特殊符号数字）",
+      "impact": "守恒检查漏检部分数字/引用",
+      "detection": "人工抽查 checks.py 报告外的高风险 token",
+      "handling": "依赖 Agent/人工复核；不声称守恒检查完备"
+    },
+    {
+      "mode": "术语表覆盖不全（表外同义混用）",
+      "impact": "术语漂移漏检",
+      "detection": "terminology 检查只查表内；人工通读",
+      "handling": "case 约束 + “全称 (缩写)”自动检测；其余在 uncertainty 说明"
+    },
+    {
+      "mode": "术语约束与领域惯例冲突",
+      "impact": "术语选择困难，可能影响 judge 对术语一致性的判断",
+      "detection": "case.json 术语与实际写法不一致",
+      "handling": "遵循 case 约束，冲突写 uncertainty + confirm_items"
+    },
+    {
+      "mode": "docx 格式信息丢失",
+      "impact": "无法还原加粗/斜体/脚注等格式",
+      "detection": "摄取结果只有段落文本",
+      "handling": "润色稿输出纯文本/Markdown；格式还原不在本 Skill 范围"
+    },
+    {
+      "mode": "同一内容多格式材料（txt/docx/pdf）重复编辑",
+      "impact": "可能对同一段落产生重复或漂移的修改记录",
+      "detection": "changes position.file 分文件；术语首次出现按文件计算",
+      "handling": "各文件独立记录；已合规副本保持零改动并在 uncertainty 说明"
+    },
+    {
+      "mode": "契约字段名不在别名表",
+      "impact": "该字段留 pending，status=partial",
+      "detection": "pending_fields；case_brief 的待补答字段",
+      "handling": "生成 answers.template.json；Agent 补答或人工映射；不编造内容"
+    },
+    {
+      "mode": "baseline 运行异常",
+      "impact": "结果可能不完整",
+      "detection": "run_case 摘要 baseline_error；uncertainty",
+      "handling": "输出原文底稿 + status=partial + 错误说明，不抛顶层异常"
+    }
+  ],
+  "check_boundaries": {
+    "conservation": "token 级确定性核对：能发现数字/引用/图表/限定词被删改，不能判定语义等价性",
+    "terminology": "只对术语表覆盖的术语生效；标准形式按写法级比对（scRNA-seq ≠ scRNA seq）",
+    "diffstat": "difflib 相似度 <0.7 警告疑似整段重写；阈值按经验设定，不声称最优",
+    "position": "original 归一化后必须在对应段落/句子原文中作为子串出现",
+    "evidence": "quote 必须在对应段落/块原文中找到；编造 quote 在 v2 中为 error",
+    "status": "success 仅表示契约字段完整、结果可交付，不表示达到人工润色水平"
+  },
+  "honesty_conventions": {
+    "no_fabrication": "不新增材料外事实/数据/引用；不删除原文结论与限定条件",
+    "status": "success/partial/undetermined/refused/failed 如实反映完成度与材料情况",
+    "confirm_items": "需要语义判断的候选单独列出，不混入已定稿内容",
+    "examples_labeled": "examples/ 与 SKILL.md 中的输出均标注“示例”，不是正式案例结果",
+    "official_score": "v1 官方 66 为平台记录；v2 尚未提交，不预测官方分"
+  }
+}

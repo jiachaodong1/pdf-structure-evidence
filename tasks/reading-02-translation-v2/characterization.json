@@ -1,0 +1,98 @@
+{
+  "skill": "paper-translation-evidence",
+  "version": "2.0.0",
+  "deviations_from_paper": [],
+  "notes": "本题是 Skill 任务，不存在“复现论文数值”的偏差指标；characterization 记录翻译流水线各层的已知失败模式与边界（详见 references/limitations.md）。v2 重点记录入口容错、文本材料与 PDF 文本兜底。",
+  "crash_safety": {
+    "entry": "scripts/run_case.py",
+    "guarantee": "顶层捕获所有异常；任何输入都写出 /app/output/result.json 并返回 0",
+    "alternate_entry": "src/reproduce.py（转交 run_case.py，始终返回 0）",
+    "failure_status": "真实失败写 status=failed；部分完成写 partial；原因写 uncertainty"
+  },
+  "failure_modes": [
+    {
+      "mode": "没有 case.json 或 case.json 非法 JSON",
+      "impact": "无法读取契约与材料声明",
+      "detection": "case.json 缺失或 json.load 抛错",
+      "handling": "使用默认翻译字段集；继续扫描目录材料；uncertainty 记录；仍写 result.json 并返回 0"
+    },
+    {
+      "mode": "没有任何可用材料",
+      "impact": "无法翻译",
+      "detection": "material discovery 返回空",
+      "handling": "status=failed + uncertainty；列出声明的材料与不支持的类型；不编造材料"
+    },
+    {
+      "mode": "材料只有文本（.txt/.md/.tex/.docx/.rst）",
+      "impact": "没有版面对象，页码不是原论文页码",
+      "detection": "材料后缀不是 .pdf",
+      "handling": "转为最小伪文档（pages/blocks/sections/references）；伪页约 3200 字符；warnings/uncertainty 明确声明；segments/glossary/verify 继续可用"
+    },
+    {
+      "mode": "PDF 缺少 PyMuPDF",
+      "impact": "无法使用结构化解析",
+      "detection": "import pymupdf/fitz 失败",
+      "handling": "依次尝试 pdftotext → mutool → pypdf；成功则 status=partial，source.material_type=pdf-text-*，保留 PDF 分页符；全部失败则 failed；均不崩溃"
+    },
+    {
+      "mode": "PDF 损坏或加密",
+      "impact": "无法读取",
+      "detection": "PyMuPDF FileDataError / 加密异常",
+      "handling": "尝试文本兜底；仍失败则 failed + uncertainty；返回 0"
+    },
+    {
+      "mode": "扫描页且环境无 Tesseract",
+      "impact": "该页无法翻译，对应段标 未译",
+      "detection": "coverage.low_text_pages 包含该页",
+      "handling": "translation=null + flags=[未译] + uncertainty 说明，不猜测文字"
+    },
+    {
+      "mode": "切分或术语步骤异常",
+      "impact": "单文档无法生成 segments/glossary",
+      "detection": "build_segments / build_glossary_template 抛异常",
+      "handling": "单文档 try/except；降级到最小切分（仍保留 block_id）；错误写 uncertainty，不中断其它文档"
+    },
+    {
+      "mode": "表格内容块残留（表格被判为普通段落）",
+      "impact": "短块/表格残留文本可能进入翻译单元",
+      "detection": "segments 中出现 flags=[短块] 或 type=para 的表格文本",
+      "handling": "短块按上下文处理，无法判断则保留原文；表格整体仍以 table 单元翻译"
+    },
+    {
+      "mode": "跨页/跨栏段落接续误判",
+      "impact": "continues_from 标记可能漏标或误标",
+      "detection": "接续启发式（前段无句末标点+后段小写开头）",
+      "handling": "标记只作上下文提示，证据仍按段保留；verify 报告接续段前段未译的情况"
+    },
+    {
+      "mode": "术语候选噪声（作者名/高频词组误抽）",
+      "impact": "术语表混入非术语",
+      "detection": "confidence=low 的候选比例高",
+      "handling": "所有候选需 Agent 确认/删改；check 只验证锁定译名的使用一致性"
+    },
+    {
+      "mode": "数字/引用被合法改写导致核验假阳性",
+      "impact": "verify 报告候选问题增多",
+      "detection": "missing_numbers / missing_citation_* 条目",
+      "handling": "人工逐条判断：真问题改译文；假阳性在 notes 说明"
+    },
+    {
+      "mode": "baseline 被误认为已完成译文",
+      "impact": "可能被误判为高完成度",
+      "detection": "translated_segments 中 translation 为空 / flags 含 未译",
+      "handling": "apply/validate/verify 统计 untranslated_segments；状态保持 partial；pending_fields 保留"
+    },
+    {
+      "mode": "预算不足（64 请求/900 秒）无法全译",
+      "impact": "部分段落未译",
+      "detection": "coverage < 1，untranslated_segments 非空",
+      "handling": "每批落盘；未译段标 未译 + 原因；status=partial 优于空结果"
+    },
+    {
+      "mode": "公式/表格为图片且无 OCR",
+      "impact": "该类内容无法翻译",
+      "detection": "解析器低文本页/无表格对象",
+      "handling": "保留位置说明（page/bbox），标 未译，不臆测内容"
+    }
+  ]
+}

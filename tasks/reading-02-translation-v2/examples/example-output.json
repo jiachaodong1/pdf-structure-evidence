@@ -1,0 +1,136 @@
+{
+  "_example": true,
+  "_note": "示例输出（示例数据，不是正式案例结果）：只展示字段结构与标注方式；实际运行由 run_case.py 生成完整 baseline。",
+  "case_id": "example-tr-001",
+  "title": "A Tiny Benchmark for Document Parsing",
+  "language_direction": "en→zh",
+  "translated_segments": [
+    {
+      "segment_id": "s1",
+      "type": "para",
+      "page": 1,
+      "block_id": "p1-b0",
+      "source": "A Tiny Benchmark for Document Parsing",
+      "translation": "一个用于文档解析的小型基准测试",
+      "notes": "benchmark 按术语表译为「基准测试」；document parsing 译为「文档解析」。",
+      "flags": []
+    },
+    {
+      "segment_id": "s2",
+      "type": "heading",
+      "page": 1,
+      "block_id": "p1-b1",
+      "source": "Abstract",
+      "translation": "摘要",
+      "notes": "章节标题。",
+      "flags": []
+    },
+    {
+      "segment_id": "s3",
+      "type": "para",
+      "page": 1,
+      "block_id": "p1-b2",
+      "source": "Document parsing converts a PDF page into structured text. In this example, we introduce a tiny benchmark with 3 documents and 2 evaluation metrics. The best model reaches an accuracy of 0.87.",
+      "translation": "文档解析把 PDF 页面转换为结构化文本。在本示例中，我们介绍一个包含 3 个文档和 2 个评估指标的小型基准测试。最佳模型达到 0.87 的准确率。",
+      "notes": "数字 3、2、0.87 原样保留；accuracy 译为「准确率」，与术语表一致。",
+      "flags": []
+    },
+    {
+      "segment_id": "s12",
+      "type": "reference",
+      "page": 1,
+      "block_id": "p1-b11",
+      "source": "[1] Doe J. Document parsing. Example Journal 2024; 1: 1-10.",
+      "translation": "[1] Doe J. Document parsing. Example Journal 2024; 1: 1-10.",
+      "notes": "参考文献条目按规则保留原文。",
+      "flags": [
+        "保留原文"
+      ]
+    },
+    {
+      "segment_id": "s4",
+      "type": "para",
+      "page": 1,
+      "block_id": "p1-b3",
+      "source": "Keywords: document parsing; benchmark; accuracy",
+      "translation": null,
+      "notes": "示例只译了前 3 段；其余段在真实运行中需要逐段补译。",
+      "flags": [
+        "未译"
+      ]
+    }
+  ],
+  "glossary": [
+    {
+      "term": "document parsing",
+      "translation": "文档解析",
+      "count": 4,
+      "first_page": 1,
+      "first_block_id": "p1-b0",
+      "confidence": "high",
+      "note": "全篇统一译名"
+    },
+    {
+      "term": "benchmark",
+      "translation": "基准测试",
+      "count": 2,
+      "first_page": 1,
+      "first_block_id": "p1-b0",
+      "confidence": "high",
+      "note": "全篇统一译名"
+    }
+  ],
+  "verification": {
+    "tool": "verify",
+    "tool_version": "2.0.0",
+    "status": "pending_translation",
+    "segments_total": 12,
+    "segments_translated": 4,
+    "coverage": 0.3333,
+    "untranslated_count": 8,
+    "problems_total": 0,
+    "needs_human_confirmation": true,
+    "note": "示例数据；实际核验报告由 verify.py check 生成。"
+  },
+  "evidence": [
+    {
+      "field": "translated_segments",
+      "page": 1,
+      "segment_id": "s1",
+      "block_id": "p1-b0",
+      "artifact_id": null,
+      "quote": "A Tiny Benchmark for Document Parsing"
+    },
+    {
+      "field": "translated_segments",
+      "page": 1,
+      "segment_id": "s3",
+      "block_id": "p1-b2",
+      "artifact_id": null,
+      "quote": "Document parsing converts a PDF page into structured text."
+    }
+  ],
+  "status": "partial",
+  "pending_fields": [
+    "translated_segments"
+  ],
+  "uncertainty": [
+    {
+      "note": "示例输出：translated_segments 只译了部分段，其余段保持 未译；不是正式案例结果。"
+    }
+  ],
+  "sources": [
+    {
+      "path": "/input/example-paper.txt",
+      "sha256": "示例不含真实哈希，运行时由脚本计算",
+      "pages": 1,
+      "material_type": "txt"
+    }
+  ],
+  "change_log": [
+    {
+      "action": "example",
+      "note": "示例数据，不是 run_case.py 的实际运行结果"
+    }
+  ]
+}

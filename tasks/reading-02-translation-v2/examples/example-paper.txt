@@ -1,0 +1,23 @@
+A Tiny Benchmark for Document Parsing
+
+Abstract
+
+Document parsing converts a PDF page into structured text. In this example, we introduce a tiny benchmark with 3 documents and 2 evaluation metrics. The best model reaches an accuracy of 0.87.
+
+Keywords: document parsing; benchmark; accuracy
+
+1. Introduction
+
+Document parsing is important for scientific reading [1]. A parser should preserve tables and formulas. However, scanned pages without a text layer remain difficult; we do not translate such pages.
+
+2. Method
+
+We evaluate 3 open models with a batch size of 8. The learning rate is 0.001.
+
+3. Results
+
+The accuracy of the best model is 0.87, which is 4.2% higher than the baseline.
+
+References
+
+[1] Doe J. Document parsing. Example Journal 2024; 1: 1-10.
